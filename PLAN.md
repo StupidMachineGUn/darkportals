@@ -110,3 +110,10 @@ Next: step 2 = Citadel + 3 new big hard dungeons with traps/secrets/mini-bosses 
 5. Fewer fireball casters near villages: mobs with fire/bolt/frost magic only appear far from settlements (higher diffAt); near villages mostly melee mobs. Ranged/magic mobs are limited in number.
 6. Casting speed scales with magic skill (higher magic = faster casting). Applies ONLY to players and elite mobs (ordinary mobs keep fixed cast speed). Confirmed by user.
 7. Magic loot: magic staves and mana potions drop from mobs that use magic (casters: bolt/fire/frost/curse/summon etc.), not from non-magic mobs. Drop chances stay low (see x3 material cut).
+
+## Chicken Curse spell (user request, 19 Nov; NOT built yet)
+- Magic 99 spell "Chicken Curse", bought at the Witch's Hut for 20000 gold.
+- Turns another PLAYER (PvP) or a MOB into a chicken. On players it lasts until they sleep at an inn or house (same as the mushroom chicken form: cannot cast, shooed from shops).
+- 2 minute cooldown, mana cost, not usable in safe zones (towns/villages), so it cannot be used to grief inside protected areas.
+- Open points to settle before building: how long a mob stays a chicken (suggest 60 s, then back); whether the target gets a "you were cursed by <name>" message; does it need the PvP flag/wanted rules (suggest: counts as an attack, caster turns red like other PvP); immunity for party members; boss mobs and elites immune. Online needs a server-side status (server authority) so the victim cannot ignore it.
+- Process: show examples/discuss first, then build; ask before any deployment.
