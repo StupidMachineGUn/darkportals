@@ -63,12 +63,14 @@ $('#bSk').onpointerdown=()=>panelKind==='skills'?closePanel():openPanel('skills'
 $('#bBag').onpointerdown=()=>panelKind==='bag'?closePanel():openPanel('bag');
 $('#bDev').onpointerdown=ev=>{ev.preventDefault();P.dev=!P.dev;const on=P.dev;
  if(on){P.devBak=JSON.parse(JSON.stringify(P.xp));P.devT=9;for(const s of SK)P.xp[s[0]]=18*98*98+1;P.hp=maxHp();P.mp=maxMp();toast('🛠 DEV ON: all skills 99, all spells (tap 🔮 to switch)','#ffd36b')}
- else{if(P.devBak)P.xp=P.devBak;P.devBak=null;P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp());toast('🛠 DEV OFF: skills restored','#ffd36b')}
+ else{P.god=false;if(P.devBak)P.xp=P.devBak;P.devBak=null;P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp());toast('🛠 DEV OFF: skills restored','#ffd36b')}
  devUi()};
 $('#bSp').onpointerdown=ev=>{ev.preventDefault();if(!P.dev)return;P.devT=((P.devT|0)+1)%SPELLS.length;toast(SPELLS[P.devT].e+' '+SPELLS[P.devT].n,'#8cf');devUi()};
 function devOk(){let o=false;try{o=localStorage.getItem('dp.dev')==='1'||/[#?&]dev\b/.test(location.href)}catch(e){}return !!((typeof NET!=='undefined'&&NET.on&&NET.adm)||(typeof NET!=='undefined'&&!NET.on&&o))}
+$('#bGod').onpointerdown=ev=>{ev.preventDefault();if(!P.dev)return;P.god=!P.god;toast(P.god?'🛡 GODMODE ON':'🛡 Godmode off','#ffd36b');devUi()};
+$('#bNear').onpointerdown=ev=>{ev.preventDefault();if(!P.dev)return;let n=0;for(const m of E){if(!m.dead&&m.t!=='wyrm'&&!m.temp&&Math.hypot(m.x-P.x,m.y-P.y)<=10){hurtEnemy(m,1e9);n++}}toast('⚔️ Killed '+n+' nearby','#f66')};
 $('#bKill').onpointerdown=ev=>{ev.preventDefault();if(!P.dev)return;let n=0;for(const m of E){if(!m.dead&&m.t!=='wyrm'&&!m.temp){hurtEnemy(m,1e9);n++}}toast('💀 Killed '+n,'#f66')};
-function devUi(){$('#bKill').style.display=(typeof P!=='undefined'&&P&&P.dev&&devOk())?'':'none';const ok=devOk();if(!ok&&typeof P!=='undefined'&&P&&P.dev)P.dev=false;$('#bDev').style.display=ok?'':'none';const on=!!(typeof P!=='undefined'&&P&&P.dev);$('#bSp').style.display=on?'':'none';if(on)$('#bSp').textContent=SPELLS[P.devT|0].e;$('#bDev').style.outline=on?'2px solid #ffd36b':'none'}
+function devUi(){{const on0=!!(typeof P!=='undefined'&&P&&P.dev),ok0=devOk();$('#bGod').style.display=on0&&ok0?'':'none';$('#bNear').style.display=on0&&ok0?'':'none';$('#bDev').textContent=on0?'GM':'DEV';$('#bGod').style.outline=(on0&&P.god)?'2px solid #ffd36b':'none'}$('#bKill').style.display=(typeof P!=='undefined'&&P&&P.dev&&devOk())?'':'none';const ok=devOk();if(!ok&&typeof P!=='undefined'&&P&&P.dev)P.dev=false;$('#bDev').style.display=ok?'':'none';const on=!!(typeof P!=='undefined'&&P&&P.dev);$('#bSp').style.display=on?'':'none';if(on)$('#bSp').textContent=SPELLS[P.devT|0].e;$('#bDev').style.outline=on?'2px solid #ffd36b':'none'}
 $('#bMute').onpointerdown=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊'};
 /* ---------- input ---------- */
 const stick=$('#stick'),knob=$('#knob');let sid=null;const keys={};

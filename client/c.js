@@ -251,7 +251,7 @@ function killEnemy(e){if(!FLOORLOOT)return killEnemy0(e);const before=new Map(P.
  const out=[];for(const s of [...P.inv]){if(!before.has(s)){if(!isEq(s)){P.inv.splice(P.inv.indexOf(s),1);const it={...s};delete it.u;out.push(it)}}else if(!ITEMS[s.id].slot&&s.n>before.get(s)){const k=s.n-before.get(s);s.n-=k;out.push({id:s.id,n:k})}}
  if(out.length)groundSpawn(out,e.x,e.y,{mob:1})}
 let FLOORLOOT=true;
-function playerHit(d,by){if(P.dead||P.inside||shopSt||P.dev)return;const df=A_().def||0;let dmg=Math.max(Math.ceil(d*.12),Math.round(d*(1-df/(df+60))-Math.min(lv('defense')*.12,d*.2)+rnd(-1,1)));if(P.shield&&P.shield.v>0){const ab=Math.min(P.shield.v,dmg);P.shield.v-=ab;dmg-=ab;fl(P.x,P.y-.8,'🛡️'+ab,'#6af');if(dmg<=0){sfx('hit');return}}
+function playerHit(d,by){if(P.dead||P.inside||shopSt||P.god)return;const df=A_().def||0;let dmg=Math.max(Math.ceil(d*.12),Math.round(d*(1-df/(df+60))-Math.min(lv('defense')*.12,d*.2)+rnd(-1,1)));if(P.shield&&P.shield.v>0){const ab=Math.min(P.shield.v,dmg);P.shield.v-=ab;dmg-=ab;fl(P.x,P.y-.8,'🛡️'+ab,'#6af');if(dmg<=0){sfx('hit');return}}
  P.hp-=dmg;P.hurt=5;fl(P.x,P.y-.8,'-'+dmg,'#f55');sfx('hurt');gainXp('defense',2+dmg);gainXp('vitality',1+dmg*.6);burst(P.x,P.y-.4,'#d33',5);
  if(P.hp<=0){if(by&&by.remote){netDeathDrop();netDied(by,null)}else{netDeathDrop();if(by&&by.act)killActor(by,P)}P.flag=null;P.fT=0;P.vic=0;P.dead=2.2;P.deaths=(P.deaths|0)+1;netSaveSoon();if(by&&by.act)P.pvpD=(P.pvpD|0)+1;if(!(by&&by.isBot)){P.gold=Math.floor(P.gold*.9);sys('💀 You were knocked out and lost 10% gold.','#f66')}P.path=null;stopAct();P.chase=null}}
 function nearestEnemy(r,fr=P){let b=null,bd=r;for(const e of E){if(e.dead)continue;const d=Math.hypot(e.x-fr.x,e.y-fr.y);if(d<bd){bd=d;b=e}}return b}
@@ -376,7 +376,7 @@ function updPlayer(dt){
  const sprint=input.run&&moving&&P.st>0&&!P.tired;
  if(P.slowT>0)P.slowT-=dt;if(P.psnT>0){P.psnT-=dt;P.psnA=(P.psnA||0)+dt;if(P.psnA>=1){P.psnA=0;playerHit(4+Math.round(maxHp()*.012))}}
  if(P.tired&&P.st>maxSt()*.25)P.tired=false;if(P.st<=0)P.tired=true;
- let sp=(P.shroomT>0?1.6:(chickenForm()?1.15:1))*(P.hasteT>0?1.4:1)*(P.dev?2:1)*3.3*(1+Math.min(.25,lv('agility')*.004+G().spd/100))*(sprint?1.7:1)*(act?0:1)*(P.slowT>0?.55:1);
+ let sp=(P.shroomT>0?1.6:(chickenForm()?1.15:1))*(P.hasteT>0?1.4:1)*(P.dev?3:1)*3.3*(1+Math.min(.25,lv('agility')*.004+G().spd/100))*(sprint?1.7:1)*(act?0:1)*(P.slowT>0?.55:1);
  if(moving){moveEnt(P,vx*sp*dt,vy*sp*dt);P.dir=Math.abs(vx)>Math.abs(vy)?(vx>0?2:1):(vy>0?0:3);P.d8=((Math.round(Math.atan2(vx,vy)/.7854)%8)+8)%8;P.walk=(P.walk||0)+dt*(sprint?12:8);P.play+=0}
  if(sprint){P.st-=7*dt;P.agT=(P.agT||0)+dt;if(P.agT>1.4){P.agT=0;gainXp('agility',3)}}else{P.st=Math.min(maxSt(),P.st+(act&&(act.kind==='fish'||act.kind==='mine')?.6:moving?2.5:5.5)*dt)}
  if(moving&&!sprint){P.wT=(P.wT||0)+dt;if(P.wT>6){P.wT=0;gainXp('agility',1)}}
