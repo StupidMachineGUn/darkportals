@@ -117,3 +117,7 @@ Next: step 2 = Citadel + 3 new big hard dungeons with traps/secrets/mini-bosses 
 - 2 minute cooldown, mana cost, not usable in safe zones (towns/villages), so it cannot be used to grief inside protected areas.
 - Open points to settle before building: how long a mob stays a chicken (suggest 60 s, then back); whether the target gets a "you were cursed by <name>" message; does it need the PvP flag/wanted rules (suggest: counts as an attack, caster turns red like other PvP); immunity for party members; boss mobs and elites immune. Online needs a server-side status (server authority) so the victim cannot ignore it.
 - Process: show examples/discuss first, then build; ask before any deployment.
+
+## iPhone 17 Safari: screen / zoom (user report, 20 Nov; NOT built yet)
+- On iPhone 17 Safari the game fills ("maximizes") the screen and the player cannot zoom out.
+- To investigate before changing anything: current viewport meta (maximum-scale / user-scalable), safe-area / dvh handling, and whether the in-game zoom (if any) is blocked by touch handlers. Ask the user what they expect: a zoom-out control in the game, pinch-zoom, or a smaller default view. Test with a mobile Safari emulation.
