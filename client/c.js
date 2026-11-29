@@ -225,6 +225,7 @@ function spawnRooster(){if(E.some(e=>e.t==='rooster'&&!e.dead))return;E=E.filter
  sys(`🐓 Sir Cluckington, the Rooster Lord, struts about guarding his flock ${dist} tiles ${dir} of you!`,'#ffb347');toast('🐓 A Rooster Lord has appeared!','#ffb347');sfx('boss')}
 function spawnShroom(){if(objs.filter(o=>o.t==='shroom'&&!o.dead).length>=22)return;let x,y,t=0;do{x=ri(4,MW-5);y=ri(4,MH-5);t++}while(t<4000&&(!reach[idx(x,y)]||solid[idx(x,y)]||objAt.has(idx(x,y))||safeAt(x,y)||(map[idx(x,y)]!==TL.FOREST&&map[idx(x,y)]!==TL.GRASS)));if(t>=4000)return;const o={x,y,t:'shroom',hp:1,dead:0};objs.push(o);objAt.set(idx(x,y),o)}
 const chickenForm=()=>!!P.chicken;
+function cursePlayer(o){if(typeof netSend==='function')netSend({t:'curse',to:o.id});setFlag(P,'orange',60);sys('🐔 You cursed '+(o.name||'a player')+'! You are flagged criminal for 60s.','#ffe27a')}
 function eatShroom(){if(P.shroomT>0)return toast('You are already tripping!');if(P.chicken)return toast('🐔 Bawk! (you are already a chicken)','#fc6');P.shroomT=45;ills.length=0;P.hp=maxHp();toast('🍄 The world begins to melt…','#e9a8ff');sys('🍄 You ate a Magic Shroom. Colors sing. Your legs disagree with you. You feel INVINCIBLE (x3 damage, fast, endless mana)… but the controls feel backwards. (Afterwards… something feathery awaits.)','#e9a8ff');sfx('lvl')}
 function shroomTick(dt){if(!(P.shroomT>0))return;const b0=P.shroomT;P.shroomT-=dt;P.mp=maxMp();P.st=maxSt();P.hp=Math.min(maxHp(),P.hp+maxHp()*.04*dt);
  if(P.shroomT<=0){P.shroomT=0;ills.length=0;P.chicken=1;sys('🐔 The trip ends… and you have FEATHERS. You are a CHICKEN until you sleep at an inn or rent a cottage (or die). No spells, portals or shops.','#ffb347');toast('🐔 BAWK! You are a chicken!','#ffb347');sfx('bawk');burst(P.x,P.y-.4,'#fff',24);return}
@@ -276,19 +277,21 @@ const CD={bolt:0,mend:0,eat:0,fire:0,hpot:0,mpot:0,jump:0},CDM={bolt:.9};
 const DOTC={burn:'#ff8a2a',poison:'#7be24a',slow:'#8fe8ff'},fxs=[];
 const SPELLS=[{n:'Arcane Bolt',e:'🔮',c:'#8cf'},{n:'Venom Bolt',e:'☠️',c:'#5ac85a',dot:['poison',.14,6]},{n:'Frost Bolt',e:'❄️',c:'#5a9aff',slow:[.5,4]},{n:'Chain Bolt',e:'⚡',c:'#b46aff',chain:6,spd:8,dm:.9},
  {n:'Fireball',e:'🔥',c:'#ff9a1a',aoe:2,dot:['burn',.16,4],spd:14,dm:1.6},{n:'Inferno',e:'🌋',c:'#ff4a4a',aoe:2.6,dot:['burn',.22,5],spd:13,dm:1.9},{n:'Blizzard Shard',e:'🌨️',c:'#4af0ff',aoe:3,slow:[.55,5]},
- {n:'Storm Call',e:'🌩️',c:'#ffd34a',aoe:3,chain:9,spd:8,dm:1.05},{n:'Plague Nova',e:'☣️',c:'#ff7ad9',aoe:3.5,dot:['poison',.25,7]},{n:'Meteor',e:'☄️',c:null,aoe:4,dot:['burn',.3,5],slow:[.5,3]}];
+ {n:'Storm Call',e:'🌩️',c:'#ffd34a',aoe:3,chain:9,spd:8,dm:1.05},{n:'Plague Nova',e:'☣️',c:'#ff7ad9',aoe:3.5,dot:['poison',.25,7]},{n:'Meteor',e:'☄️',c:null,aoe:4,dot:['burn',.3,5],slow:[.5,3]},
+ {n:'Chicken Curse',e:'🐔',c:'#ffe27a',chk:1,spd:11,dm:.0001}];
+const spReq=t=>t>=10?99:t*10,CHK_IMM=['wyrm','dragon'];let chkCd=0;
 const spellTier=()=>P.dev?(P.devT|0):((P.book&&P.book.ea)|0),spCol=sp=>sp.c||hsl2hex((clock*80)%360,.85,.6);
 const healAmt=it=>it.pot?Math.max(it.heal,Math.round(maxHp()*.35)):it.heal,manaAmt=it=>Math.max(it.mana,Math.round(maxMp()*.35));
-function applyFx(e,sp,dmg){if(e.dead)return;if(sp.dot){e.dots=e.dots||[];const d=e.dots.find(x=>x.k===sp.dot[0]),dps=Math.max(1,dmg*sp.dot[1]);if(d){d.left=sp.dot[2];d.dps=Math.max(d.dps,dps)}else e.dots.push({k:sp.dot[0],dps,left:sp.dot[2]})}if(sp.slow)e.slow={m:sp.slow[0],left:sp.slow[1]}}
+function applyFx(e,sp,dmg){if(e.dead)return;if(sp.chk){if(CHK_IMM.includes(e.t))return;e.chk=300;e.dots=[];e.slow=null;e.st=0;return}if(sp.dot){e.dots=e.dots||[];const d=e.dots.find(x=>x.k===sp.dot[0]),dps=Math.max(1,dmg*sp.dot[1]);if(d){d.left=sp.dot[2];d.dps=Math.max(d.dps,dps)}else e.dots.push({k:sp.dot[0],dps,left:sp.dot[2]})}if(sp.slow)e.slow={m:sp.slow[0],left:sp.slow[1]}}
 function spellAoe(p,hit){const sp=SPELLS[p.sp],col=spCol(sp);fxs.push({k:'ring',x:p.x,y:p.y,r:sp.aoe,life:.45,max:.45,c:col});burst(p.x,p.y,col,24,5);let n=0;
  for(const e of E){if(e.dead||hit.has(e))continue;if(Math.hypot(e.x-p.x,e.y-p.y)<=sp.aoe){const d2=Math.round(p.dmg*.6);hurtEnemy(e,d2);fl(e.x,e.y-.7,d2,col);applyFx(e,sp,d2);hit.add(e);n++}}if(n)gainXp('magic',2*n);sfx('hit')}
-function spellHit(p,e0){const sp=SPELLS[p.sp],col=spCol(sp),hit=new Set([e0]);hurtEnemy(e0,p.dmg);fl(e0.x,e0.y-.7,p.dmg,col);applyFx(e0,sp,p.dmg);gainXp('magic',4);burst(p.x,p.y,col,10);sfx('hit');
+function spellHit(p,e0){const sp=SPELLS[p.sp],col=spCol(sp),hit=new Set([e0]);if(sp.chk){if(CHK_IMM.includes(e0.t)){fl(e0.x,e0.y-.7,'immune','#fff');return}applyFx(e0,sp,1);fl(e0.x,e0.y-.7,'🐔 Bawk!',col);burst(p.x,p.y,col,16);sfx('hit');gainXp('magic',6);return}hurtEnemy(e0,p.dmg);fl(e0.x,e0.y-.7,p.dmg,col);applyFx(e0,sp,p.dmg);gainXp('magic',4);burst(p.x,p.y,col,10);sfx('hit');
  if(sp.aoe)spellAoe(p,hit);
  if(sp.chain){let from=e0;for(let k=0;k<sp.chain;k++){let best=null,bd=5.5;for(const e of E){if(e.dead||hit.has(e))continue;const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e}}if(!best)break;
   fxs.push({k:'line',x:from.x,y:from.y-.4,x2:best.x,y2:best.y-.4,life:.3,max:.3,c:col});const d2=Math.round(p.dmg*.7);hurtEnemy(best,d2);fl(best.x,best.y-.7,d2,col);applyFx(best,sp,d2);hit.add(best);gainXp('magic',2);from=best}}}
-function castBolt(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(safeAt(P.x,P.y))return wardMsg();const tier=spellTier(),sp=SPELLS[tier],cost=4+tier*2;if(P.dead||CD.bolt>0)return;if(P.mp<cost)return toast('Not enough mana','#6af');const t=nearestEnemy(8+tier*.3);let a=DIR[P.dir],vx=a[0],vy=a[1];
+function castBolt(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(safeAt(P.x,P.y))return wardMsg();const tier=spellTier(),sp=SPELLS[tier],cost=4+tier*2;if(P.dead||CD.bolt>0)return;if(tier===10&&!P.dev&&chkCd>0)return toast('🐔 Curse recharging: '+Math.ceil(chkCd)+'s','#6af');if(P.mp<cost)return toast('Not enough mana','#6af');const t=nearestEnemy(8+tier*.3);let a=DIR[P.dir],vx=a[0],vy=a[1];
  if(t){const d=Math.hypot(t.x-P.x,t.y-P.y);vx=(t.x-P.x)/d;vy=(t.y-P.y)/d;P.dir=Math.abs(vx)>Math.abs(vy)?(vx>0?2:1):(vy>0?0:3)}
- if(!P.dev&&lv('magic')<tier*10)return toast(sp.n+' needs Magic '+tier*10,'#6af');if(fizzle(tier*10)){P.mp-=Math.ceil(cost/2);CDM.bolt=.7;CD.bolt=.7;return}P.mp-=cost;CDM.bolt=(.9+tier*.04)/(1+Math.min(.5,lv('magic')*.005));CD.bolt=CDM.bolt;P.swing=.25;netAct('bolt',tier);proj.push({x:P.x,y:P.y-.3,vx:vx*(sp.spd||9),vy:vy*(sp.spd||9),dmg:Math.round((3+lv('magic')*.9+(W_().mag||0))*rnd(.9,1.15)*(sp.dm||1)),life:1.1*9/(sp.spd||9)+.1,own:'p',sp:tier,sz:3+tier*.5});if(t)gainXp('magic',2+tier);sfx('bolt')}
+ if(!P.dev&&lv('magic')<spReq(tier))return toast(sp.n+' needs Magic '+spReq(tier),'#6af');if(fizzle(spReq(tier))){P.mp-=Math.ceil(cost/2);CDM.bolt=.7;CD.bolt=.7;return}if(tier===10)chkCd=120;P.mp-=cost;CDM.bolt=(.9+tier*.04)/(1+Math.min(.5,lv('magic')*.005));CD.bolt=CDM.bolt;P.swing=.25;netAct('bolt',tier);proj.push({x:P.x,y:P.y-.3,vx:vx*(sp.spd||9),vy:vy*(sp.spd||9),dmg:Math.round((3+lv('magic')*.9+(W_().mag||0))*rnd(.9,1.15)*(sp.dm||1)),life:1.1*9/(sp.spd||9)+.1,own:'p',sp:tier,sz:3+tier*.5});if(t)gainXp('magic',2+tier);sfx('bolt')}
 function castMend(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(CD.mend>0||P.dead)return;if(lv('magic')<5)return toast('Mend unlocks at Magic 5','#6af');const tier=spellTier(),cost=8+tier;if(P.mp<cost)return toast('Not enough mana','#6af');if(P.hp>=maxHp())return;
  P.mp-=cost;CD.mend=2;const h=Math.round(10+lv('magic')*1.5),col=spCol(SPELLS[tier]);P.hp=Math.min(maxHp(),P.hp+h);if(tier>=2)P.hot={left:5,per:2+tier*.9};gainXp('magic',8);gainXp('vitality',3);fl(P.x,P.y-.8,'+'+h,'#6f6');burst(P.x,P.y-.4,col,12+tier*3);fxs.push({k:'ring',x:P.x,y:P.y,r:1.2+tier*.15,life:.5,max:.5,c:col});sfx('heal')}
 function eatBest(){if(CD.eat>0||P.dead)return;let b=null;for(const i of P.inv){const it=ITEMS[i.id];if(it.heal&&!it.pot&&(!b||it.heal>ITEMS[b.id].heal))b=i}
@@ -310,6 +313,7 @@ function updPassive(e,s,dt){e.flash-=dt;let tx=null,ty=null,sp=s.spd;e.mv=false;
  if(Math.random()<dt*.02&&Math.hypot(e.x-P.x,e.y-P.y)<9){const sh=e.t==='sheep';fl(e.x,e.y-.6,sh?'meh':'bawk','#fff');if(Math.random()<.3)sfx(sh?'baa':'bawk')}}
 function updEnemies(dt){if(NET.sim)return netMobs(dt);for(const e of E){if(e.dead){if(clock>e.dead&&e.t!=='wyrm'&&e.t!=='rooster'&&Math.hypot(e.hx-P.x,e.hy-P.y)>6){e.dead=0;e.hp=e.mhp;e.x=e.hx;e.y=e.hy;e.st=0}continue}
   if(Math.abs(e.x-P.x)>40||Math.abs(e.y-P.y)>40)continue;
+  if(e.chk>0){e.chk-=dt;e.st=0;e.sw=0;continue}
   if(e.dots&&e.dots.length){let col='#ccc';for(let i=e.dots.length-1;i>=0;i--){const d=e.dots[i];d.left-=dt;e.dotA=(e.dotA||0)+d.dps*dt;col=DOTC[d.k];if(d.left<=0)e.dots.splice(i,1)}
    if(e.dotA>=1){const dm=Math.floor(e.dotA);e.dotA-=dm;hurtEnemy(e,dm,'p');if(e.dead)continue;e.dotS=(e.dotS||0)+dm;if(clock>(e.dotT||0)){fl(e.x,e.y-.7,e.dotS,col);e.dotS=0;e.dotT=clock+.8;gainXp('magic',.5)}}
    if(Math.random()<dt*10)parts.push({x:e.x+rnd(-.3,.3),y:e.y-.4,vx:rnd(-.3,.3),vy:-1.2,life:.5,c:col,sz:2})}
@@ -351,7 +355,7 @@ function updBots(dt){for(const b of bots){
 function spawnBoss(){let x,y,t=0;do{x=ri(5,MW-5);y=ri(5,MH-5);t++}while(t<9000&&(!reach[idx(x,y)]||solid[idx(x,y)]||Math.hypot(x-CX,y-CY)<70||safeAt(x,y)));if(t>=9000)return;
  const e=mkEnemy('wyrm',x+.5,y+.5);e.born=clock;E.push(e);boss=e;P.bossDmg=0;sfx('boss');{const hub=[{n:'the capital',x:CX,y:CY},...VIL.map(v=>({n:v.name,x:v.x,y:v.y}))].sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];sys('🐉 The EMBER WYRM has awoken in the wilds, '+Math.round(Math.hypot(hub.x-x,hub.y-y))+' tiles from '+hub.n+'! Heroes are rushing to fight it.','#ff7a3a')}toast('🐉 EMBER WYRM AWAKENS');}
 function updProj(dt){for(let i=proj.length-1;i>=0;i--){const p=proj[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;let rm=p.life<=0||!inb(Math.floor(p.x),Math.floor(p.y))||(solid[idx(Math.floor(p.x),Math.floor(p.y))]&&isWater(Math.floor(p.x),Math.floor(p.y))===false&&!objAt.has(idx(Math.floor(p.x),Math.floor(p.y))));
-  if(p.own==='p'){let hit=null;for(const e of E){if(!e.dead&&Math.hypot(e.x-p.x,e.y-.3-p.y)<.7){hit=e;break}}if(hit){spellHit(p,hit);rm=true}else if(rm&&SPELLS[p.sp].aoe)spellAoe(p,new Set())}
+  if(p.own==='p'){let hit=null;for(const e of E){if(!e.dead&&Math.hypot(e.x-p.x,e.y-.3-p.y)<.7){hit=e;break}}if(hit){spellHit(p,hit);rm=true}else if(SPELLS[p.sp].chk){if(NET.on&&NET.others)for(const o of NET.others.values()){if(!o.dead&&Math.hypot(o.x-p.x,o.y-.3-p.y)<.8){cursePlayer(o);burst(p.x,p.y,'#ffe27a',16);rm=true;break}}}else if(rm&&SPELLS[p.sp].aoe)spellAoe(p,new Set())}
   else if(p.own==='o'||NET.sim){}
   else if(!P.dead&&Math.hypot(P.x-p.x,P.y-.3-p.y)<.6){playerHit(p.dmg);if(p.fx)playerFx(p.fx);burst(p.x,p.y,p.fx==='slow'?'#8cf':p.fx==='psn'?'#8d4':p.fx==='curse'?'#c9f':'#f93',10);rm=true}
   if(rm)proj.splice(i,1);else if(Math.random()<.5)parts.push({x:p.x,y:p.y,vx:0,vy:0,life:.25,c:p.own==='p'?spCol(SPELLS[p.sp]):'#f93',sz:2})}}
@@ -360,7 +364,7 @@ let goal=null,chaseT=0;
 function setPath(tx,ty,adj){const p=bfs(Math.floor(P.x),Math.floor(P.y),tx,ty,40000,adj);return p}
 function updPlayer(dt){
  if(P.dead){P.dead-=dt;if(P.dead<=0){P.dead=0;{const sp=P.spawn||{x:CX+.5,y:CY+1.5};P.x=sp.x;P.y=sp.y}P.hp=Math.ceil(maxHp()*.5);P.path=null;P.chicken=0;P.shroomT=0;ills.length=0}return}
- P.cd-=dt;P.swing-=dt;P.hurt-=dt;for(const k in CD)CD[k]-=dt;
+ P.cd-=dt;P.swing-=dt;P.hurt-=dt;for(const k in CD)CD[k]-=dt;if(chkCd>0)chkCd-=dt;if(P.chickT>0){P.chickT-=dt;if(P.chickT<=0){P.chickT=0;if(P.chicken){P.chicken=0;sys('✨ The curse wears off. You are human again!','#9fe3ff');toast('✨ Human again','#9fe3ff')}}}
  const rv=P.shroomT>0?-1:1;let vx=input.x*rv,vy=input.y*rv;const mag=Math.hypot(vx,vy);
  if(mag>.15){P.path=null;goal=null;P.chase=null;if(act)stopAct();if(mag>1){vx/=mag;vy/=mag}}else{vx=vy=0}
  if(P.chase&&P.chase.act&&!stance&&!isCrim(P.chase))P.chase=null;
@@ -394,7 +398,7 @@ function rentHouse(b,m){const now=Date.now();if(occOf(b))return toast('Occupied'
 function enterHouse(b){if(!(P.rent&&P.rent.id===b.id&&rentLeft()>0))return;P.inside=b.id;P.insideT=0;P.insideSince=Date.now();P.path=null;P.chase=null;stopAct();closePanel();portCh=null;save()}
 function leaveHouse(msg){const b=houses[P.inside]||houses[0],mins=(Date.now()-(P.insideSince||Date.now()))/60000;P.inside=null;P.x=b.dx+.5;P.y=b.dy+.5;P.path=null;cam.x=P.x;cam.y=P.y;
  if(mins>=3){P.rested=Date.now()+15*60000;sys('😌 Well rested! +20% skill xp for 15 minutes.','#9fe3ff')}if(msg)sys(msg,'#fc9')}
-function insideTick(dt){P.insideT+=dt;if(P.chicken&&P.insideT>8){P.chicken=0;sys('😴 After a good rest you wake up human again!','#9fe3ff');toast('🧍 You are human again!')}const f=dt*.025;P.hp=Math.min(maxHp(),P.hp+maxHp()*f);P.mp=Math.min(maxMp(),P.mp+maxMp()*f);P.st=Math.min(maxSt(),P.st+maxSt()*f*2);
+function insideTick(dt){P.insideT+=dt;if(P.chicken&&P.insideT>8){P.chicken=0;P.chickT=0;sys('😴 After a good rest you wake up human again!','#9fe3ff');toast('🧍 You are human again!')}const f=dt*.025;P.hp=Math.min(maxHp(),P.hp+maxHp()*f);P.mp=Math.min(maxMp(),P.mp+maxMp()*f);P.st=Math.min(maxSt(),P.st+maxSt()*f*2);
  if(rentLeft()<=0)leaveHouse('⏰ Your rent ran out – the landlady shows you out.')}
 let portCh=null;const PORT_CD=30*60*1000;
 function trackVillage(){if(Math.hypot(P.x-CX,P.y-CY)<TOWN_R)P.lastV={x:CX+.5,y:CY+2.5,n:'Hearthmoor Town'};else{const v=VIL.find(v=>Math.hypot(P.x-v.x,P.y-v.y)<VIL_R);if(v)P.lastV={x:v.x+.5,y:v.y+1.5,n:v.name}}}

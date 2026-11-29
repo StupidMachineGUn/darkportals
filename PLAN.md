@@ -134,3 +134,6 @@ Next: step 2 = Citadel + 3 new big hard dungeons with traps/secrets/mini-bosses 
 - Special effects (some or all, to settle): life leech, mana leech, stun, poison, fire/burn, with lots of graphics effects.
 - Very rare, only from elite final bosses (like legendary-only drops). Not craftable, not shop-bought.
 - Always create the single-player version first so the user can test without the server.
+
+## v0.6.12 BUILT (single-player test sent; bundle after user tests): dev-save fix, zoom buttons, Chicken Curse (5 min, criminal 60s, final boss immune).
+## Order of next work (user, 29 Nov: "go"): v0.6.13 spell visual effects, v0.6.14 Ancient weapons. Server authority II, LPC graphics, venom mana cost, PvP spells, SSH hardening, PROXY_HOPS reminder stay as later plans.

@@ -242,6 +242,10 @@ export async function createServer({ port = +process.env.PORT || 8080 } = {}) {
         if (safeXY(me.x, me.y) || safeXY(q.x, q.y)) { if (q.f !== 'red' && now - (me.lastArrest || 0) > 3000) { me.lastArrest = now; broadcast({ t: 'sys', m: `🛡 Guards seize ${me.name} for attacking ${q.name} in town!`, c: '#fc6' }); doJail(me, 25, 'assault', 'Guard') } return }
         q.hurtT = now; me.hurtT = now;
         q.ws.send(JSON.stringify({ t: 'phit', from: a.uid, fn: a.name, d: Math.max(1, Math.min(+m.d || 1, 400)) }));
+      } else if (m.t === 'curse') { // v0.6.12 Chicken Curse: relayed to the victim; range, safe zones, party, cooldown checked here
+        const q = players.get(m.to); if (!q || q === me || !q.init || q.ws.readyState !== 1 || q.bd || me.bd || me.jail || q.jail || sameParty(me, q)) return;
+        if (now - (me.lastCurse || 0) < 110000) return; if (Math.hypot(q.x - me.x, q.y - me.y) > 11) return; if (safeXY(me.x, me.y) || safeXY(q.x, q.y)) return;
+        me.lastCurse = now; q.ws.send(JSON.stringify({ t: 'curse', by: me.name }));
       } else if (m.t === 'hrq' || m.t === 'hclaim') { // cottage rental: one owner per house, server-wide
         const id = m.id | 0; if (id < 0 || id > 200) return;
         const cur = rentals.get(id), mineHouse = [...rentals].find(([, r]) => r.uid === me.uid && r.exp > now);

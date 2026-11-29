@@ -94,9 +94,9 @@ SRV.snapshot = function (p) {
     const dx = Math.abs(e.x - p.x), dy = Math.abs(e.y - p.y), kn = p.known.has(e.id);
     if (dx > (kn ? 30 : 24) || dy > (kn ? 30 : 24)) continue;
     seen.add(e.id);
-    const f = (e.sw > 0 ? 1 : 0) | (e.novaT > 0 ? 2 : 0) | (e.slow ? 4 : 0) | (e.dots && e.dots.length ? 8 : 0) | ((e.dir & 3) << 4) | ((e.st ? 1 : 0) << 6);
+    const f = (e.sw > 0 ? 1 : 0) | (e.novaT > 0 ? 2 : 0) | (e.slow ? 4 : 0) | (e.dots && e.dots.length ? 8 : 0) | ((e.dir & 3) << 4) | ((e.st ? 1 : 0) << 6) | (e.chk > 0 ? 128 : 0);
     const vx = Math.max(-15, Math.min(15, e.sv ? e.sv[0] : 0)), vy = Math.max(-15, Math.min(15, e.sv ? e.sv[1] : 0)), hp = Math.round(e.hp);
-    if (!kn) { p.known.add(e.id); last.set(e.id, { x: e.x, y: e.y, vx, vy, hp, f, t: clock }); a.push([e.id, e.t, +e.x.toFixed(2), +e.y.toFixed(2), hp, e.mhp, e.dir, e.st, e.el || 0, e.sc || 1, e.dun ? 1 : 0, e.pt == null ? -1 : e.pt, +e.hx.toFixed(1), +e.hy.toFixed(1), e.mbI == null ? -1 : e.mbI, e.dgid || '', e.nm || '']); continue }
+    if (!kn) { p.known.add(e.id); last.set(e.id, { x: e.x, y: e.y, vx, vy, hp, f: f & 127, t: clock }); a.push([e.id, e.t, +e.x.toFixed(2), +e.y.toFixed(2), hp, e.mhp, e.dir, e.st, e.el || 0, e.sc || 1, e.dun ? 1 : 0, e.pt == null ? -1 : e.pt, +e.hx.toFixed(1), +e.hy.toFixed(1), e.mbI == null ? -1 : e.mbI, e.dgid || '', e.nm || '']); continue }
     const l = last.get(e.id), age = clock - l.t, dev = Math.hypot(e.x - (l.x + l.vx * age), e.y - (l.y + l.vy * age)), dist = Math.max(dx, dy);
     const must = hp !== l.hp || f !== l.f;
     if (!must && !(dev > .3 || Math.abs(vx - l.vx) + Math.abs(vy - l.vy) > 2)) continue;

@@ -164,7 +164,8 @@ function classicMob(e,px,py,f,t){const s=CL2[e.t];if(!s)return false;const fam=s
   g.fillStyle=W(s[1]);g.beginPath();g.moveTo(wx-6,wy+10+fb);g.lineTo(wx+8,wy+22);g.lineTo(wx+8,wy+30);g.fill();g.beginPath();g.moveTo(wx+38,wy+10+fb);g.lineTo(wx+24,wy+22);g.lineTo(wx+24,wy+30);g.fill();
   g.fillRect(wx+6,wy+20,20,22);g.fillRect(wx+8,wy+8,16,14);g.fillStyle=W(s[2]);g.fillRect(wx+10,wy+28,12,12);g.fillStyle=s[3];g.fillRect(wx+11,wy+12,3,3);g.fillRect(wx+18,wy+12,3,3);g.fillStyle=W(s[2]);g.fillRect(wx+8,wy+4,3,5);g.fillRect(wx+21,wy+4,3,5);g.fillStyle=s[3];g.fillRect(wx+12,wy+18+fb,8,3);g.restore();return true}
  return false}
-function drawEnemy(e){if(e.el&&!e._in){const cx=Math.round(e.x*T),cy=Math.round(e.y*T),k=e.sc;g.save();g.translate(cx,cy);g.scale(k,k);g.translate(-cx,-cy);g.fillStyle=e.el==='shaman'?'#6af4':'#f84a';g.fillRect(cx-9,cy-1,18,3);e._in=1;try{drawEnemy(e)}finally{e._in=0}g.restore();return}
+function drawEnemy(e){if((e.chk>0||e.cx)&&e.t!=='chicken'){const o=e.t;e.t='chicken';try{drawEnemy0(e)}finally{e.t=o}return}drawEnemy0(e)}
+function drawEnemy0(e){if(e.el&&!e._in){const cx=Math.round(e.x*T),cy=Math.round(e.y*T),k=e.sc;g.save();g.translate(cx,cy);g.scale(k,k);g.translate(-cx,-cy);g.fillStyle=e.el==='shaman'?'#6af4':'#f84a';g.fillRect(cx-9,cy-1,18,3);e._in=1;try{drawEnemy(e)}finally{e._in=0}g.restore();return}
  const px=Math.round(e.x*T-8),py=Math.round(e.y*T-13),f=e.flash>0,t=clock*5+e.ph;
  if(artOn()||!(CLASSIC_MOBS.has(e.t)||CL2[e.t])){if(artEnemy(e,px,py,f,t))return}else if(!CLASSIC_MOBS.has(e.t)&&classicMob(e,px,py,f,t))return;
  if(e.t==='sheep')drawSheep(px,py,e.dir,t,f,e.mv);else if(e.t==='chicken')drawChicken(px,py,e.dir,t,f,Math.floor((e.ph*7)%3),e.mv);else if(e.t==='rooster')drawRooster(px,py,e.dir,t,f,e.st===1);

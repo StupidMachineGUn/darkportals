@@ -107,10 +107,15 @@ const pdist=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
  if(ptrs.size===2){pinch={d:pdist(),s:S};moved=true}else if(ptrs.size===1)moved=false});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(Math.hypot(p.x-p.sx,p.y-p.sy)>12)moved=true;
- if(pinch&&ptrs.size===2){userS=clamp(Math.round(pinch.s*pdist()/pinch.d),2,9);S=userS}});
+ if(pinch&&ptrs.size===2){userS=clamp(Math.round(pinch.s*pdist()/pinch.d),1,9);S=userS;zoomSave()}});
 const pend=e=>{if(!ptrs.has(e.pointerId))return;const was=ptrs.size===1&&!moved&&e.type==='pointerup';ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(was)tap(e);if(!ptrs.size)moved=false};
 cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',pend);
-cv.addEventListener('wheel',e=>{e.preventDefault();userS=clamp((userS||S)+(e.deltaY<0?1:-1),2,9);S=userS},{passive:false});
+function zoomSave(){try{localStorage.setItem('dp.zoom',String(userS))}catch(x){}}
+function zoomBy(d){userS=clamp((userS||S)+d,1,9);S=userS;zoomSave();toast('🔍 Zoom '+S,'#9cf')}
+$('#bZo').onpointerdown=ev=>{ev.preventDefault();zoomBy(-1)};$('#bZi').onpointerdown=ev=>{ev.preventDefault();zoomBy(1)};
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,x=>x.preventDefault(),{passive:false});
+try{const z=parseInt(localStorage.getItem('dp.zoom')||'0');if(z>=1&&z<=9){userS=z;S=z}}catch(x){}
+cv.addEventListener('wheel',e=>{e.preventDefault();userS=clamp((userS||S)+(e.deltaY<0?1:-1),1,9);S=userS;zoomSave()},{passive:false});
 /* ---------- hud + loop ---------- */
 function bar(id,v,m,txt){const e=$('#'+id);e.firstChild.style.width=clamp(v/m*100,0,100)+'%';e.lastChild.textContent=txt}
 function updateHud(){bar('hp',P.hp,maxHp(),`❤ ${Math.ceil(P.hp)}/${maxHp()}`);bar('st',P.st,maxSt(),`⚡ ${Math.ceil(P.st)}/${maxSt()}`);bar('mp',P.mp,maxMp(),`🔮 ${Math.floor(P.mp)}/${maxMp()}`);
