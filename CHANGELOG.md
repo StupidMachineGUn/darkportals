@@ -3,6 +3,7 @@
 - NEW SPELL: Chicken Curse (Magic 99, 20000 gold at the Witch's Hut). Turns a player or a mob into a chicken for 5 minutes. 2 minute cooldown, mana cost 24, not castable in safe zones, and the caster is flagged criminal (orange, not murderer) for 60 seconds. Cursed mobs cannot attack or cast. Party members, safe-zone targets and the final bosses (Ashen Dragon, Ember Wyrm) are immune. Online the server checks range, cooldown, party and safe zones and relays the curse to the victim.
 - iPhone / small screens: new zoom out/in buttons (and pinch/wheel zoom now goes one step further out). Zoom level is remembered. iOS page-zoom gestures are blocked inside the game.
 - Dev mode is never saved: real skills are stored while DEV is on, DEV and godmode always start off after login, and old dev saves are repaired from their backup.
+- Dev mode (single-player file): tap the title "DARK PORTALS" 5 times on the start screen to switch the DEV button on or off.
 - Dev mode: GM label and tag, speed x3, separate godmode button with aura, kill-nearby button.
 ## 0.6.11 - Safer villages, Classic art for every mob, dev tools
 - The Ember Wyrm change from 0.6.10 is reverted: the Wyrm behaves exactly as in 0.6.9.

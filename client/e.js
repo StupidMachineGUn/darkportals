@@ -66,6 +66,7 @@ $('#bDev').onpointerdown=ev=>{ev.preventDefault();P.dev=!P.dev;const on=P.dev;
  else{P.god=false;if(P.devBak)P.xp=P.devBak;P.devBak=null;P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp());toast('🛠 DEV OFF: skills restored','#ffd36b')}
  devUi()};
 $('#bSp').onpointerdown=ev=>{ev.preventDefault();if(!P.dev)return;P.devT=((P.devT|0)+1)%SPELLS.length;toast(SPELLS[P.devT].e+' '+SPELLS[P.devT].n,'#8cf');devUi()};
+{let n=0,t0=0;$('#ttl').addEventListener('pointerdown',()=>{const now=Date.now();if(now-t0>3000)n=0;t0=now;if(++n>=5){n=0;try{const on=localStorage.getItem('dp.dev')==='1';localStorage.setItem('dp.dev',on?'0':'1');toast(on?'Dev mode OFF (single player)':'🛠 Dev mode ON (single player) - start the game','#9fe3ff')}catch(x){}}})}
 function devOk(){let o=false;try{o=localStorage.getItem('dp.dev')==='1'||/[#?&]dev\b/.test(location.href)}catch(e){}return !!((typeof NET!=='undefined'&&NET.on&&NET.adm)||(typeof NET!=='undefined'&&!NET.on&&o))}
 $('#bGod').onpointerdown=ev=>{ev.preventDefault();if(!P.dev)return;P.god=!P.god;toast(P.god?'🛡 GODMODE ON':'🛡 Godmode off','#ffd36b');devUi()};
 $('#bNear').onpointerdown=ev=>{ev.preventDefault();if(!P.dev)return;let n=0;for(const m of E){if(!m.dead&&m.t!=='wyrm'&&!m.temp&&Math.hypot(m.x-P.x,m.y-P.y)<=10){hurtEnemy(m,1e9);n++}}toast('⚔️ Killed '+n+' nearby','#f66')};
