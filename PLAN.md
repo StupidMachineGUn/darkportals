@@ -121,3 +121,16 @@ Next: step 2 = Citadel + 3 new big hard dungeons with traps/secrets/mini-bosses 
 ## iPhone 17 Safari: screen / zoom (user report, 20 Nov; NOT built yet)
 - On iPhone 17 Safari the game fills ("maximizes") the screen and the player cannot zoom out.
 - To investigate before changing anything: current viewport meta (maximum-scale / user-scalable), safe-area / dvh handling, and whether the in-game zoom (if any) is blocked by touch handlers. Ask the user what they expect: a zoom-out control in the game, pinch-zoom, or a smaller default view. Test with a mobile Safari emulation.
+
+## Spell visual effects (user request, 29 Nov; NOT built yet)
+- Spells get much richer graphics: fireball = light trail + shadow trail and it lights the area yellowish while flying; ice = blue aura/frost trail and cold glow; lightning = yellow flash/arcs and brief light; same idea for poison, curse, heal, etc. Impact bursts and screen light per element.
+- Process: build a single-player preview first with examples, user tests, then bundle.
+
+## Dev mode keeps 99 skills after disabling (user report, 29 Nov)
+- FIXED in working tree (commit "dev mode is never saved") but NOT yet in a version/bundle/deploy: real skills are saved while dev is on, dev/god reset on login, old saves with the backup are restored. Accounts already saved as 99 with no backup need the server backups/ folder.
+
+## Ultimate weapons "Ancient" (user request, 29 Nov; NOT built yet)
+- Elite final bosses get a chance to drop an ULTIMATE weapon: Ancient Staff, Ancient Axe, Ancient Spear (named "Ancient ..."). Super big weapon sprites with particles and glow; best damage in the game.
+- Special effects (some or all, to settle): life leech, mana leech, stun, poison, fire/burn, with lots of graphics effects.
+- Very rare, only from elite final bosses (like legendary-only drops). Not craftable, not shop-bought.
+- Always create the single-player version first so the user can test without the server.
