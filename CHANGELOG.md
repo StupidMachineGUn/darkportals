@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.14 - Campfire fixes
+- Campfire safe zone is now 8x8 tiles and no longer draws a box; only the warm light aura shows.
+- Mobs stop targeting you the moment you stand inside the campfire zone (no more following you to its edge), and they give up the chase. Online, the server now knows about campfires, so server mobs really flee and drop aggro too.
+- Campfires now have a small tent and a bench next to them.
+- Dev: the kill-all button is removed; only the kill-nearby button remains.
 ## 0.6.13 - Jewelry, Ancient weapons, fireplaces, jokes
 - Jewelry: 2 ring and 2 amulet slots on the doll. Bronze, Silver, Gold and Platinum tiers with health regen, mana regen, magic damage or melee damage; crafted at the blacksmith or found as rare drops (the rarer the jewel, the better the stats).
 - Cursed jewelry: silly stats and it turns you into a chicken while worn and cannot be removed. The Witch lifts the curse for a fee that rises with the tier.

@@ -58,8 +58,20 @@ SRV.hit = function (p, id, d) {
   e.last = p.id; hurtEnemy(e, Math.round(d));
 };
 SRV.fx = function (p, id, sp, d) { const e = SRV.idx.get(id); if (!e || e.dead || !SPELLS[sp]) return; if (Math.hypot(e.x - p.x, e.y - p.y) > 9.5) return; applyFx(e, SPELLS[sp], Math.min(+d || 1, SRV.cap(p))) };
+/* v0.6.14: campfires are known to the server so mobs really flee / drop aggro; one fire per player */
+const FIRE_OWN = new Map();
+SRV.fire = function (p, x, y, wood) {
+  x = Math.floor(+x); y = Math.floor(+y); if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  if (Math.hypot(x + .5 - p.x, y + .5 - p.y) > 6 || !inb(x, y)) return;
+  const old = FIRE_OWN.get(p.id);
+  if (old && !old.dead && old.exp > clock && old.x === x && old.y === y) { if (wood) old.exp = Math.min(clock + FIRE_MAX, Math.max(old.exp, clock) + 90); return }
+  if (old) { old.dead = 1; if (objAt.get(idx(old.x, old.y)) === old) objAt.delete(idx(old.x, old.y)); { const k = objs.indexOf(old); if (k >= 0) objs.splice(k, 1) } }
+  if (solid[idx(x, y)] || objAt.has(idx(x, y))) return;
+  const o = { x, y, t: 'fire', hp: 1, dead: 0, exp: clock + 90 }; objs.push(o); objAt.set(idx(x, y), o); FIRE_OWN.set(p.id, o);
+};
 SRV.step = function (dt) {
   clock += dt; SRV.tick++;
+  if (SRV.tick % 100 === 0) for (const [k, o] of FIRE_OWN) if (o.exp <= clock) { o.dead = 1; if (objAt.get(idx(o.x, o.y)) === o) objAt.delete(idx(o.x, o.y)); { const j = objs.indexOf(o); if (j >= 0) objs.splice(j, 1) } FIRE_OWN.delete(k) }
   SRV.idx.clear(); for (const e of E) SRV.idx.set(e.id, e);
   const pls = [...SRV.players.values()].filter(p => p.ready);
   SRV.roosterT -= dt; if (SRV.roosterT <= 0) { SRV.roosterT = rnd(300, 540); CUR = null; spawnRooster() }

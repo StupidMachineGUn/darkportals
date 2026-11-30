@@ -312,14 +312,14 @@ function doJump(){if(P.dead||CD.jump>0)return;const a=DIR[P.dir]||[0,1];let L=nu
  burst(P.x,P.y,'#cde',8);P.x=L[0];P.y=L[1];P.path=null;P.chase=null;CD.jump=1;burst(P.x,P.y,'#cde',10);sfx('bolt')}
 function drinkHp(){if(CD.hpot>0||P.dead)return;if(!count('hpotion'))return toast('No health potions','#f66');if(P.hp>=maxHp())return toast('Health is full');const h=healAmt(ITEMS.hpotion);take('hpotion');P.hp=Math.min(maxHp(),P.hp+h);fl(P.x,P.y-.8,'+'+h,'#ff7a7a');burst(P.x,P.y-.4,'#ff6a6a',12);gainXp('vitality',h*.15);sfx('heal');CD.hpot=1.5}
 function drinkMp(){if(CD.mpot>0||P.dead)return;if(!count('potion'))return toast('No mana potions','#f66');if(P.mp>=maxMp())return toast('Mana is full');const m=manaAmt(ITEMS.potion);take('potion');P.mp=Math.min(maxMp(),P.mp+m);fl(P.x,P.y-.8,'+'+m+' MP','#6af');burst(P.x,P.y-.4,'#6ab0ff',12);sfx('heal');CD.mpot=1.5}
-const FIRE_R=5,FIRE_MAX=600;
+const FIRE_R=4,FIRE_MAX=600;
 function fireList(){return objs.filter(o=>o.t==='fire'&&!o.dead&&(!o.exp||o.exp>clock))}
 const NOFLEE=new Set(['sheep','chicken','cow','pig','rabbit','deer','camel']);
 function fireNear(x,y,r){for(const o of objs){if(o.t==='fire'&&!o.dead&&(!o.exp||o.exp>clock)&&Math.abs(x-(o.x+.5))<=r&&Math.abs(y-(o.y+.5))<=r)return o}return null}
 function inFireZone(x,y){for(const o of objs){if(o.t==='fire'&&!o.dead&&(!o.exp||o.exp>clock)&&Math.abs(x-(o.x+.5))<=FIRE_R&&Math.abs(y-(o.y+.5))<=FIRE_R)return o}return null}
-function addWood(o){if(!count('log'))return toast('Need a log','#f66');if((o.exp-clock)>FIRE_MAX-60)return toast('🔥 The fire is blazing already');take('log');o.exp=Math.min(clock+FIRE_MAX,Math.max(o.exp,clock)+90);burst(o.x+.5,o.y+.5,'#fa3',10);sfx('pick');toast('🪵 Wood added · burns '+Math.ceil(o.exp-clock)+'s','#ffb84a');CD.fire=.6}
+function addWood(o){if(!count('log'))return toast('Need a log','#f66');if((o.exp-clock)>FIRE_MAX-60)return toast('🔥 The fire is blazing already');take('log');o.exp=Math.min(clock+FIRE_MAX,Math.max(o.exp,clock)+90);if(typeof netSend==='function'&&NET.on)netSend({t:'fire',x:o.x,y:o.y,w:1});burst(o.x+.5,o.y+.5,'#fa3',10);sfx('pick');toast('🪵 Wood added · burns '+Math.ceil(o.exp-clock)+'s','#ffb84a');CD.fire=.6}
 function lightFire(){if(CD.fire>0||P.dead)return;if(!count('log'))return toast('Need a log','#f66');const f=DIR[P.dir],x=Math.floor(P.x)+f[0],y=Math.floor(P.y)+f[1];{const fo=objAt.get(idx(x,y));if(fo&&fo.t==='fire')return addWood(fo)}if(!walkable(x,y)||objAt.has(idx(x,y)))return toast('Can\'t light here');
- take('log');const o={x,y,t:'fire',hp:1,dead:0,exp:clock+90};objs.push(o);objAt.set(idx(x,y),o);gainXp('cooking',3);CD.fire=1;burst(x+.5,y+.5,'#fa3',10);sfx('pick');toast('🔥 Campfire lit (90s) · safe zone 10×10. Add wood to keep it burning')}
+ take('log');const o={x,y,t:'fire',hp:1,dead:0,exp:clock+90};objs.push(o);objAt.set(idx(x,y),o);if(typeof netSend==='function'&&NET.on)netSend({t:'fire',x,y});gainXp('cooking',3);CD.fire=1;burst(x+.5,y+.5,'#fa3',10);sfx('pick');toast('🔥 Campfire lit (90s) · safe zone 8×8. Add wood to keep it burning')}
 /* ---------- enemies / bots / boss ---------- */
 function updPassive(e,s,dt){e.flash-=dt;let tx=null,ty=null,sp=s.spd;e.mv=false;
  if(e.flee>0){e.flee-=dt;const dx=e.x-P.x,dy=e.y-P.y,m=Math.hypot(dx,dy)||1;tx=e.x+dx/m*3;ty=e.y+dy/m*3;sp*=2.3}
@@ -336,8 +336,8 @@ function updEnemies(dt){if(NET.sim)return netMobs(dt);for(const e of E){if(e.dea
    if(Math.random()<dt*10)parts.push({x:e.x+rnd(-.3,.3),y:e.y-.4,vx:rnd(-.3,.3),vy:-1.2,life:.5,c:col,sz:2})}
   if(e.slow){e.slow.left-=dt;if(Math.random()<dt*6)parts.push({x:e.x+rnd(-.3,.3),y:e.y,vx:0,vy:-.5,life:.4,c:DOTC.slow,sz:2});if(e.slow.left<=0)e.slow=null}
   const s=ESPEC[e.t];if(s.pass){updPassive(e,s,dt);continue}if(e.dragon)dragonAI(e,s,dt);e.cd-=dt;e.flash-=dt;e.sw=(e.sw||0)-dt;const d=Math.hypot(P.x-e.x,P.y-e.y),hd=Math.hypot(e.hx-e.x,e.hy-e.y);
-  if(!P.dead&&e.st===0&&d<s.ag&&!safeAt(P.x,P.y))e.st=1;
-  if(e.st===1&&(P.dead||d>s.ag*(e.t==='wyrm'||e.t==='wizard'?2.2:1.5)||hd>(e.t==='wyrm'?60:e.t==='wizard'?24:13)||safeAt(P.x,P.y)))e.st=2;
+  if(!P.dead&&e.st===0&&d<s.ag&&!safeAt(P.x,P.y)&&!inFireZone(P.x,P.y))e.st=1;
+  if(e.st===1&&(P.dead||d>s.ag*(e.t==='wyrm'||e.t==='wizard'?2.2:1.5)||hd>(e.t==='wyrm'?60:e.t==='wizard'?24:13)||safeAt(P.x,P.y)||inFireZone(P.x,P.y)))e.st=2;
   if(e.t==='wyrm'&&e.st===2){e.st=0;e.hx=e.x;e.hy=e.y}
   let tx=null,ty=null,sp=s.spd*(e.slow?e.slow.m:1)*(FASTM.has(e.t)||e.el||e.t==='wyrm'||e.t==='rooster'?1:.65);
   if(e.st===1){tx=P.x;ty=P.y;if(d<1.05){if(e.cd<=0){e.cd=e.t==='wyrm'?1.6:1.2;e.sw=.25;if(Math.random()<.88-clamp(lv('agility')*.003,0,.25)){const dd=s.dmg*(e.dm||1)*rnd(.8,1.2);playerHit(dd);if(s.ab&&s.ab.includes('drain'))e.hp=Math.min(e.mhp,e.hp+dd*.5)}else{fl(P.x,P.y-.8,'Dodge!','#9cf');gainXp('agility',3);sfx('miss')}}tx=null}
