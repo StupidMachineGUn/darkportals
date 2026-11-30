@@ -437,7 +437,7 @@ function update(dt){clock+=dt;hazTick(dt);suppTick(dt);xTick(dt);netStep(dt);upd
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=5*dt;if(p.life<=0)parts.splice(i,1)}
  cam.x+=(P.x-cam.x)*Math.min(1,dt*8);cam.y+=(P.y-cam.y)*Math.min(1,dt*8)}
 /* ---------- save ---------- */
-function svRep(k,v){if(k==='path'||k==='chase'||k==='dev'||k==='devBak'||k==='devT'||k==='god')return undefined;if(k==='xp'&&this===P&&P.devBak)return P.devBak;return v}
+function svRep(k,v){if(k==='path'||k==='chase'||k==='dev'||k==='devBak'||k==='devT'||k==='god'||k==='thT')return undefined;if(k==='xp'&&this===P&&P.devBak)return P.devBak;return v}
 function save(){netSave();try{P.wanted=flagOf(P)==='red'?Math.max(1,P.vic|0):0;if(!NET.on)localStorage.setItem('emberfall.v1',JSON.stringify(P,svRep))}catch(e){}}
 function load(){if(NET.on)return NET.save;try{const s=JSON.parse(localStorage.getItem('emberfall.v1'));if(s&&s.xp)return s}catch(e){}return null}
 

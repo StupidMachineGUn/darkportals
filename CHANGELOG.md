@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.15 - Pickpocket fix
+- Fixed pickpocketing/snooping always saying "Wait a moment": the cooldown timer was being saved with your character and, after a reload, stayed in the future for a long time. It is no longer saved, and old saves are cleaned on login.
 ## 0.6.14 - Campfire fixes
 - Campfire safe zone is now 8x8 tiles and no longer draws a box; only the warm light aura shows.
 - Mobs stop targeting you the moment you stand inside the campfire zone (no more following you to its edge), and they give up the chase. Online, the server now knows about campfires, so server mobs really flee and drop aggro too.
