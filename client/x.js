@@ -282,6 +282,7 @@ function mbLoot(e){const d=DG.find(q=>q.id===e.dgid)||{tier:2},tr=d.tier,fin=e.m
  const g=ri(300,700)*(tr+(fin?2:0));P.gold+=g;fl(e.x,e.y-1.2,'+'+g+'g','#ffd36b');
  for(let i=0;i<(fin?3:1)+tr;i++){if(Math.random()<.6)addItem('gem');else addItem('essence',ri(2,4))}if(tr>=2)addItem('scale',ri(1,2+(fin?3:0)));
  for(let i=0;i<(fin?3:1);i++)megaLoot(Math.random()<(fin?.35:.15)?2:1);
+ if(fin&&Math.random()<.02+tr*.015)ancientDrop('a dungeon overlord');
  if(fin&&d.seal){addItem(d.seal);sys('🗝️ You found the '+ITEMS[d.seal].n+'!','#ffd36b')}
  toast('☠️ '+(e.nm||'Boss')+' slain!','#ffd36b')}
 function chestOpen(o){if(o.dead)return;o.dead=clock+900;const tr=o.tier||1;sfx('pick');burst(o.x+.5,o.y,'#ffd36b',16,4);
@@ -349,5 +350,7 @@ function dragonLoot(e){const d=DG.find(q=>q.citadel)||{tier:4};if((P.dragDmg||0)
  P.dragDmg=0;const g=ri(4000,9000);P.gold+=g;fl(e.x,e.y-1.2,'+'+g+'g','#ffd36b');addItem('gem',ri(4,8));addItem('scale',ri(4,8));addItem('essence',ri(8,14));
  for(let i=0;i<3;i++)megaLoot(2);
  if(Math.random()<.4){legendaryDrop();if(Math.random()<.2)legendaryDrop()}
+ if(Math.random()<.12)ancientDrop('the Ashen Wyrm');
  toast('🐉 THE ASHEN WYRM IS SLAIN!','#ffd36b');bigMsg&&0}
+function ancientDrop(src){const s=addItem(pick(['anc_staff','anc_axe','anc_spear']));if(!s)return;rollGear(s,'smith',true,1);s.rar=3;announceGear(s,'An ANCIENT weapon dropped from '+src);sys('✨ ANCIENT WEAPON: '+nameOf(s),'#ff9aff');toast('✨ '+ITEMS[s.id].n+'!','#ff9aff')}
 function legendaryDrop(){const s=addItem(pick(ENDGAME));if(!s)return;rollGear(s,'smith',true,1);s.rar=3;if(!s.ench)rollGear(s,'smith',true,1),s.rar=3;announceGear(s,'The Wyrm dropped')}

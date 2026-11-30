@@ -14,7 +14,7 @@ function roomPeople(x,bid,me){const L=roomOthers(bid).filter(o=>!(o.rs&&o.bd===b
   if(o.sayT>0&&o.say)roomBubble(x,o.drx,o.dry-(ic?31:24)-ty,o.say)}
  x.textAlign='left';g=old}
 function roomBubble(x,px,py,t){const L=bubbleLines(t);x.fillStyle='#fff';L.forEach((s,i)=>{const yy=py-(L.length-1-i)*8;x.strokeText(s,px,yy);x.fillText(s,px,yy)})}
-function enterShop(b){if(chickenForm()&&b.npc.role!=='inn')return toast('🐔 The shopkeeper shoos the chicken out. "Bawk off!"','#fc6');if(flagOf(P)==='red')return toast('🚫 "We don\'t serve murderers!"','#f66');shopSt={b,bid:bldId(b),x:120,y:136,dir:3,ph:0,tx:null,talk:false,mv:false};P.path=null;P.chase=null;stopAct();goal=null;toast('🚪 '+b.n)}
+function enterShop(b){if(!chickenForm())npcQuip(b.npc.n||b.npc.name||'Shopkeeper',null,b.npc.role);if(chickenForm()&&b.npc.role!=='inn')return toast('🐔 The shopkeeper shoos the chicken out. "Bawk off!"','#fc6');if(flagOf(P)==='red')return toast('🚫 "We don\'t serve murderers!"','#f66');shopSt={b,bid:bldId(b),x:120,y:136,dir:3,ph:0,tx:null,talk:false,mv:false};P.path=null;P.chase=null;stopAct();goal=null;toast('🚪 '+b.n)}
 function enterGuest(b){if(!b||P.inside)return;if(chickenForm())return toast('🐔 Bawk off!','#fc6');shopSt={b:{n:'Cottage #'+(b.id+1),x:b.x,y:b.y,npc:null},bid:bldId(b),guest:1,house:1,x:120,y:136,dir:3,ph:0,tx:null,talk:false,mv:false};P.path=null;P.chase=null;stopAct();goal=null;toast('🚪 Visiting cottage #'+(b.id+1))}
 function leaveShop(){shopSt=null;closePanel()}
 function nearNpc(){const s=shopSt;if(!s.b.npc)return false;return Math.hypot(s.x-npcX(s.b.npc.role),s.y-108)<44}

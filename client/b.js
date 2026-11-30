@@ -46,6 +46,8 @@ for(const [id,n,e,v,atk,mag,rk,rl] of [
  ['sword5','Mithril Blade','🗡️',900,22,0,'melee',45],['sword6','Dragonfang','🗡️',2200,34,0,'melee',60],['axe3','Titan Axe','🪓',3200,40,0,'melee',70],['sword7','Celestial Blade','✨',5000,50,0,'melee',85],
  ['staff4','Frost Staff','🪄',500,2,20,'magic',35],['staff5','Void Staff','🔮',1600,3,30,'magic',55],['staff6','Celestial Scepter','🌟',4500,4,45,'magic',75]])
  ITEMS[id]={n,e,v,slot:'w',atk,...(mag?{mag}:{}),req:[rk,rl]};
+for(const [t,nm,v,col] of [[0,'Bronze',30],[1,'Silver',120],[2,'Gold',500],[3,'Platinum',2000]]){ITEMS['ring'+t]={n:nm+' Ring',e:'💍',v,slot:'r',jtier:t};ITEMS['amu'+t]={n:nm+' Amulet',e:'📿',v:Math.round(v*1.4),slot:'n',jtier:t}}
+ITEMS.anc_staff={n:'Ancient Staff',e:'🪄',v:90000,slot:'w',atk:8,mag:95,req:['magic',90],anc:1};ITEMS.anc_axe={n:'Ancient Axe',e:'🪓',v:90000,slot:'w',atk:98,req:['melee',90],anc:1};ITEMS.anc_spear={n:'Ancient Spear',e:'🔱',v:90000,slot:'w',atk:88,req:['melee',90],anc:1};
 for(const [id,n,v,d,rl] of [['arm5','Mithril Mail',1800,22,45],['arm6','Dragon Plate',4000,30,60],['arm7','Celestial Armor',7000,42,80]])ITEMS[id]={n,e:'🛡️',v,slot:'a',def:d,req:['defense',rl]};
 for(const [t,hn,bn,hd,bd,rq,v] of [[0,'Leather Cap','Leather Boots',1,1,0,30],[1,'Copper Helm','Copper Greaves',2,2,3,60],[2,'Iron Helm','Iron Greaves',4,3,10,130],[3,'Steel Helm','Steel Greaves',6,4,18,260],[4,'Wyrm Horned Helm','Wyrm Boots',8,6,22,420],
  [5,'Titan Helm','Titan Greaves',10,8,32,800],[6,'Mithril Helm','Mithril Greaves',13,10,45,1300],[7,'Dragon Helm','Dragon Greaves',17,13,60,2600],[8,'Celestial Crown','Celestial Sabatons',22,17,80,4800]]){
@@ -60,6 +62,7 @@ RECIPES.push(
  {out:'sword5',need:{iron:14,essence:6,gem:3},lv:45,xp:1300},{out:'arm5',need:{iron:20,essence:8,gem:4},lv:45,xp:1400},{out:'hm6',need:{essence:6,gem:3,iron:12},lv:45,xp:1300},{out:'bt6',need:{essence:6,gem:3,iron:12},lv:45,xp:1300},
  {out:'staff5',need:{essence:14,gem:6,scale:3},lv:50,xp:1800},{out:'sword6',need:{scale:6,essence:10,gem:5},lv:60,xp:2400},{out:'arm6',need:{scale:8,iron:20,gem:8},lv:60,xp:2600},
  {out:'hm7',need:{scale:6,gem:5,essence:8},lv:60,xp:2400},{out:'bt7',need:{scale:6,gem:5,essence:8},lv:60,xp:2400},{out:'axe3',need:{iron:24,scale:4,gem:6},lv:65,xp:2800},
+ {out:'ring0',need:{copper:4,gem:1},lv:8,xp:120},{out:'amu0',need:{copper:6,gem:1,log:2},lv:10,xp:150},{out:'ring1',need:{iron:6,gem:2},lv:25,xp:420},{out:'amu1',need:{iron:8,gem:2,log:2},lv:28,xp:480},{out:'ring2',need:{essence:4,gem:4,iron:6},lv:45,xp:1300},{out:'amu2',need:{essence:5,gem:5,iron:8},lv:48,xp:1500},{out:'ring3',need:{scale:3,essence:8,gem:6},lv:65,xp:2800},{out:'amu3',need:{scale:4,essence:10,gem:8},lv:70,xp:3200},
  {out:'staff6',need:{essence:24,gem:12,scale:6},lv:75,xp:4000},{out:'hm8',need:{essence:20,gem:10,scale:8},lv:75,xp:4200},{out:'bt8',need:{essence:20,gem:10,scale:8},lv:75,xp:4200},
  {out:'sword7',need:{essence:25,gem:12,scale:8},lv:80,xp:5000},{out:'arm7',need:{essence:30,gem:14,scale:10},lv:80,xp:6000});
 

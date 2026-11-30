@@ -31,7 +31,7 @@ export function createAuthority({ mode = process.env.AUTHORITY || 'on', log = co
     }
     // 3. items: known ids only, sane rarity / enchant, bag limits
     const clean = list => { const out = []; for (const it of list || []) { if (!it || typeof it.id !== 'string' || !ITEMS[it.id]) { if (it) flags.push('item_unknown:' + String(it.id).slice(0, 16)); continue }
-      const b = ITEMS[it.id]; if (b.s) { it.n = 1; it.rar = Math.max(0, Math.min(3, it.rar | 0)); if (!it.rar) delete it.rar; if (it.ench) { const e = it.ench; if (typeof e !== 'object' || !e.t) { delete it.ench; flags.push('ench_bad') } else { e.v = Math.max(1, Math.min(60, e.v | 0)) } } } else { it.n = Math.max(1, Math.min(9999, it.n | 0)); delete it.rar; delete it.ench }
+      const b = ITEMS[it.id]; if (b.s) { it.n = 1; it.rar = Math.max(0, Math.min(3, it.rar | 0)); if (!it.rar) delete it.rar; if (it.jt != null) { const JT = ['hpr', 'mpr', 'mag', 'atk']; it.jt = Array.isArray(it.jt) ? [...new Set(it.jt.filter(x => JT.includes(x)))].slice(0, 2) : []; if (!it.jt.length) delete it.jt } if (it.cur != null) { it.cur = Math.max(1, Math.min(4, it.cur | 0)); delete it.jt } if (it.ench) { const e = it.ench; if (typeof e !== 'object' || !e.t) { delete it.ench; flags.push('ench_bad') } else { e.v = Math.max(1, Math.min(60, e.v | 0)) } } } else { it.n = Math.max(1, Math.min(9999, it.n | 0)); delete it.rar; delete it.ench }
       out.push(it) } return out };
     ch.inv = clean(ch.inv).slice(0, 24);
     ch.bank = ch.bank && typeof ch.bank === 'object' ? ch.bank : { gold: 0, items: [] }; ch.bank.items = clean(ch.bank.items).slice(0, 200);

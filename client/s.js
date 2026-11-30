@@ -1,3 +1,4 @@
+const UNCURSE_FEE=[200,600,1500,4000];
 /* ---------- spell book, Mage shop, Witch hut ---------- */
 const SUP=[{id:'mend',n:'Mend',e:'💚',c:'#6f6',lv:5,mp:8,cd:2,d:'Heals you'},{id:'shield',n:'Ward Shield',e:'🛡️',c:'#6af',lv:15,mp:14,cd:12,d:'Absorbs damage for 15s'},{id:'haste',n:'Haste',e:'💨',c:'#ff6',lv:25,mp:16,cd:20,d:'+40% speed for 12s'},
  {id:'regen',n:'Regrowth',e:'🌿',c:'#5f5',lv:40,mp:22,cd:15,d:'Heals over 10s'},{id:'gmend',n:'Greater Mend',e:'💖',c:'#f6a',lv:60,mp:30,cd:4,d:'Big heal + regrowth'},{id:'aegis',n:'Aegis',e:'🔰',c:'#fd6',lv:80,mp:40,cd:25,d:'Huge shield for 20s'}];
@@ -37,7 +38,8 @@ function mageHtml(witch){const shop=witch?'witch':'mage';bookInit();let h=hdr((w
  h+=`<div class="tip" style="font-size:13px;opacity:1">${witch?'"Heh heh… the deep magic is not for the faint of heart. Gold <i>and</i> ingredients, dearie."':'"Spells for every apprentice – coin and reagents, and I\'ll teach you."'}<br>New spells can fizzle until your Magic level passes their level.</div>`;
  h+='<h3 style="margin-top:8px">⚔ Attack spells</h3>';for(const [i,[g,need,sh]] of Object.entries(ATK_BUY)){if(sh!==shop)continue;const sp=SPELLS[+i];h+=spellRow('a',i,sp.e,sp.n,spReq(+i),(sp.chk?'Turns a player or mob into a chicken for 5 min · 2 min cooldown · flags you criminal for 60s':'Tier '+i+' bolt')+(sp.aoe?' · area':'')+(sp.chain?' · chain':''),g,need,P.book.a.includes(+i))}
  h+='<h3 style="margin-top:8px">✨ Support spells</h3>';for(const [id,[g,need,sh]] of Object.entries(SUP_BUY)){if(sh!==shop)continue;const sp=supOf(id);h+=spellRow('s',id,sp.e,sp.n,sp.lv,sp.d,g,need,P.book.s.includes(id))}
- if(witch){h+='<h3 style="margin-top:10px">🍄 Ingredients & mushrooms</h3><div class="tip">She buys ingredients and magic mushrooms at +40%.</div>';
+ if(witch){h+='<h3 style="margin-top:10px">🐔 Uncurse jewelry</h3>';{let any=0;for(const q of P.inv){if(!q.cur)continue;any=1;const fee=UNCURSE_FEE[ITEMS[q.id].jtier|0];h+=`<div class="row"><span style="font-size:22px">${ITEMS[q.id].e}</span><div style="flex:1"><b>${nameOf(q)}</b><div class="tip">${statLine(q)}</div></div>${bt('uncurse',q.u,fee+'g',P.gold<fee)}</div>`}if(!any)h+='<div class="tip">No cursed jewelry in your bag. Higher tier = higher fee.</div>'}
+  h+='<h3 style="margin-top:10px">🍄 Ingredients & mushrooms</h3><div class="tip">She buys ingredients and magic mushrooms at +40%.</div>';
   for(const [id,pr] of WSTOCK){const it=ITEMS[id];h+=`<div class="row"><span style="font-size:22px">${it.e}</span><div style="flex:1"><b>${it.n}</b><div class="tip">have ${count(id)}</div></div>${bt('wbuy',id,pr+'g',P.gold<pr)}</div>`}
   h+='<h3 style="margin-top:8px">Sell to the witch</h3>';let any=0;const seen=new Set();for(const s of P.inv){if(!WBUY.has(s.id)||seen.has(s.id))continue;seen.add(s.id);any=1;const it=ITEMS[s.id],n=count(s.id),pr=Math.round(it.v*1.4);h+=`<div class="row"><span style="font-size:22px">${it.e}</span><div style="flex:1"><b>${it.n}</b> ×${n}<div class="tip">${pr}g each</div></div>${bt('wsell',s.id,'Sell 1')}${n>1?bt('wsellall',s.id,'All · '+pr*n+'g'):''}</div>`}if(!any)h+='<div class="tip">Nothing she wants.</div>'}
  return h}
@@ -46,6 +48,7 @@ function bookHtml(){bookInit();const b=P.book;let h=hdr('📖 Spell book · Magi
  h+='<h3 style="margin-top:8px">✨ Support</h3>';for(const sp of SUP){if(!b.s.includes(sp.id))continue;const on=b.es===sp.id,f=Math.round(fizzleChance(sp.lv)*100);h+=`<div class="row"><span style="font-size:22px">${sp.e}</span><div style="flex:1"><b>${sp.n}</b> <span class="tip">${sp.mp} mana · ${sp.d} · fizzle ${lv('magic')>=sp.lv?f+'%':'needs Magic '+sp.lv}</span></div>${bt('eqs',sp.id,on?'✔ Equipped':'Equip',on)}</div>`}
  return h}
 function sAct(a,v){bookInit();const b=P.book;
+ if(a==='uncurse'){const q=P.inv.find(i=>i.u===v);if(!q||!q.cur)return true;const fee=UNCURSE_FEE[ITEMS[q.id].jtier|0];if(P.gold<fee){toast('Need '+fee+'g','#f66');return true}P.gold-=fee;delete q.cur;q.jt=q.jt||['hpr'];q.jt=[pick(['hpr','mpr','mag','atk'])];sfx('heal');sys('✨ Morgaine lifts the curse from '+nameOf(q)+' (−'+fee+'g). It now holds real magic!','#9fe3ff');toast('✨ Uncursed!','#9fe3ff');return true}
  if(a==='eqa'){b.ea=+v;sfx('pick');toast(SPELLS[+v].e+' '+SPELLS[+v].n+' equipped');return true}
  if(a==='eqs'){b.es=v;sfx('pick');toast(supOf(v).e+' '+supOf(v).n+' equipped');return true}
  if(a==='learn'){const [k,key]=v.split(':'),row=k==='a'?ATK_BUY[+key]:SUP_BUY[key],req=k==='a'?spReq(+key):supOf(key).lv;if(!row||!lvOk(req)||P.gold<row[0]||!Object.entries(row[1]).every(([i,n])=>count(i)>=n))return true;

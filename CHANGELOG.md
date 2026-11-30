@@ -1,4 +1,12 @@
 # Changelog
+## 0.6.13 - Jewelry, Ancient weapons, fireplaces, jokes
+- Jewelry: 2 ring and 2 amulet slots on the doll. Bronze, Silver, Gold and Platinum tiers with health regen, mana regen, magic damage or melee damage; crafted at the blacksmith or found as rare drops (the rarer the jewel, the better the stats).
+- Cursed jewelry: silly stats and it turns you into a chicken while worn and cannot be removed. The Witch lifts the curse for a fee that rises with the tier.
+- Ancient weapons (Staff, Axe, Spear): the best damage in the game with glow and particles, life/mana leech, stun, fire or poison. Very rare drops from the Ashen Wyrm and dungeon overlords.
+- Spell visual effects: light, trails and impact flashes per element.
+- Campfires: add wood to keep them burning; a 10x10 safe zone where mobs flee, mob projectiles stop and PvP is off.
+- Every NPC and guard greets you with a silly intro and a dad joke (125 jokes).
+- Dev: item summon panel by id (🎒) and tap-the-title switch for dev mode.
 ## 0.6.12 - Chicken Curse, zoom buttons, dev mode never saved
 - NEW SPELL: Chicken Curse (Magic 99, 20000 gold at the Witch's Hut). Turns a player or a mob into a chicken for 5 minutes. 2 minute cooldown, mana cost 24, not castable in safe zones, and the caster is flagged criminal (orange, not murderer) for 60 seconds. Cursed mobs cannot attack or cast. Party members, safe-zone targets and the final bosses (Ashen Dragon, Ember Wyrm) are immune. Online the server checks range, cooldown, party and safe zones and relays the curse to the victim.
 - iPhone / small screens: new zoom out/in buttons (and pinch/wheel zoom now goes one step further out). Zoom level is remembered. iOS page-zoom gestures are blocked inside the game.
