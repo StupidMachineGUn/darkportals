@@ -137,3 +137,13 @@ Next: step 2 = Citadel + 3 new big hard dungeons with traps/secrets/mini-bosses 
 
 ## v0.6.12 BUILT (single-player test sent; bundle after user tests): dev-save fix, zoom buttons, Chicken Curse (5 min, criminal 60s, final boss immune).
 ## Order of next work (user, 29 Nov: "go"): v0.6.13 spell visual effects, v0.6.14 Ancient weapons. Server authority II, LPC graphics, venom mana cost, PvP spells, SSH hardening, PROXY_HOPS reminder stay as later plans.
+
+## User requests, 30 Nov (NOT built yet; discuss/show examples first, single-player test first)
+1. Fireplaces: scare away mobs and create a small temporary safe zone for players (small radius). To settle: radius, whether it needs fuel/wood and burns out, whether PvP is blocked inside, mob flee behaviour (bosses/elites immune?).
+2. Jewelry slots on the paper doll: 2 ring slots + 2 amulet/necklace slots.
+   - Common tiers: bronze > silver > gold > platinum, with added stats: mana regen, health regen, extra magic damage, extra melee damage (higher tier = stronger/more stats).
+   - CURSED jewelry: turns the wearer into a chicken, with other silly stats. The Witch can uncurse these items for gold; the higher the item tier, the higher the fee (user wrote "free" - read as fee; confirm free vs paid).
+   - Needs: items catalog entries (items.json regenerate), server authority for stats, drops/shops/crafting source, doll page UI.
+3. All NPCs (even guards) open with a dad joke / silly line, funny. Needs a big joke list, random pick per NPC visit.
+4. Dev tool: summon any item by its id, with a list of all item ids shown (searchable).
+Numbering note: the user's message had two "4"s; listed here as 3 and 4.
