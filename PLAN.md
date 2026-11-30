@@ -153,3 +153,5 @@ Numbering note: the user's message had two "4"s; listed here as 3 and 4.
 - Fireplace: small area about 10x10 tiles, lit by the fire; protects players from mobs AND mob projectiles (mobs cannot enter / are scared away, projectiles blocked inside).
 - Jewelry source: drops and crafting. The rarer the gem/jewel, the better the stats.
 - Still open: fire fuel/burn-out, PvP inside the fire zone, which crafting station/recipes, cursed-jewelry silly stats list.
+
+### Decisions (30 Nov, confirmed): fireplace takes wood (refuel), PvP disabled inside fire zone, jewelry crafted at the blacksmith (ore bars + gem), cursed jewelry silly stats approved. User wants spell effects + Ancient weapons + fireplace + jewelry + NPC jokes + dev item summon ALL in ONE build (v0.6.13), single-player file first.
