@@ -147,3 +147,9 @@ Next: step 2 = Citadel + 3 new big hard dungeons with traps/secrets/mini-bosses 
 3. All NPCs (even guards) open with a dad joke / silly line, funny. Needs a big joke list, random pick per NPC visit.
 4. Dev tool: summon any item by its id, with a list of all item ids shown (searchable).
 Numbering note: the user's message had two "4"s; listed here as 3 and 4.
+
+### Answers from user (30 Nov) for the 30 Nov requests
+- Uncursing is a FEE (gold) paid to the Witch; higher tier = higher fee.
+- Fireplace: small area about 10x10 tiles, lit by the fire; protects players from mobs AND mob projectiles (mobs cannot enter / are scared away, projectiles blocked inside).
+- Jewelry source: drops and crafting. The rarer the gem/jewel, the better the stats.
+- Still open: fire fuel/burn-out, PvP inside the fire zone, which crafting station/recipes, cursed-jewelry silly stats list.
