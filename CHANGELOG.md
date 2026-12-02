@@ -1,4 +1,10 @@
 # Changelog
+## 0.6.17 - Magic XP fix, speed jewelry
+- Killing a mob with a spell (or a spell's burn/poison) now trains Magic, not Melee. Melee kills still train Melee.
+- New jewelry bonuses: Arcane Haste (faster casting) and Swiftness (faster melee attacks). They only appear on jewelry dropped by elite mobs and final bosses.
+- Elite jewelry: bronze/silver have one speed bonus, gold adds a normal stat, platinum has both speed bonuses plus two normal stats.
+- Final bosses (Ashen Wyrm 35%, Malachar 15%, Ember Wyrm 15%) can drop a platinum ring or amulet with ALL six bonuses.
+- The server accepts the new jewelry stats (up to 6 on platinum).
 ## 0.6.16 - Campsites, spell book fix, intro
 - Campfires in towns have no tent; the tent and bench are only drawn at player campsites outside towns.
 - Campsite safe zone is half the size (4x4 tiles). While the wood burns nobody inside can melee or cast attack spells (mend/healing still works); mobs flee and drop aggro. The server enforces it for hits, spell effects, PvP and the Chicken Curse.

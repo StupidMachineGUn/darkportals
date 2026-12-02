@@ -101,7 +101,7 @@ function spawnDungeon(){const R=DR(),T4=[['skeleton','ogre'],['wraith','golem'],
  spawnBigDungeons()}
 function megaLoot(rar){rar=Math.min(rar,2);const s=addItem(pick(ENDGAME));if(!s)return;rollGear(s,'smith',true);s.rar=Math.max(s.rar|0,rar);if(rar>=2&&!s.ench)rollGear(Object.assign(s,{}),'smith',true),s.rar=Math.max(s.rar|0,rar);announceGear(s,'Looted');sys('🎁 Dungeon loot: '+nameOf(s),RARC[s.rar|0])}
 function dunKill(e){if(e.dragon)return dragonLoot(e);if(e.mb)return mbLoot(e);if(e.t==='wizard')closePortals();if(e.el==='elite'){if(Math.random()<.45)megaLoot(Math.random()<.04?3:Math.random()<.2?2:1);if(Math.random()<.3){addItem('gem');fl(e.x,e.y-1,'💎','#fff')}if(Math.random()<.3)addItem(pick(['hpotion','potion']),2)}
- else if(e.t==='wizard'){for(let i=0;i<3;i++)megaLoot(3);addItem('essence',6);addItem('gem',4);addItem('hpotion',5);P.wiz=(P.wiz|0)+1;addBoard();sys('💀 MALACHAR, THE DARK WIZARD, HAS FALLEN! The portals fall silent… for now.','#ffd34a');toast('🏆 The Dark Wizard is defeated!','#ffd34a');for(let i=0;i<5;i++)fxs.push({k:'ring',x:e.x,y:e.y,r:2+i*1.6,life:.8+i*.15,max:.8+i*.15,c:'#ffd34a'})}}
+ else if(e.t==='wizard'){for(let i=0;i<3;i++)megaLoot(3);addItem('essence',6);addItem('gem',4);addItem('hpotion',5);P.wiz=(P.wiz|0)+1;bossJewel(.15);addBoard();sys('💀 MALACHAR, THE DARK WIZARD, HAS FALLEN! The portals fall silent… for now.','#ffd34a');toast('🏆 The Dark Wizard is defeated!','#ffd34a');for(let i=0;i<5;i++)fxs.push({k:'ring',x:e.x,y:e.y,r:2+i*1.6,life:.8+i*.15,max:.8+i*.15,c:'#ffd34a'})}}
 const ELL=e=>e.el==='lord'?'💀 Malachar, the Dark Wizard':e.el==='elite'?'⚔ Elite '+e.t:(e.el==='shaman'?'🔮 Shaman ':'👑 Chief ')+e.t;
 /* ---------- gore · shadows · shake · music ---------- */
 let shakeT=0,shakeA=0,meleeT=-1,inWiz=false,gibs=[],decals=[];
@@ -349,7 +349,7 @@ function dragonAI(e,s,dt){const A=hazActors().filter(p=>Math.hypot(p.x-e.x,p.y-e
 function dragonLoot(e){const d=DG.find(q=>q.citadel)||{tier:4};if((P.dragDmg||0)<3000){sys('The Wyrm fell, but you did too little damage to share the hoard.','#f96');return}
  P.dragDmg=0;const g=ri(4000,9000);P.gold+=g;fl(e.x,e.y-1.2,'+'+g+'g','#ffd36b');addItem('gem',ri(4,8));addItem('scale',ri(4,8));addItem('essence',ri(8,14));
  for(let i=0;i<3;i++)megaLoot(2);
- if(Math.random()<.4){legendaryDrop();if(Math.random()<.2)legendaryDrop()}
+ if(Math.random()<.4){legendaryDrop();if(Math.random()<.2)legendaryDrop()}bossJewel(.35);
  if(Math.random()<.12)ancientDrop('the Ashen Wyrm');
  toast('🐉 THE ASHEN WYRM IS SLAIN!','#ffd36b');bigMsg&&0}
 function ancientDrop(src){const s=addItem(pick(['anc_staff','anc_axe','anc_spear']));if(!s)return;rollGear(s,'smith',true,1);s.rar=3;announceGear(s,'An ANCIENT weapon dropped from '+src);sys('✨ ANCIENT WEAPON: '+nameOf(s),'#ff9aff');toast('✨ '+ITEMS[s.id].n+'!','#ff9aff')}
