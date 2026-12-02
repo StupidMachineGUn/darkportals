@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.18 - Live skills page
+- The Skills panel now refreshes every second while open (client only, no network use). It pauses while you drag a slider or type.
 ## 0.6.17 - Magic XP fix, speed jewelry
 - Killing a mob with a spell (or a spell's burn/poison) now trains Magic, not Melee. Melee kills still train Melee.
 - New jewelry bonuses: Arcane Haste (faster casting) and Swiftness (faster melee attacks). They only appear on jewelry dropped by elite mobs and final bosses.
