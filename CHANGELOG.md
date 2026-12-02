@@ -1,4 +1,10 @@
 # Changelog
+## 0.6.16 - Campsites, spell book fix, intro
+- Campfires in towns have no tent; the tent and bench are only drawn at player campsites outside towns.
+- Campsite safe zone is half the size (4x4 tiles). While the wood burns nobody inside can melee or cast attack spells (mend/healing still works); mobs flee and drop aggro. The server enforces it for hits, spell effects, PvP and the Chicken Curse.
+- Spell book fix: dev mode could silently fill your spell book with every spell (the book was created while skills were 99). The book now always uses your real Magic level, and on login any spell above your real Magic level is removed. Spells are bought at the Mage Tower / Witch's Hut.
+- Intro tutorial: new Campsites page and a The 3 Seals page (need Crypt, Frost and Forge Seals to enter the Citadel) with a joke about the devs complicating the game.
+- README: version history now lists each release.
 ## 0.6.15 - Pickpocket fix
 - Fixed pickpocketing/snooping always saying "Wait a moment": the cooldown timer was being saved with your character and, after a reload, stayed in the future for a long time. It is no longer saved, and old saves are cleaned on login.
 ## 0.6.14 - Campfire fixes

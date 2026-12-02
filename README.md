@@ -17,6 +17,9 @@ Every release is a git tag (`v0.1.0` …) and a Docker image `darkportals:<versi
     git checkout v0.1.0 && cd deploy && VERSION=0.1.0 docker compose up -d --build
 Create a release: `deploy/release.sh 0.2.0 "message"`. DB schema changes must be additive; restore data from `backups/`.
 
+## Current version
+See `VERSION` (now 0.6.16) and `CHANGELOG.md` for what changed in every release. Release history: v0.6.12 Chicken Curse/zoom, v0.6.13 jewelry/Ancient weapons/spell effects, v0.6.14 campfire fixes, v0.6.15 pickpocket fix, v0.6.16 campsites/spell book/intro.
+
 ## Status / roadmap
 v0.1: accounts, cloud saves, presence, chat. Game rules still run in each browser (not cheat-proof).
 v0.2: server-authoritative world: mobs, combat, loot, PvP, bank/auction/trade between real players, parties + dungeon.

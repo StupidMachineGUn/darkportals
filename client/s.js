@@ -7,7 +7,9 @@ const ATK_BUY={1:[80,{gel:5,bone:2},'mage'],2:[200,{pelt:4,feather:4},'mage'],3:
 const SUP_BUY={shield:[120,{wool:3,gel:3},'mage'],haste:[300,{feather:5,pelt:2},'mage'],regen:[700,{berry:6,essence:1},'mage'],gmend:[2800,{essence:5,shroom:1},'witch'],aegis:[7000,{scale:1,essence:8,gem:1},'witch']};
 const WSTOCK=[['shroom',120],['essence',70],['gel',6],['bone',9],['pelt',13],['feather',4],['tusk',30],['iron',18],['wool',12],['berry',5],['potion',25]];
 const WBUY=new Set(['shroom','essence','gel','bone','pelt','feather','rfeather','tusk','iron','wool','berry','gem','scale','copper']);
-function bookInit(){if(P.book)return;const t=Math.min(9,Math.floor(lv('magic')/10));P.book={a:Array.from({length:t+1},(_,i)=>i),s:['mend'],ea:t,es:'mend'}}
+const realMagic=()=>lvOf(P.devBak&&P.devBak.magic!=null?P.devBak.magic:(P.xp.magic||0));
+function bookFix(){const b=P.book;if(!b)return;const m=realMagic();b.a=(b.a||[]).filter(i=>i===0||spReq(i)<=m);if(!b.a.length)b.a=[0];if(!b.a.includes(b.ea))b.ea=Math.max(...b.a);b.s=(b.s||['mend']).filter(id=>id==='mend'||(supOf(id)&&supOf(id).lv<=m));if(!b.s.length)b.s=['mend'];if(!b.s.includes(b.es))b.es='mend'}
+function bookInit(){if(P.book)return;const t=Math.min(9,Math.floor(realMagic()/10));P.book={a:Array.from({length:t+1},(_,i)=>i),s:['mend'],ea:t,es:'mend'}}
 const supOf=id=>SUP.find(s=>s.id===id);
 function fizzleChance(req){return Math.max(.03,.42-(lv('magic')-req)*.03)}
 function fizzle(req){if(P.dev)return false;if(Math.random()<fizzleChance(req)){fl(P.x,P.y-.8,'💨 fizzle','#aaa');burst(P.x,P.y-.5,'#888',6);sfx('miss');gainXp('magic',1);return true}return false}

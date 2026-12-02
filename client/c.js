@@ -264,7 +264,7 @@ function nearestEnemy(r,fr=P){let b=null,bd=r;for(const e of E){if(e.dead)contin
 const actorsList=()=>[...bots,...guards,...npcs,...netRem()];
 let wardT=0;
 function wardMsg(){if(clock>wardT){wardT=clock+1.5;toast('🛡️ The town ward forbids fighting monsters here','#9cf')}}
-function playerAttack(){if(P.dead||P.cd>0)return;let t=null;
+function playerAttack(){if(P.dead||P.cd>0)return;if(inFireZone(P.x,P.y)){P.chase=null;P.cd=.4;toast('🔥 Peace by the campfire: no fighting while the wood burns','#ffb84a');return}let t=null;
  if(P.chase&&!P.chase.dead&&Math.hypot(AX(P.chase)-P.x,AY(P.chase)-P.y)<1.9)t=P.chase;
  if(!t)t=nearestEnemy(1.7);
  if(t&&ESPEC[t.t]&&!ESPEC[t.t].pass&&safeAt(P.x,P.y)){P.chase=null;wardMsg();return}
@@ -298,7 +298,7 @@ function spellHit(p,e0){const sp=SPELLS[p.sp],col=spCol(sp),hit=new Set([e0]);if
  if(sp.aoe)spellAoe(p,hit);
  if(sp.chain){let from=e0;for(let k=0;k<sp.chain;k++){let best=null,bd=5.5;for(const e of E){if(e.dead||hit.has(e))continue;const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e}}if(!best)break;
   fxs.push({k:'line',x:from.x,y:from.y-.4,x2:best.x,y2:best.y-.4,life:.3,max:.3,c:col});const d2=Math.round(p.dmg*.7);hurtEnemy(best,d2);fl(best.x,best.y-.7,d2,col);applyFx(best,sp,d2);hit.add(best);gainXp('magic',2);from=best}}}
-function castBolt(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(safeAt(P.x,P.y))return wardMsg();const tier=spellTier(),sp=SPELLS[tier],cost=4+tier*2;if(P.dead||CD.bolt>0)return;if(tier===10&&!P.dev&&chkCd>0)return toast('🐔 Curse recharging: '+Math.ceil(chkCd)+'s','#6af');if(P.mp<cost)return toast('Not enough mana','#6af');const t=nearestEnemy(8+tier*.3);let a=DIR[P.dir],vx=a[0],vy=a[1];
+function castBolt(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(safeAt(P.x,P.y))return wardMsg();if(inFireZone(P.x,P.y))return toast('🔥 Peace by the campfire: no attack magic while the wood burns','#ffb84a');const tier=spellTier(),sp=SPELLS[tier],cost=4+tier*2;if(P.dead||CD.bolt>0)return;if(tier===10&&!P.dev&&chkCd>0)return toast('🐔 Curse recharging: '+Math.ceil(chkCd)+'s','#6af');if(P.mp<cost)return toast('Not enough mana','#6af');const t=nearestEnemy(8+tier*.3);let a=DIR[P.dir],vx=a[0],vy=a[1];
  if(t){const d=Math.hypot(t.x-P.x,t.y-P.y);vx=(t.x-P.x)/d;vy=(t.y-P.y)/d;P.dir=Math.abs(vx)>Math.abs(vy)?(vx>0?2:1):(vy>0?0:3)}
  if(!P.dev&&lv('magic')<spReq(tier))return toast(sp.n+' needs Magic '+spReq(tier),'#6af');if(fizzle(spReq(tier))){P.mp-=Math.ceil(cost/2);CDM.bolt=.7;CD.bolt=.7;return}if(tier===10)chkCd=120;P.mp-=cost;CDM.bolt=(.9+tier*.04)/(1+Math.min(.5,lv('magic')*.005));CD.bolt=CDM.bolt;P.swing=.25;netAct('bolt',tier);if(typeof spImpact==='function')spImpact(tier,P.x,P.y-.3,.35);proj.push({x:P.x,y:P.y-.3,vx:vx*(sp.spd||9),vy:vy*(sp.spd||9),dmg:Math.round((3+lv('magic')*.9+(W_().mag||0))*rnd(.9,1.15)*(sp.dm||1)),life:1.1*9/(sp.spd||9)+.1,own:'p',sp:tier,sz:3+tier*.5});if(t)gainXp('magic',2+tier);sfx('bolt')}
 function castMend(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(CD.mend>0||P.dead)return;if(lv('magic')<5)return toast('Mend unlocks at Magic 5','#6af');const tier=spellTier(),cost=8+tier;if(P.mp<cost)return toast('Not enough mana','#6af');if(P.hp>=maxHp())return;
@@ -312,14 +312,14 @@ function doJump(){if(P.dead||CD.jump>0)return;const a=DIR[P.dir]||[0,1];let L=nu
  burst(P.x,P.y,'#cde',8);P.x=L[0];P.y=L[1];P.path=null;P.chase=null;CD.jump=1;burst(P.x,P.y,'#cde',10);sfx('bolt')}
 function drinkHp(){if(CD.hpot>0||P.dead)return;if(!count('hpotion'))return toast('No health potions','#f66');if(P.hp>=maxHp())return toast('Health is full');const h=healAmt(ITEMS.hpotion);take('hpotion');P.hp=Math.min(maxHp(),P.hp+h);fl(P.x,P.y-.8,'+'+h,'#ff7a7a');burst(P.x,P.y-.4,'#ff6a6a',12);gainXp('vitality',h*.15);sfx('heal');CD.hpot=1.5}
 function drinkMp(){if(CD.mpot>0||P.dead)return;if(!count('potion'))return toast('No mana potions','#f66');if(P.mp>=maxMp())return toast('Mana is full');const m=manaAmt(ITEMS.potion);take('potion');P.mp=Math.min(maxMp(),P.mp+m);fl(P.x,P.y-.8,'+'+m+' MP','#6af');burst(P.x,P.y-.4,'#6ab0ff',12);sfx('heal');CD.mpot=1.5}
-const FIRE_R=4,FIRE_MAX=600;
+const FIRE_R=2,FIRE_MAX=600;
 function fireList(){return objs.filter(o=>o.t==='fire'&&!o.dead&&(!o.exp||o.exp>clock))}
 const NOFLEE=new Set(['sheep','chicken','cow','pig','rabbit','deer','camel']);
 function fireNear(x,y,r){for(const o of objs){if(o.t==='fire'&&!o.dead&&(!o.exp||o.exp>clock)&&Math.abs(x-(o.x+.5))<=r&&Math.abs(y-(o.y+.5))<=r)return o}return null}
 function inFireZone(x,y){for(const o of objs){if(o.t==='fire'&&!o.dead&&(!o.exp||o.exp>clock)&&Math.abs(x-(o.x+.5))<=FIRE_R&&Math.abs(y-(o.y+.5))<=FIRE_R)return o}return null}
 function addWood(o){if(!count('log'))return toast('Need a log','#f66');if((o.exp-clock)>FIRE_MAX-60)return toast('🔥 The fire is blazing already');take('log');o.exp=Math.min(clock+FIRE_MAX,Math.max(o.exp,clock)+90);if(typeof netSend==='function'&&NET.on)netSend({t:'fire',x:o.x,y:o.y,w:1});burst(o.x+.5,o.y+.5,'#fa3',10);sfx('pick');toast('🪵 Wood added · burns '+Math.ceil(o.exp-clock)+'s','#ffb84a');CD.fire=.6}
 function lightFire(){if(CD.fire>0||P.dead)return;if(!count('log'))return toast('Need a log','#f66');const f=DIR[P.dir],x=Math.floor(P.x)+f[0],y=Math.floor(P.y)+f[1];{const fo=objAt.get(idx(x,y));if(fo&&fo.t==='fire')return addWood(fo)}if(!walkable(x,y)||objAt.has(idx(x,y)))return toast('Can\'t light here');
- take('log');const o={x,y,t:'fire',hp:1,dead:0,exp:clock+90};objs.push(o);objAt.set(idx(x,y),o);if(typeof netSend==='function'&&NET.on)netSend({t:'fire',x,y});gainXp('cooking',3);CD.fire=1;burst(x+.5,y+.5,'#fa3',10);sfx('pick');toast('🔥 Campfire lit (90s) · safe zone 8×8. Add wood to keep it burning')}
+ take('log');const o={x,y,t:'fire',hp:1,dead:0,exp:clock+90};objs.push(o);objAt.set(idx(x,y),o);if(typeof netSend==='function'&&NET.on)netSend({t:'fire',x,y});gainXp('cooking',3);CD.fire=1;burst(x+.5,y+.5,'#fa3',10);sfx('pick');toast('🔥 Campfire lit (90s) · safe zone 4×4. Add wood to keep it burning')}
 /* ---------- enemies / bots / boss ---------- */
 function updPassive(e,s,dt){e.flash-=dt;let tx=null,ty=null,sp=s.spd;e.mv=false;
  if(e.flee>0){e.flee-=dt;const dx=e.x-P.x,dy=e.y-P.y,m=Math.hypot(dx,dy)||1;tx=e.x+dx/m*3;ty=e.y+dy/m*3;sp*=2.3}

@@ -51,15 +51,17 @@ SRV.add = (id, name) => { const p = { id, name, x: CX, y: CY, dir: 0, hp: 20, mh
 SRV.remove = id => { SRV.players.delete(id) };
 SRV.cap = p => { let tl = 0; for (const s of SK) tl += lvOf(p.xp[s[0]] || 0); return 120 + tl * 12 };
 SRV.hit = function (p, id, d) {
+  if (inFireZone(p.x, p.y)) return; // campsite peace: no attacking from inside a burning camp
   const e = SRV.idx.get(id); if (!e || e.dead || !(d > 0) || !p.ready || p.dead) return;
   { const l = p.last && p.last.get(id); if (l) l.hp = -1 } // force HP resync so a rejected hit can't leave the client's predicted HP wrong
   d = Math.min(d, SRV.cap(p)); if (Math.hypot(e.x - p.x, e.y - p.y) > 9.5) return;
   if (!ESPEC[e.t].pass && safeAt(p.x, p.y)) return;
   e.last = p.id; hurtEnemy(e, Math.round(d));
 };
-SRV.fx = function (p, id, sp, d) { const e = SRV.idx.get(id); if (!e || e.dead || !SPELLS[sp]) return; if (Math.hypot(e.x - p.x, e.y - p.y) > 9.5) return; applyFx(e, SPELLS[sp], Math.min(+d || 1, SRV.cap(p))) };
+SRV.fx = function (p, id, sp, d) { if (inFireZone(p.x, p.y)) return; const e = SRV.idx.get(id); if (!e || e.dead || !SPELLS[sp]) return; if (Math.hypot(e.x - p.x, e.y - p.y) > 9.5) return; applyFx(e, SPELLS[sp], Math.min(+d || 1, SRV.cap(p))) };
 /* v0.6.14: campfires are known to the server so mobs really flee / drop aggro; one fire per player */
 const FIRE_OWN = new Map();
+SRV.noFight = (p, q) => !!(inFireZone(p.x, p.y) || (q && inFireZone(q.x, q.y)));
 SRV.fire = function (p, x, y, wood) {
   x = Math.floor(+x); y = Math.floor(+y); if (!Number.isFinite(x) || !Number.isFinite(y)) return;
   if (Math.hypot(x + .5 - p.x, y + .5 - p.y) > 6 || !inb(x, y)) return;

@@ -29,6 +29,7 @@ export function createSim() {
     hit: (p, id, d) => SRV.hit(p, id, d),
     fx: (p, id, sp, d) => SRV.fx(p, id, sp, d),
     fire: (p, x, y, w) => SRV.fire(p, x, y, w),
+    noFight: (p, q) => SRV.noFight(p, q),
     snapshot: p => JSON.parse(JSON.stringify(SRV.snapshot(p))),
     drain: () => JSON.parse(JSON.stringify(SRV.drain())),
   };
