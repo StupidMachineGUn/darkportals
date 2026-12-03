@@ -42,6 +42,12 @@ function buildMesh(m,flip){ // m = {v,w,h}
  const ch=m.prop?0:0;
  m.v.forEach((q,a)=>{const [i,j,k,c]=q;const jj=m.prop?j:m.h-1-j;M.setPosition((i-m.w/2+.5)*S,(jj+.5)*S,(k-m.w/2+.5)*S);im.setMatrixAt(a,M);C.setRGB(c[0]/255,c[1]/255,c[2]/255,T.SRGBColorSpace);im.setColorAt(a,C)});
  im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;return im}
+/* ---- flat (billboard) look ---- */
+let flatMode=false;const TX={};
+function frameTex(sheet,col,row,w,h){const k=sheet+col+'_'+row;if(TX[k])return TX[k];const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(imgs[sheet],col*w,row*h,w,h,0,0,w,h);const t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.colorSpace=T.SRGBColorSpace;return TX[k]=t}
+const PG=new T.PlaneGeometry(1,1);
+function flatMesh(tex,w,h){const m=new T.Mesh(PG,new T.MeshLambertMaterial({map:tex,alphaTest:.5,side:T.DoubleSide}));m.scale.set(w,h,1);m.rotation.y=Math.PI/4;m.visible=false;scene.add(m);return m}
+const fprops=[];
 /* ---- scene ---- */
 const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
 const scene=new T.Scene();scene.background=new T.Color(0x10131c);scene.fog=new T.Fog(0x10131c,30,60);
@@ -64,23 +70,24 @@ const shG=new T.CircleGeometry(.5,14),shM=new T.MeshBasicMaterial({color:0,trans
 function shadow(r){const s=new T.Mesh(shG,shM);s.rotation.x=-Math.PI/2;s.position.y=.02;s.scale.set(r*2,r*2,1);return s}
 /* props (scenery from the sprite pack) */
 const flames=[];
-function addProp(name,x,z,sc=1){const m=voxProp(name),im=buildMesh(m);const g=new T.Group();g.add(im);im.rotation.y=Math.PI/4;g.position.set(x,0,z);g.scale.setScalar(sc*.85);g.rotation.y=0;scene.add(g);const s=shadow(m.w*S*.22);s.position.set(x,.02,z);scene.add(s);return g}
+function addProp(name,x,z,sc=1){const m=voxProp(name),im=buildMesh(m);const g=new T.Group();g.add(im);im.rotation.y=Math.PI/4;g.position.set(x,0,z);g.scale.setScalar(sc*.85);g.rotation.y=0;scene.add(g);const s=shadow(m.w*S*.22);s.position.set(x,.02,z);scene.add(s);
+ const pi=ARTD.names_idx.props[name],[pw,ph]=ARTD.props.cell,fw=pw*S*sc*.85,fh=ph*S*sc*.85,fm=flatMesh(frameTex('props',pi%8,Math.floor(pi/8),pw,ph),fw,fh);fm.position.set(x,fh/2,z);fprops.push({g,fm});return g}
 /* ---- entities ---- */
 const E=[];let P;const FLY=new Set(['bat','ice_bat','fire_bat','ghost','wisp','harpy','phoenix','vulture','dragon','wyrm','ice_wyrm','lava_drake','shadow_drake']);
 const NAMES=()=>ARTD.mobs.names;
 const WAVE_POOL=['slime','wolf','skeleton','goblin','bat','spider','bandit','orc','zombie','fire_slime','ice_slime','snow_wolf','boar','hyena','imp','ghoul','cultist','assassin','troll','ogre','wraith','golem','mummy','lizardman','skeleton_knight','skeleton_archer','harpy','scorpion','beetle','dire_wolf','lava_hound','yeti','demon','wizard','lich','iron_golem','treant','fire_giant','frost_giant'];
 const BOSS=['orc_warlord','jelly_king','ice_wyrm','lava_drake','shadow_drake','dragon','wyrm'];
-function mk(model,scale,hp,dmg,spd,name,fly){
+function mk(model,scale,hp,dmg,spd,name,fly,sp){
  const g=new T.Group(),inner=new T.Group();const im=buildMesh(model);inner.add(im);g.add(inner);inner.scale.setScalar(scale);
  const sh=shadow(model.w*S*.35*scale);scene.add(sh);
- const bar=new T.Mesh(new T.PlaneGeometry(1,.09),new T.MeshBasicMaterial({color:0xe33}));const bg=new T.Mesh(new T.PlaneGeometry(1.04,.13),new T.MeshBasicMaterial({color:0x111}));
- const hb=new T.Group();hb.add(bg);bar.position.z=.001;hb.add(bar);hb.visible=false;scene.add(hb);
+ const bar=new T.Mesh(new T.PlaneGeometry(1,.09),new T.MeshBasicMaterial({color:0xe33,depthTest:false,fog:false}));const bg=new T.Mesh(new T.PlaneGeometry(1.04,.13),new T.MeshBasicMaterial({color:0x111,depthTest:false,fog:false}));
+ const hb=new T.Group();bg.renderOrder=10;bar.renderOrder=11;hb.add(bg);bar.position.z=.001;hb.add(bar);hb.visible=false;scene.add(hb);
  const e={g,inner,im,sh,hb,bar,hp,max:hp,dmg,spd,name,fly,scale,h:model.h*S*scale,w:model.w*S*scale,vx:0,vz:0,t:Math.random()*9,cd:0,flash:0,dead:false,kb:[0,0]};
- scene.add(g);return e}
+ e.sp=sp;e.fm=flatMesh(frameTex(sp.sheet,0,sp.row,sp.cw,sp.ch),sp.cw*S*scale,sp.ch*S*scale);scene.add(g);return e}
 function spawnMob(name,hpm=1,sc=1){const m=voxMob(name),idx=NAMES().indexOf(name);
- const a=Math.random()*6.28,r=MAP/2-1.5;const e=mk(m,sc,Math.round((14+idx*.9)*hpm*(1+wave*.12)),3+idx*.12+wave*.4,1.4+Math.random()*.5+Math.min(wave*.03,.6),name,FLY.has(name));
+ const a=Math.random()*6.28,r=MAP/2-1.5;const e=mk(m,sc,Math.round((14+idx*.9)*hpm*(1+wave*.12)),3+idx*.12+wave*.4,1.4+Math.random()*.5+Math.min(wave*.03,.6),name,FLY.has(name),{sheet:'mobs',row:ARTD.names_idx.mobs[name],cw:m.w,ch:m.h});
  e.g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);e.hb.userData.w=Math.max(.8,e.w*.7);E.push(e);return e}
-function mkPlayer(){const m=voxChar('A:steel');P=mk(m,1.5,100,12,3.6,'You',false);P.player=true;P.rng=1.9;P.acd=.5;P.nova=0;P.kills=0;P.g.position.set(0,0,0);P.hb.visible=true;}
+function mkPlayer(){const m=voxChar('A:steel');P=mk(m,1.5,100,12,3.6,'You',false,{sheet:'chars8',row:ARTD.names_idx.chars8['A:steel'],cw:m.w,ch:m.h,c8:1});P.player=true;P.rng=1.9;P.acd=.5;P.nova=0;P.kills=0;P.g.position.set(0,0,0);P.hb.visible=true;}
 /* swing weapon (voxel sword that spins) */
 const sword=new T.Group();{const bl=new T.Mesh(new T.BoxGeometry(.12,.12,1.1),new T.MeshLambertMaterial({color:0xcfd6e6,emissive:0x334}));bl.position.z=.7;const hl=new T.Mesh(new T.BoxGeometry(.4,.1,.1),new T.MeshLambertMaterial({color:0xd9a441}));hl.position.z=.12;sword.add(bl,hl);sword.visible=false;scene.add(sword)}
 /* debris */
@@ -151,13 +158,24 @@ function update(dt){
  for(const e of E){if(e.dead)continue;if(e.flash>0){e.flash-=dt;e.im.material.emissive.setRGB(.6,.6,.6)}else e.im.material.emissive.setRGB(0,0,0);
   e.hb.visible=e.hp<e.max||e.player;e.hb.position.set(e.g.position.x,e.h+.6+(e.fly?.6:0),e.g.position.z);e.hb.quaternion.copy(cam.quaternion);e.hb.scale.x=Math.max(.8,e.w);e.bar.scale.x=Math.max(.001,e.hp/e.max);e.bar.position.x=-(1-e.hp/e.max)*.5;e.hb.children[1].material.color.set(e.player?0x3c3:0xe33)}
  P.inner.position.y=Math.abs(Math.sin(time*9))*.08*(Math.hypot(P.vx,P.vz)>.2?1:0);P.sh.position.set(P.g.position.x,.02,P.g.position.z);
- for(let i=E.length-1;i>=0;i--)if(E[i].dead&&E[i]!==P){scene.remove(E[i].g);E[i].im.dispose();E.splice(i,1)}
+ for(let i=E.length-1;i>=0;i--)if(E[i].dead&&E[i]!==P){scene.remove(E[i].g);scene.remove(E[i].fm);E[i].im.dispose();E.splice(i,1)}
  for(let i=deb.length-1;i>=0;i--){const m=deb[i],u=m.userData;u.v.y-=14*dt;m.position.addScaledVector(u.v,dt);if(m.position.y<.05){m.position.y=.05;u.v.multiplyScalar(.3)}u.t-=dt;if(u.t<0){scene.remove(m);m.material.dispose();deb.splice(i,1)}}
+
+ /* flat look */
+ for(const q of fprops){q.fm.visible=flatMode;q.g.visible=!flatMode}
+ for(const e of E){if(e.dead){e.fm.visible=false;continue}const sp=e.sp;e.im.parent.visible=!flatMode;e.fm.visible=flatMode;if(!flatMode)continue;
+  const ry=e.g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),fr=(fx-fz)*.7071,fd=(fx+fz)*.7071;
+  const d=Math.abs(fd)>Math.abs(fr)?(fd>0?0:1):(fr>0?2:3);const mv=e.player?Math.hypot(e.vx,e.vz)>.2:(e.fly||Math.hypot(P.g.position.x-e.g.position.x,P.g.position.z-e.g.position.z)>1.3);
+  const fi=mv?((time*5)|0)&1:0;let col;if(sp.c8){const k=[0,4,2,6][d];col=k*3+(mv?[1,0,2,0][((time*6)|0)&3]:0)}else col=d*2+fi;
+  const tx=frameTex(sp.sheet,col,sp.row,sp.cw,sp.ch);if(e.fm.material.map!==tx){e.fm.material.map=tx;e.fm.material.needsUpdate=true}
+  e.fm.material.emissive.setRGB(e.flash>0?.6:0,e.flash>0?.6:0,e.flash>0?.6:0);
+  e.fm.position.set(e.g.position.x,e.h*.5+e.inner.position.y,e.g.position.z)}
  /* camera */
  shake=Math.max(0,shake-dt);const sx=(Math.random()-.5)*shake,sz=(Math.random()-.5)*shake;
  const cx=P.g.position.x+sx,cz=P.g.position.z+sz;cam.position.set(cx+14,14,cz+14);cam.lookAt(cx,.5,cz);
  flicker.position.set(3,1.2,-.5);flicker.intensity=55+Math.sin(time*13)*10+Math.random()*8;
  $('#hp').style.width=Math.max(0,P.hp/P.max*100)+'%';$('#kl').textContent='💀 '+P.kills+'  👾 '+Math.max(0,left)}
+$('#bL').onpointerdown=e=>{e.stopPropagation();flatMode=!flatMode;$('#bL').textContent=flatMode?'🖼️ Flat':'🧊 Voxel'};
 /* init */
 (async()=>{await loadAll();
  const NI={};for(const k of Object.keys(ARTD)){const m={};ARTD[k].names.forEach((n,i)=>m[n]=i);NI[k]=m}ARTD.names_idx=NI
