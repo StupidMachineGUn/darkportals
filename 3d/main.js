@@ -23,7 +23,7 @@ function hull(F,B,R,L,w,h){ // returns {list:[{i,j,k,c}],w,h}
   if(nb&&!nf)c=px(B,w,w-1-i,j)||c;
   c=c||px(F,w,i,j)||[120,120,120];
   out.push([i,j,k,c]);}
- return out}
+ out.solid=solid;out.dw=w;out.dh=h;return out}
 const VC={};
 function voxMob(name){if(VC[name])return VC[name];const [w,h]=ARTD.mobs.cell,row=ARTD.names_idx.mobs[name];
  const F=cellData('mobs',0,row,w,h),B=cellData('mobs',2,row,w,h),R=cellData('mobs',4,row,w,h),L=cellData('mobs',6,row,w,h);
@@ -43,11 +43,36 @@ function buildMesh(m,flip){ // m = {v,w,h}
  m.v.forEach((q,a)=>{const [i,j,k,c]=q;const jj=m.prop?j:m.h-1-j;M.setPosition((i-m.w/2+.5)*S,(jj+.5)*S,(k-m.w/2+.5)*S);im.setMatrixAt(a,M);C.setRGB(c[0]/255,c[1]/255,c[2]/255,T.SRGBColorSpace);im.setColorAt(a,C)});
  im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;return im}
 /* ---- flat (billboard) look ---- */
-let flatMode=false;const TX={};
+let mode=0,flatMode=false;const TX={};
 function frameTex(sheet,col,row,w,h){const k=sheet+col+'_'+row;if(TX[k])return TX[k];const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(imgs[sheet],col*w,row*h,w,h,0,0,w,h);const t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.colorSpace=T.SRGBColorSpace;return TX[k]=t}
 const PG=new T.PlaneGeometry(1,1);
 function flatMesh(tex,w,h){const m=new T.Mesh(PG,new T.MeshLambertMaterial({map:tex,alphaTest:.5,side:T.DoubleSide}));m.scale.set(w,h,1);m.rotation.y=Math.PI/4;m.visible=false;scene.add(m);return m}
 const fprops=[];
+
+/* ---- smooth low-poly: surface nets on a blurred, downsampled voxel density ---- */
+function lowGeo(m){if(m.lg)return m.lg;const f=1,w=m.w,h=m.h,sol=m.v.solid;
+ const X=Math.ceil(w/f)+2,Y=Math.ceil(h/f)+2,Z=X;let d=new Float32Array(X*Y*Z);const I=(a,b,c)=>(b*Z+c)*X+a;
+ const cs=new Float32Array(X*Y*Z*3),cn=new Float32Array(X*Y*Z);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)for(let k=0;k<w;k++){if(!sol[(j*w+k)*w+i])continue;const a=(i/f|0)+1,b=(j/f|0)+1,c=(k/f|0)+1;d[I(a,b,c)]+=1/(f*f*f)}
+ for(const [i,j,k,col] of m.v){const a=(i/f|0)+1,b=(j/f|0)+1,c=(k/f|0)+1,q=I(a,b,c);cs[q*3]+=col[0];cs[q*3+1]+=col[1];cs[q*3+2]+=col[2];cn[q]++}
+ const bl=new Float32Array(d.length);for(let b=1;b<Y-1;b++)for(let c=1;c<Z-1;c++)for(let a=1;a<X-1;a++){let t=0;for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)for(let x=-1;x<2;x++)t+=d[I(a+x,b+y,c+z)]*(x||y||z?1:3);bl[I(a,b,c)]=t/29}
+ d=bl;const iso=.45,vid=new Int32Array((X-1)*(Y-1)*(Z-1)).fill(-1),V=(a,b,c)=>(b*(Z-1)+c)*(X-1)+a,pos=[],col=[];
+ const cc=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]],ed=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+ const colorAt=(a,b,c)=>{let r=0,g=0,bb=0,n=0;for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)for(let x=-1;x<2;x++){const q=I(Math.max(0,Math.min(X-1,a+x)),Math.max(0,Math.min(Y-1,b+y)),Math.max(0,Math.min(Z-1,c+z)));if(cn[q]){const wgt=(x||y||z)?1:3;r+=cs[q*3]/cn[q]*wgt;g+=cs[q*3+1]/cn[q]*wgt;bb+=cs[q*3+2]/cn[q]*wgt;n+=wgt}}return n?[r/n,g/n,bb/n]:[128,128,128]};
+ const wp=(a,b,c)=>[((a-1)*f+f/2-w/2)*S,(((Y-2-b)*f+f/2))*S+0,((c-1)*f+f/2-w/2)*S];
+ for(let b=0;b<Y-1;b++)for(let c=0;c<Z-1;c++)for(let a=0;a<X-1;a++){const v=cc.map(o=>d[I(a+o[0],b+o[1],c+o[2])]);let ins=0;for(const x of v)if(x>iso)ins++;if(ins===0||ins===8)continue;
+  let sx=0,sy=0,sz=0,n=0;for(const [p,q] of ed){if((v[p]>iso)!==(v[q]>iso)){const t=(iso-v[p])/(v[q]-v[p]);sx+=cc[p][0]+(cc[q][0]-cc[p][0])*t;sy+=cc[p][1]+(cc[q][1]-cc[p][1])*t;sz+=cc[p][2]+(cc[q][2]-cc[p][2])*t;n++}}
+  const gx=a+sx/n,gy=b+sy/n,gz=c+sz/n;vid[V(a,b,c)]=pos.length/3;
+  // world: x from a, y flipped (sprite j grows downward), z from c
+  pos.push(((gx-1)*f+f/2-w/2+.5)*S,((Y-2-gy)*f+f/2+.5)*S,((gz-1)*f+f/2-w/2+.5)*S);
+  const cl=colorAt(Math.round(gx),Math.round(gy),Math.round(gz));col.push(cl[0]/255,cl[1]/255,cl[2]/255)}
+ const idx=[],q=(a,b,c,dd,flip)=>{const A=vid[a],B=vid[b],C=vid[c],D=vid[dd];if(A<0||B<0||C<0||D<0)return;if(flip)idx.push(A,C,B,A,D,C);else idx.push(A,B,C,A,C,D)};
+ for(let b=1;b<Y-1;b++)for(let c=1;c<Z-1;c++)for(let a=1;a<X-1;a++){const s0=d[I(a,b,c)]>iso;
+  if(s0!==(d[I(a+1,b,c)]>iso))q(V(a,b-1,c-1),V(a,b,c-1),V(a,b,c),V(a,b-1,c),s0);
+  if(s0!==(d[I(a,b+1,c)]>iso))q(V(a-1,b,c-1),V(a-1,b,c),V(a,b,c),V(a,b,c-1),s0);
+  if(s0!==(d[I(a,b,c+1)]>iso))q(V(a-1,b-1,c),V(a,b-1,c),V(a,b,c),V(a-1,b,c),s0)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return m.lg=g}
+function lowMesh(m){const mt=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});return new T.Mesh(lowGeo(m),mt)}
 /* ---- scene ---- */
 const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
 const scene=new T.Scene();scene.background=new T.Color(0x10131c);scene.fog=new T.Fog(0x10131c,30,60);
@@ -83,11 +108,11 @@ function mk(model,scale,hp,dmg,spd,name,fly,sp){
  const bar=new T.Mesh(new T.PlaneGeometry(1,.09),new T.MeshBasicMaterial({color:0xee3333,depthTest:false,fog:false}));const bg=new T.Mesh(new T.PlaneGeometry(1.04,.13),new T.MeshBasicMaterial({color:0x111,depthTest:false,fog:false}));
  const hb=new T.Group();bg.renderOrder=10;bar.renderOrder=11;hb.add(bg);bar.position.z=.02;bar.material.transparent=true;bg.material.transparent=true;hb.add(bar);hb.visible=false;scene.add(hb);
  const e={g,inner,im,sh,hb,bar,hp,max:hp,dmg,spd,name,fly,scale,h:model.h*S*scale,w:model.w*S*scale,vx:0,vz:0,t:Math.random()*9,cd:0,flash:0,dead:false,kb:[0,0]};
- e.sp=sp;e.fm=flatMesh(frameTex(sp.sheet,0,sp.row,sp.cw,sp.ch),sp.cw*S*scale,sp.ch*S*scale);scene.add(g);return e}
+ e.lp=lowMesh(model);e.lp.visible=false;inner.add(e.lp);e.sp=sp;e.fm=flatMesh(frameTex(sp.sheet,0,sp.row,sp.cw,sp.ch),sp.cw*S*scale,sp.ch*S*scale);scene.add(g);return e}
 function spawnMob(name,hpm=1,sc=1){const m=voxMob(name),idx=NAMES().indexOf(name);
  const a=Math.random()*6.28,r=MAP/2-1.5;const e=mk(m,sc,Math.round((14+idx*.9)*hpm*(1+wave*.12)),3+idx*.12+wave*.4,1.4+Math.random()*.5+Math.min(wave*.03,.6),name,FLY.has(name),{sheet:'mobs',row:ARTD.names_idx.mobs[name],cw:m.w,ch:m.h});
  e.g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);e.hb.userData.w=Math.max(.8,e.w*.7);E.push(e);return e}
-function mkPlayer(){const m=voxChar('A:steel');P=mk(m,1.5,100,12,3.6,'You',false,{sheet:'chars8',row:ARTD.names_idx.chars8['A:steel'],cw:m.w,ch:m.h,c8:1});P.player=true;P.rng=1.9;P.acd=.5;P.nova=0;P.kills=0;P.g.position.set(0,0,0);P.hb.visible=true;}
+function mkPlayer(){const m=voxChar('A:steel');P=mk(m,1.5,100,12,3.6,'You',false,{sheet:'chars8',row:ARTD.names_idx.chars8['A:steel'],cw:m.w,ch:m.h,c8:1});P.player=true;E.push(P);P.rng=1.9;P.acd=.5;P.nova=0;P.kills=0;P.g.position.set(0,0,0);P.hb.visible=true;}
 /* swing weapon (voxel sword that spins) */
 const sword=new T.Group();{const bl=new T.Mesh(new T.BoxGeometry(.12,.12,1.1),new T.MeshLambertMaterial({color:0xcfd6e6,emissive:0x334}));bl.position.z=.7;const hl=new T.Mesh(new T.BoxGeometry(.4,.1,.1),new T.MeshLambertMaterial({color:0xd9a441}));hl.position.z=.12;sword.add(bl,hl);sword.visible=false;scene.add(sword)}
 /* debris */
@@ -155,15 +180,15 @@ function update(dt){
   e.inner.rotation.z=Math.sin(e.t*7)*.08;
   e.sh.position.set(e.g.position.x,.02,e.g.position.z)}
  /* common visuals */
- for(const e of E){if(e.dead)continue;if(e.flash>0){e.flash-=dt;e.im.material.emissive.setRGB(.6,.6,.6)}else e.im.material.emissive.setRGB(0,0,0);
+ for(const e of E){if(e.dead)continue;if(e.flash>0)e.flash-=dt;e.im.material.emissive.setRGB(e.flash>0?.6:0,e.flash>0?.6:0,e.flash>0?.6:0);
   e.hb.visible=e.hp<e.max||e.player;e.hb.position.set(e.g.position.x,e.h+.6+(e.fly?.6:0),e.g.position.z);e.hb.quaternion.copy(cam.quaternion);e.hb.scale.x=Math.max(.8,e.w);e.bar.scale.x=Math.max(.001,e.hp/e.max);e.bar.position.x=-(1-e.hp/e.max)*.5;e.hb.children[1].material.color.set(e.player?0x33cc33:0xee3333)}
  P.inner.position.y=Math.abs(Math.sin(time*9))*.08*(Math.hypot(P.vx,P.vz)>.2?1:0);P.sh.position.set(P.g.position.x,.02,P.g.position.z);
  for(let i=E.length-1;i>=0;i--)if(E[i].dead&&E[i]!==P){scene.remove(E[i].g);scene.remove(E[i].fm);E[i].im.dispose();E.splice(i,1)}
  for(let i=deb.length-1;i>=0;i--){const m=deb[i],u=m.userData;u.v.y-=14*dt;m.position.addScaledVector(u.v,dt);if(m.position.y<.05){m.position.y=.05;u.v.multiplyScalar(.3)}u.t-=dt;if(u.t<0){scene.remove(m);m.material.dispose();deb.splice(i,1)}}
 
  /* flat look */
- for(const q of fprops){q.fm.visible=flatMode;q.g.visible=!flatMode}
- for(const e of E){if(e.dead){e.fm.visible=false;continue}const sp=e.sp;e.im.parent.visible=!flatMode;e.fm.visible=flatMode;if(!flatMode)continue;
+ flatMode=mode===1;const fp=mode>0;for(const q of fprops){q.fm.visible=fp;q.g.visible=!fp}
+ for(const e of E){if(e.dead){e.fm.visible=false;continue}const sp=e.sp;e.im.visible=mode===0;e.lp.visible=mode===2;e.fm.visible=flatMode;if(mode===2){const c=e.flash>0?.6:0;e.lp.material.emissive.setRGB(c,c,c)}if(!flatMode)continue;
   const ry=e.g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),fr=(fx-fz)*.7071,fd=(fx+fz)*.7071;
   const d=Math.abs(fd)>Math.abs(fr)?(fd>0?0:1):(fr>0?2:3);const mv=e.player?Math.hypot(e.vx,e.vz)>.2:(e.fly||Math.hypot(P.g.position.x-e.g.position.x,P.g.position.z-e.g.position.z)>1.3);
   const fi=mv?((time*5)|0)&1:0;let col;if(sp.c8){const k=[0,4,2,6][d];col=k*3+(mv?[1,0,2,0][((time*6)|0)&3]:0)}else col=d*2+fi;
@@ -175,7 +200,7 @@ function update(dt){
  const cx=P.g.position.x+sx,cz=P.g.position.z+sz;cam.position.set(cx+14,14,cz+14);cam.lookAt(cx,.5,cz);
  flicker.position.set(3,1.2,-.5);flicker.intensity=55+Math.sin(time*13)*10+Math.random()*8;
  $('#hp').style.width=Math.max(0,P.hp/P.max*100)+'%';$('#kl').textContent='💀 '+P.kills+'  👾 '+Math.max(0,left)}
-$('#bL').onpointerdown=e=>{e.stopPropagation();flatMode=!flatMode;$('#bL').textContent=flatMode?'🖼️ Flat':'🧊 Voxel'};
+$('#bL').onpointerdown=e=>{e.stopPropagation();mode=(mode+1)%3;$('#bL').textContent=['🧊 Voxel','🖼️ Flat','🔷 Smooth'][mode]};
 /* init */
 (async()=>{await loadAll();
  const NI={};for(const k of Object.keys(ARTD)){const m={};ARTD[k].names.forEach((n,i)=>m[n]=i);NI[k]=m}ARTD.names_idx=NI
