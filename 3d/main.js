@@ -80,8 +80,8 @@ const BOSS=['orc_warlord','jelly_king','ice_wyrm','lava_drake','shadow_drake','d
 function mk(model,scale,hp,dmg,spd,name,fly,sp){
  const g=new T.Group(),inner=new T.Group();const im=buildMesh(model);inner.add(im);g.add(inner);inner.scale.setScalar(scale);
  const sh=shadow(model.w*S*.35*scale);scene.add(sh);
- const bar=new T.Mesh(new T.PlaneGeometry(1,.09),new T.MeshBasicMaterial({color:0xe33,depthTest:false,fog:false}));const bg=new T.Mesh(new T.PlaneGeometry(1.04,.13),new T.MeshBasicMaterial({color:0x111,depthTest:false,fog:false}));
- const hb=new T.Group();bg.renderOrder=10;bar.renderOrder=11;hb.add(bg);bar.position.z=.001;hb.add(bar);hb.visible=false;scene.add(hb);
+ const bar=new T.Mesh(new T.PlaneGeometry(1,.09),new T.MeshBasicMaterial({color:0xee3333,depthTest:false,fog:false}));const bg=new T.Mesh(new T.PlaneGeometry(1.04,.13),new T.MeshBasicMaterial({color:0x111,depthTest:false,fog:false}));
+ const hb=new T.Group();bg.renderOrder=10;bar.renderOrder=11;hb.add(bg);bar.position.z=.02;bar.material.transparent=true;bg.material.transparent=true;hb.add(bar);hb.visible=false;scene.add(hb);
  const e={g,inner,im,sh,hb,bar,hp,max:hp,dmg,spd,name,fly,scale,h:model.h*S*scale,w:model.w*S*scale,vx:0,vz:0,t:Math.random()*9,cd:0,flash:0,dead:false,kb:[0,0]};
  e.sp=sp;e.fm=flatMesh(frameTex(sp.sheet,0,sp.row,sp.cw,sp.ch),sp.cw*S*scale,sp.ch*S*scale);scene.add(g);return e}
 function spawnMob(name,hpm=1,sc=1){const m=voxMob(name),idx=NAMES().indexOf(name);
@@ -156,7 +156,7 @@ function update(dt){
   e.sh.position.set(e.g.position.x,.02,e.g.position.z)}
  /* common visuals */
  for(const e of E){if(e.dead)continue;if(e.flash>0){e.flash-=dt;e.im.material.emissive.setRGB(.6,.6,.6)}else e.im.material.emissive.setRGB(0,0,0);
-  e.hb.visible=e.hp<e.max||e.player;e.hb.position.set(e.g.position.x,e.h+.6+(e.fly?.6:0),e.g.position.z);e.hb.quaternion.copy(cam.quaternion);e.hb.scale.x=Math.max(.8,e.w);e.bar.scale.x=Math.max(.001,e.hp/e.max);e.bar.position.x=-(1-e.hp/e.max)*.5;e.hb.children[1].material.color.set(e.player?0x3c3:0xe33)}
+  e.hb.visible=e.hp<e.max||e.player;e.hb.position.set(e.g.position.x,e.h+.6+(e.fly?.6:0),e.g.position.z);e.hb.quaternion.copy(cam.quaternion);e.hb.scale.x=Math.max(.8,e.w);e.bar.scale.x=Math.max(.001,e.hp/e.max);e.bar.position.x=-(1-e.hp/e.max)*.5;e.hb.children[1].material.color.set(e.player?0x33cc33:0xee3333)}
  P.inner.position.y=Math.abs(Math.sin(time*9))*.08*(Math.hypot(P.vx,P.vz)>.2?1:0);P.sh.position.set(P.g.position.x,.02,P.g.position.z);
  for(let i=E.length-1;i>=0;i--)if(E[i].dead&&E[i]!==P){scene.remove(E[i].g);scene.remove(E[i].fm);E[i].im.dispose();E.splice(i,1)}
  for(let i=deb.length-1;i>=0;i--){const m=deb[i],u=m.userData;u.v.y-=14*dt;m.position.addScaledVector(u.v,dt);if(m.position.y<.05){m.position.y=.05;u.v.multiplyScalar(.3)}u.t-=dt;if(u.t<0){scene.remove(m);m.material.dispose();deb.splice(i,1)}}
