@@ -9,7 +9,8 @@ function vn(x,y){const ix=Math.floor(x),iy=Math.floor(y),fx=sm(x-ix),fy=sm(y-iy)
 const fbm=(x,y,o=4)=>{let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vn(x*f,y*f);a/=2;f*=2}return s};
 const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 let R,scene,cam3,hemi,sun,ready=false,cv3,hero;
-const QS=[{n:'Low',sight:.7,mobs:10,bills:6,shadow:0,pr:1,grass:0,ppt:10},{n:'Medium',sight:1,mobs:20,bills:12,shadow:1024,pr:1.5,grass:.5,ppt:16},{n:'High',sight:1.2,mobs:36,bills:24,shadow:2048,pr:2,grass:1,ppt:24}];
+const SPR=11; /* longest spell reach is ~10 tiles: nothing further matters for play */
+const QS=[{n:'Low',sight:.85,mobs:10,bills:6,shadow:0,pr:1,grass:0,ppt:10},{n:'Medium',sight:1,mobs:20,bills:12,shadow:1024,pr:1.5,grass:.5,ppt:16},{n:'High',sight:1.1,mobs:36,bills:24,shadow:2048,pr:2,grass:1,ppt:24}];
 let qSel='auto',qLv=1,qCap=2,qT=0,ema=16;try{qSel=localStorage.getItem('dp.g3q')||'auto';if(qSel!=='auto')qLv=Math.max(0,['low','med','high'].indexOf(qSel))}catch(e){}
 const mats=[];
 function ramp(steps){const d=new Uint8Array(steps.map(v=>Math.round(v*255)));const t=new TH.DataTexture(d,steps.length,1,TH.RedFormat);t.minFilter=t.magFilter=TH.NearestFilter;t.needsUpdate=true;return t}
@@ -94,7 +95,7 @@ function buildBatch(cx,cy){const list=propIdx.get(cx+','+cy);if(!list||!list.len
 function killBatch(ch){for(const m of ch.batch.meshes){scene.remove(m);m.geometry.dispose();if(m.material!==batchMat)m.material.dispose()}ch.batch=null}
 function batchSig(list){let s='';for(const o of list)s+=o.dead?1:0;return s}
 let sightR=26;
-function updChunks(){const r=sightR+10,cx0=Math.floor((cam.x-r)/CH),cx1=Math.floor((cam.x+r)/CH),cy0=Math.floor((cam.y-r)/CH),cy1=Math.floor((cam.y+r)/CH);let made=0;indexProps();
+function updChunks(){const r=sightR+5,cx0=Math.floor((cam.x-r)/CH),cx1=Math.floor((cam.x+r)/CH),cy0=Math.floor((cam.y-r)/CH),cy1=Math.floor((cam.y+r)/CH);let made=0;indexProps();
  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){if(cx<0||cy<0||cx*CH>=MW||cy*CH>=MH)continue;const k=cx+','+cy;if(!chunks.has(k)&&made<1){const ch=makeChunk(cx,cy);ch.cx=cx;ch.cy=cy;ch.grass=makeGrass(cx,cy);chunks.set(k,ch);made++}}
  for(const [k,ch] of chunks){if(ch.cx<cx0-1||ch.cx>cx1+1||ch.cy<cy0-1||ch.cy>cy1+1){dropChunk(ch);chunks.delete(k)}}
  let built=0;for(const [k,ch] of chunks){if(!ch.batch&&!ch.nob&&built<1){const b=buildBatch(ch.cx,ch.cy);if(b)ch.batch=b;else ch.nob=true;built++}
@@ -317,9 +318,12 @@ function typeCol(t){let c=mkCol.get(t);if(!c){let h=0;for(let i=0;i<t.length;i++
 function markFar(e){if(mkN>=MK.instanceMatrix.count)return;const sc=Math.max(.6,(e.sc||1)*(e.r||.5)*1.6);_sc.set(sc,sc,sc);_m4.compose(new TH.Vector3(e.x,.55*sc,e.y),_q0,_sc);MK.setMatrixAt(mkN,_m4);MK.setColorAt(mkN,typeCol(e.t));mkN++}
 /* ------------ light & weather ------------ */
 function lighting(dt){const ph=((clock+90)/420)%1,k=Math.cos(ph*6.2832),dg=dunXAt(P.x,P.y),dark=dg?.9:cl(-k*1.3,0,1)*.62,d=Math.min(1,dark/.62);
- const day=new TH.Color(0xa8c0c8),night=new TH.Color(0x2a3a7a);hemi.color.copy(day).lerp(night,d);hemi.groundColor.setHex(0x2a3a22).lerp(new TH.Color(0x101420),d);hemi.intensity=mix(1.5,.5,d);
- sun.color.setHex(0xffe0b0).lerp(new TH.Color(0x6a80c0),d);sun.intensity=mix(2.4,.6,d);R.toneMappingExposure=mix(1.25,1.0,d);
- const bg=new TH.Color(0x1a2a2a).lerp(new TH.Color(0x05070d),d);scene.background=bg;scene.fog.color.copy(bg);G.dark=d}
+ /* the arena's "painterly dusk" by day, its "night torchlight" at night */
+ hemi.color.setHex(0x8fa8b8).lerp(_lc.setHex(0x4a5a9a),d);hemi.groundColor.setHex(0x22301c).lerp(_lc.setHex(0x141a2a),d);hemi.intensity=mix(.85,.7,d);
+ sun.color.setHex(0xffd9a8).lerp(_lc.setHex(0x6a80c0),d);sun.intensity=mix(1.5,1.0,d);R.toneMappingExposure=.95;
+ const bg=_bg.setHex(0x16231f).lerp(_lc.setHex(0x070a10),d);scene.background=bg;scene.fog.color.copy(bg);G.dark=d;
+ const vq=Math.round((.5+.35*d)*20);if(vq!==vgQ&&vg3){vgQ=vq;const v=vq/20;vg3.style.background=`radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) ${Math.round(55-v*25)}%,rgba(0,0,0,${v}) 100%),rgba(${d>.5?'0,10,40,.1':'255,170,90,.06'})`}}
+const _lc=new TH.Color(),_bg=new TH.Color();let vg3=null,vgQ=-1;
 /* dynamic lights: a fixed pool of 4 (a changing light count would recompile every shader) assigned to the nearest emitters */
 const LP=[];const em=[];
 function lightPass(){em.length=0;
@@ -404,7 +408,7 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  ema+=(dt*1000-ema)*.05;if(qSel==='auto'&&(G.fr%60)===0){if(ema>31&&qLv>0&&now-qT>4000){qLv--;qCap=Math.min(qCap,qLv);qT=now;chunkRebuildAll();applyQ()}else if(ema<17.5&&qLv<qCap&&now-qT>20000){qLv++;qT=now;chunkRebuildAll();applyQ()}}
  const q=QS[qLv];if(qLv===0&&(G.fr&1))return; /* 30 fps on Low */
  T0++;
- const dist=58*(3/Math.max(1,S));sightR=cl(dist*.46,16,42)*q.sight;const cd=dist*1.05;scene.fog.near=cd+sightR*.55;scene.fog.far=cd+sightR*1.35;cam3.far=cd+sightR*2.5;
+ const dist=58*(3/Math.max(1,S));sightR=SPR*q.sight;const cd=dist*1.05;scene.fog.near=cd+sightR*.55;scene.fog.far=cd+sightR*1.35;cam3.far=cd+sightR*2.5;
  updChunks();updObjs();updBuildings();lighting(dt);
  const t=clock,sg2=(sightR+3)*(sightR+3);
  const cYw=Math.cos(G.yaw),sYw=Math.sin(G.yaw),cox=dist*.58*(cYw-sYw),coz=dist*.58*(sYw+cYw);cam3.position.set(cam.x+cox,dist*.64,cam.y+coz);uDir.value.set(cox,coz).normalize();cam3.lookAt(cam.x,.6,cam.y);
@@ -442,13 +446,13 @@ function projH(x,y,h){_p.set(x,h||0,y).project(cam3);return [(_p.x*.5+.5)*cv.wid
 G.proj=(x,y)=>projH(x,y,0);G.projH=projH;
 G.pick=(cx,cy)=>{const v=new TH.Vector3(cx/innerWidth*2-1,-(cy/innerHeight)*2+1,.5).unproject(cam3),dir=v.sub(cam3.position).normalize(),t=-cam3.position.y/dir.y;return {x:cam3.position.x+dir.x*t,y:cam3.position.z+dir.z*t}};
 G.init=()=>{if(ready)return;
- cv3=document.createElement('canvas');cv3.id='c3';cv3.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;display:none';const c2=document.getElementById('c');c2.parentNode.insertBefore(cv3,c2);
+ cv3=document.createElement('canvas');cv3.id='c3';cv3.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;display:none';const c2=document.getElementById('c');c2.parentNode.insertBefore(cv3,c2);vg3=document.createElement('div');vg3.id='vg3';vg3.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:0;display:none';c2.parentNode.insertBefore(vg3,c2);
  R=new TH.WebGLRenderer({canvas:cv3,antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFSoftShadowMap;R.toneMapping=TH.ACESFilmicToneMapping;
  scene=new TH.Scene();scene.fog=new TH.Fog(0x1a2a2a,34,80);cam3=new TH.PerspectiveCamera(30,1,.5,160);RAMP=ramp([.18,.3,.45,.6,.75,.88,1]);
  hemi=new TH.HemisphereLight(0xa8c0c8,0x2a3a22,.95);sun=new TH.DirectionalLight(0xffe0b0,1.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(hemi,sun,sun.target);
  fxSetup();spellSetup();ready=true;G.resize();applyQ()};
 G.resize=()=>{if(!ready)return;R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio||1,QS[qLv].pr));cam3.aspect=innerWidth/innerHeight;cam3.fov=innerWidth<innerHeight?42:30;cam3.updateProjectionMatrix()};
-G.setOn=(on)=>{if(on&&!ready)G.init();G.on=!!on&&ready;if(cv3)cv3.style.display=G.on?'block':'none';try{localStorage.setItem('dp.g3',G.on?'1':'0')}catch(e){}document.getElementById('c').style.background=G.on?'transparent':'';G.resize()};
+G.setOn=(on)=>{if(on&&!ready)G.init();G.on=!!on&&ready;if(cv3)cv3.style.display=G.on?'block':'none';if(vg3)vg3.style.display=G.on?'block':'none';try{localStorage.setItem('dp.g3',G.on?'1':'0')}catch(e){}document.getElementById('c').style.background=G.on?'transparent':'';G.resize()};
 G.hOf=e=>{const d=MOB[e.t];if(!d||e.chk>0||e.cx)return 2.2;const k=d[0],sc=(d[1].s||1)*(e.sc||1);return k==='b'?1.3*sc:k==='q'?1.6*sc:k==='bat'?2.2:k==='g'?2.6*sc:2.3*sc};function applyQ(){if(!ready)return;const q=QS[qLv];R.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));R.setSize(innerWidth,innerHeight);const on=q.shadow>0;if(R.shadowMap.enabled!==on){R.shadowMap.enabled=on;scene.traverse(o=>{if(o.material){const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)}})}
  if(on&&sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}G.q=q}
 G.setQ=(v)=>{qSel=v;try{localStorage.setItem('dp.g3q',v)}catch(e){}qLv=v==='auto'?1:Math.max(0,['low','med','high'].indexOf(v));qCap=2;qT=performance.now();chunkRebuildAll();applyQ()};

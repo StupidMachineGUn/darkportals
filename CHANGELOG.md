@@ -1,4 +1,8 @@
 # Changelog
+## 0.6.25 - 3D look matched to the arena, shorter sight
+- 3D lighting now uses the arena's painterly dusk (day) and night torchlight (night): same sun/sky colours, exposure and ramp, warm tint and a soft vignette.
+- Range of sight is now tied to the longest spell range (about 11 tiles) instead of the zoom level: far mobs, props, buildings and ground chunks beyond it are not built or drawn. Low 9, Medium 11, High 12 tiles.
+- 2D mode unchanged.
 ## 0.6.24 - 3D camera rotation
 - 3D mode: rotate the camera with right-mouse drag on the background (PC) or by dragging one finger on the background (phone). Tapping still moves; the joystick/WASD follow the camera direction, sprites and the see-through roofs follow it too.
 ## 0.6.23 - 3D graphics, slice 4: player and NPC detail
