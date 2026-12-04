@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.22 - 3D graphics, slice 3: dungeons + spell effects
+- 3D dungeons: fixed the over-dark lighting, the player now carries a warm torch light inside dungeons, trap fire glows.
+- Dungeon traps are drawn in 3D: spike plates (warning glow, then spikes), fire jets, drifting poison gas, teleport rings, dart slots.
+- New spell effects: fire/ice/poison/lightning/curse projectiles with glow and trails (ice is a spinning crystal), ground glow discs for rings and flashes, jagged lightning lines, a small particle system for impacts.
+- 2D mode unchanged.
 ## 0.6.21 - 3D graphics, slice 2: remaining mobs
 - 3D mode: ~20 more mob types are now real 3D models instead of flat sprites: wraith, demon (horns + wings), fire/frost giants, treant, venus trap, spider, beetle, centipede, harpy, vulture, phoenix, chicken, rooster, cow, sheep, pig, rabbit and the wyrm (visual only, behaviour untouched).
 - Cursed (chicken-form) mobs still show as sprites. 2D mode unchanged.
