@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.21 - 3D graphics, slice 2: remaining mobs
+- 3D mode: ~20 more mob types are now real 3D models instead of flat sprites: wraith, demon (horns + wings), fire/frost giants, treant, venus trap, spider, beetle, centipede, harpy, vulture, phoenix, chicken, rooster, cow, sheep, pig, rabbit and the wyrm (visual only, behaviour untouched).
+- Cursed (chicken-form) mobs still show as sprites. 2D mode unchanged.
 ## 0.6.20 - 3D look + speed pass
 - 3D ground now has painted grass tufts, flowers and path stones like the style lab; fog and sight distance follow the zoom.
 - Range of sight: only things near the camera are built or drawn. Nearest mobs are full 3D, the next are sprite billboards (cached), the far ones are tiny markers.
