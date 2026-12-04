@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.20 - 3D look + speed pass
+- 3D ground now has painted grass tufts, flowers and path stones like the style lab; fog and sight distance follow the zoom.
+- Range of sight: only things near the camera are built or drawn. Nearest mobs are full 3D, the next are sprite billboards (cached), the far ones are tiny markers.
+- Trees/rocks/bushes are merged per chunk (few draw calls); roofs and canopies go see-through near the player. Lights use a fixed pool of 4.
+- New option 🧊 3D quality: Auto / Low / Medium / High. Auto lowers itself when the frame rate drops. Low also runs at 30 fps and has no shadows.
 ## 0.6.19 - 3D graphics (beta), slice 1
 - New option 🧊 3D graphics (beta) in Options. The 2D look stays the default and is untouched; the 3D renderer is a separate module (`client3d/`, three.js bundled into the single file).
 - Slice 1 draws: procedural painterly ground (biomes, water, paths), trees/rocks/bushes/chests/gates/campfires/anvils, 3D buildings (roofs, door, glowing windows, Mage Tower), a new articulated player body (head, arms, hands, legs, boots, armor tiers, helm, weapon in hand), NPCs/guards/bots/other players, ~45 mob types as 3D models (slimes, wolves/bears, humanoids, bats, golems), all other mobs as billboards of their 2D sprite, spell lights, labels and health bars.
