@@ -1,5 +1,6 @@
 <script>
 'use strict';
+var G3={on:false,dark:0};
 /* ===== EMBERFALL client prototype =====
    Architecture: World (static gen) + Sim (entities, rules) + Net (transport stub) + UI.
    Net is the seam for the server phase: replace LocalNet with a WebSocket and keep the same messages. */

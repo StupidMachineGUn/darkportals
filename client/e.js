@@ -98,7 +98,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;keys[e.code]=1;if(e.code==='Sp
 addEventListener('keyup',e=>{keys[e.code]=0;if(e.code==='Space')input.atk=false});
 function go(t,tx,ty){P.chase=null;stopAct();const p=setPath(tx,ty,true);if(!p)return toast("Can't reach that",'#f99');P.path=p;goal=t}
 function tap(e){if(panelKind){closePanel();return}if(P.dead)return;
- const wx=cam.x+(e.clientX*DPR-cv.width/2)/(T*S),wy=cam.y+(e.clientY*DPR-cv.height/2)/(T*S),tx=Math.floor(wx),ty=Math.floor(wy);
+ const pk=G3.on?G3.pick(e.clientX,e.clientY):null,wx=pk?pk.x:cam.x+(e.clientX*DPR-cv.width/2)/(T*S),wy=pk?pk.y:cam.y+(e.clientY*DPR-cv.height/2)/(T*S),tx=Math.floor(wx),ty=Math.floor(wy);
  for(const a of [...bots,...guards,...npcs]){if(a.dead)continue;if(Math.hypot(AX(a)-wx,AY(a)-.4-wy)<.8){
   if(stance||isCrim(a)){P.chase=a;goal=null;stopAct();P.path=null;if(!isCrim(a))toast('⚔ Attacking '+nm(a)+' makes you a criminal','#fa4');return}
   if(a.npc)break;if(a.guard||a.isBot===undefined&&0)npcQuip(nm(a),a);return toast(nm(a)+(a.xp&&titleOf(a.xp)?' the '+titleOf(a.xp):'')+(flagOf(a)?' · '+flagOf(a).toUpperCase():' · innocent')+(a.guard?' · protects the realm':''),FCOL[flagOf(a)]||'#9fe3ff')}}

@@ -1,4 +1,8 @@
 # Changelog
+## 0.6.19 - 3D graphics (beta), slice 1
+- New option 🧊 3D graphics (beta) in Options. The 2D look stays the default and is untouched; the 3D renderer is a separate module (`client3d/`, three.js bundled into the single file).
+- Slice 1 draws: procedural painterly ground (biomes, water, paths), trees/rocks/bushes/chests/gates/campfires/anvils, 3D buildings (roofs, door, glowing windows, Mage Tower), a new articulated player body (head, arms, hands, legs, boots, armor tiers, helm, weapon in hand), NPCs/guards/bots/other players, ~45 mob types as 3D models (slimes, wolves/bears, humanoids, bats, golems), all other mobs as billboards of their 2D sprite, spell lights, labels and health bars.
+- Game logic, server and saves are unchanged. Tap-to-move works in 3D.
 ## 0.6.18 - Live skills page
 - The Skills panel now refreshes every second while open (client only, no network use). It pauses while you drag a slider or type.
 ## 0.6.17 - Magic XP fix, speed jewelry
