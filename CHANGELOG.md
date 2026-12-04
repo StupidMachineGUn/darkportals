@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.23 - 3D graphics, slice 4: player and NPC detail
+- Player, NPCs, guards, bots and other players now have faces (eye whites, pupils, brows, nose, mouth, ears), a neck and collar, thumbs, cuffs, knee pads, boot soles and toes, belt buckle and pouch.
+- Variety: hair styles (short, long, bald, ponytail, spiky), beards, hats (cap, hood, straw, wizard), backpacks and aprons, picked from each character's name so they stay the same.
+- Armor: shoulder plates for medium+ armor, helmet visor and crest on high tiers.
+- Low 3D quality skips the small details for speed. 2D mode unchanged.
 ## 0.6.22 - 3D graphics, slice 3: dungeons + spell effects
 - 3D dungeons: fixed the over-dark lighting, the player now carries a warm torch light inside dungeons, trap fire glows.
 - Dungeon traps are drawn in 3D: spike plates (warning glow, then spikes), fire jets, drifting poison gas, teleport rings, dart slots.

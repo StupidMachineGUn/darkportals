@@ -190,11 +190,24 @@ function mkHuman(o){const grp=new TH.Group(),root=new TH.Group();grp.add(root);c
  ad(B.head,new TH.SphereGeometry(.17*s,10,8),skin,0,.15*s,0);
  if(!(o.helm>0)){const hc=ad(B.head,new TH.SphereGeometry(.185*s,10,8,0,6.283,0,1.5),hair,0,.17*s,-.01*s);ad(B.head,new TH.BoxGeometry(.3*s,.26*s,.1*s),hair,0,.12*s,-.12*s)}
  else{const hm=M({color:o.helm>=4?0xd0d6de:o.helm>=2?0x9aa2ae:0x7a6a50});ad(B.head,new TH.SphereGeometry(.2*s,10,8,0,6.283,0,1.7),hm,0,.17*s,0);ad(B.head,new TH.BoxGeometry(.06*s,.22*s,.08*s),hm,0,.1*s,.18*s)}
- for(const x of [-.06,.06])ad(B.head,new TH.SphereGeometry(.022*s,5,4),new TH.MeshBasicMaterial({color:0x111111}),x*s,.17*s,.155*s);
+ const sd=o.seed|0,rr=(k)=>{const v=Math.sin((sd+1)*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)},lite=!!o.lite,hsx=o.hs!=null?o.hs:(o.seed!=null?Math.floor(rr(1)*5):0);
+ const eyeW=new TH.MeshBasicMaterial({color:0xf4efe6}),eyeP=new TH.MeshBasicMaterial({color:0x14110e});
+ for(const x of [-.06,.06]){ad(B.head,new TH.SphereGeometry(.03*s,6,5),eyeW,x*s,.17*s,.15*s);ad(B.head,new TH.SphereGeometry(.017*s,5,4),eyeP,x*s,.17*s,.172*s);if(!lite)ad(B.head,new TH.BoxGeometry(.06*s,.012*s,.02*s),hair,x*s,.215*s,.16*s,0,0,-x*1.5)}
+ if(!lite){ad(B.head,new TH.ConeGeometry(.022*s,.06*s,4),skin,0,.14*s,.18*s,1.5);ad(B.head,new TH.BoxGeometry(.06*s,.01*s,.01*s),M({color:0x8a3a3a}),0,.095*s,.165*s);for(const x of [-1,1])ad(B.head,new TH.SphereGeometry(.035*s,5,4),skin,x*.17*s,.15*s,0);ad(B.torso,new TH.CylinderGeometry(.07*s,.08*s,.12*s,6),skin,0,.64*s,0);ad(B.torso,new TH.TorusGeometry(.12*s,.03*s,4,10),tm,0,.6*s,0,1.57)}
+ if(!(o.helm>0)&&!lite){if(hsx===1)ad(B.head,new TH.BoxGeometry(.32*s,.5*s,.09*s),hair,0,-.02*s,-.15*s);else if(hsx===2){/* bald */ }else if(hsx===3){ad(B.head,new TH.SphereGeometry(.07*s,6,5),hair,0,.12*s,-.2*s);ad(B.head,new TH.ConeGeometry(.05*s,.3*s,5),hair,0,-.06*s,-.23*s,3.0)}else if(hsx===4){for(let i=-2;i<=2;i++)ad(B.head,new TH.ConeGeometry(.04*s,.16*s,4),hair,i*.05*s,.36*s,-.02*s,0,0,i*.15)}}
+ if(o.beard&&!lite){ad(B.head,new TH.SphereGeometry(.14*s,7,6),hair,0,.04*s,.07*s);ad(B.head,new TH.BoxGeometry(.2*s,.14*s,.1*s),hair,0,.08*s,.1*s)}
+ if(o.hat&&!(o.helm>0)){const hm=M({color:hexOf(o.hatc,'#6a4a2a')});if(o.hat==='wizard'){ad(B.head,new TH.ConeGeometry(.2*s,.55*s,8),hm,0,.5*s,0);ad(B.head,new TH.CylinderGeometry(.3*s,.3*s,.03*s,12),hm,0,.24*s,0)}else if(o.hat==='straw'){ad(B.head,new TH.CylinderGeometry(.32*s,.32*s,.03*s,12),M({color:0xd8c070}),0,.27*s,0);ad(B.head,new TH.CylinderGeometry(.15*s,.17*s,.12*s,8),M({color:0xd8c070}),0,.33*s,0)}else if(o.hat==='hood'){ad(B.head,new TH.SphereGeometry(.21*s,9,7,0,6.283,0,2.1),hm,0,.16*s,-.02*s)}else if(o.hat==='cap'){ad(B.head,new TH.SphereGeometry(.19*s,9,6,0,6.283,0,1.3),hm,0,.2*s,0);ad(B.head,new TH.BoxGeometry(.22*s,.02*s,.12*s),hm,0,.22*s,.2*s)}}
  const limb=(par,x,y,len,rad,m,endm,hand)=>{const up=new TH.Group();up.position.set(x,y,0);par.add(up);ad(up,new TH.CylinderGeometry(rad,rad*.85,len,6),m,0,-len/2,0);const lo=new TH.Group();lo.position.y=-len;up.add(lo);ad(lo,new TH.CylinderGeometry(rad*.85,rad*.7,len,6),m,0,-len/2,0);ad(lo,hand?new TH.SphereGeometry(rad*.95,7,6):new TH.BoxGeometry(rad*2.2,rad*1.1,rad*3.2),endm,0,-len-(hand?0:0),hand?0:rad*.8);if(!hand)lo.children[1].position.y=-len-rad*.5;return {up,lo}};
  B.aL=limb(B.torso,-.33*s,.58*s,.28*s,.065*s,st>=2?tint:shirt,skin,true);B.aR=limb(B.torso,.33*s,.58*s,.28*s,.065*s,st>=2?tint:shirt,skin,true);
  B.lL=limb(B.hips,-.12*s,-.08*s,.4*s,.085*s,pants,boot,false);B.lR=limb(B.hips,.12*s,-.08*s,.4*s,.085*s,pants,boot,false);
  if(o.boots>0){for(const l of [B.lL,B.lR])ad(l.lo,new TH.CylinderGeometry(.1*s,.09*s,.22*s,7),M({color:o.boots>=3?0x8a8f98:0x6a4a2a}),0,-.3*s,0)}
+ if(!lite){for(const a of [B.aL,B.aR]){ad(a.lo,new TH.SphereGeometry(.03*s,5,4),skin,.05*s,-.3*s,.04*s);ad(a.lo,new TH.CylinderGeometry(.075*s,.07*s,.05*s,6),st>=2?metal:M({color:0x4a3a2a}),0,-.25*s,0)}
+  for(const l of [B.lL,B.lR]){ad(l.lo,new TH.BoxGeometry(.19*s,.04*s,.34*s),M({color:0x1a110c}),0,-.46*s,.1*s);ad(l.up,new TH.SphereGeometry(.09*s,6,5),st>=2?metal:pants,0,-.4*s,.02*s)}
+  ad(B.torso,new TH.BoxGeometry(.07*s,.06*s,.02*s),M({color:0xd9a63a}),0,.02*s,.25*s);ad(B.hips,new TH.BoxGeometry(.1*s,.12*s,.06*s),M({color:0x5a3a22}),.22*s,-.02*s,.04*s);
+  if(st>=1){ad(B.torso,new TH.BoxGeometry(.5*s,.1*s,.3*s),tint,0,.62*s,0)}
+  if(o.helm>=3){ad(B.head,new TH.BoxGeometry(.18*s,.03*s,.02*s),M({color:0x111111}),0,.15*s,.2*s);ad(B.head,new TH.BoxGeometry(.04*s,.16*s,.3*s),M({color:o.helm>=5?0xd04040:0xaab2bd}),0,.38*s,0)}
+  if(o.pack||(o.seed!=null&&rr(5)>.7)){ad(B.torso,new TH.BoxGeometry(.32*s,.4*s,.16*s),M({color:0x6a4a2a}),0,.3*s,-.26*s);ad(B.torso,new TH.CylinderGeometry(.09*s,.09*s,.34*s,6),M({color:0x7a5a38}),0,.55*s,-.28*s,0,0,1.57)}
+  if(o.apron){ad(B.torso,new TH.BoxGeometry(.38*s,.62*s,.03*s),M({color:hexOf(o.apron,'#e8e0d0')}),0,.1*s,.26*s)}}
  B.hand=new TH.Group();B.hand.position.set(0,-.33*s,.02*s);B.aR.lo.add(B.hand);
  if(o.cape){const c=ad(B.torso,new TH.BoxGeometry(.5*s,.8*s,.05*s),M({color:hexOf(o.cape,'#5a2a1c'),side:TH.DoubleSide}),0,.25*s,-.25*s);c.rotation.x=.12}
  grp.traverse(m=>{if(m.isMesh){m.castShadow=true}});return {g:grp,root,B,s}}
@@ -296,7 +309,7 @@ function disposeActor(a){if(a.shared)return;a.g.traverse(m=>{if(m.isMesh){m.geom
 function release(o,a){scene.remove(a.g);ACT.delete(o);if(a.pk){let p=POOL.get(a.pk);if(!p)POOL.set(a.pk,p=[]);if(p.length<8){p.push(a);return}}disposeActor(a)}
 function faceUpdate(a,o,dt,dirv){const dx=o.x-a.px,dy=o.y-a.py;a.mv=Math.hypot(dx,dy)>.003;if(a.mv){const t=Math.atan2(dx,dy);let d=t-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));a.yaw+=d*Math.min(1,dt*12)}else if(dirv){const v=DIR[dirv.dir|0];if(v)a.yaw=Math.atan2(v[0],v[1])}a.px=o.x;a.py=o.y;a.g.rotation.y=a.yaw}
 function mkHeroActor(look){const h=mkHuman(look);const s=new TH.Group();s.add(h.g);return {g:s,h,wk:null}}
-function playerLook(){const et=eqTint(),al=armLv(eqId('a'));return {skin:'#d9a47e',hair:'#3a2a1a',shirt:et.ta?shade(et.ta,.7):'#7c3b24',armc:ARMC[al]||'#8d98a4',arm:al,helm:eqTier('h'),boots:eqTier('b'),cape:'#5a2a1c'}}
+function playerLook(){const et=eqTint(),al=armLv(eqId('a'));return {lite:qLv===0,hs:3,skin:'#d9a47e',hair:'#3a2a1a',shirt:et.ta?shade(et.ta,.7):'#7c3b24',armc:ARMC[al]||'#8d98a4',arm:al,helm:eqTier('h'),boots:eqTier('b'),cape:'#5a2a1c'}}
 function setWeapon(a,wid,wt){const kind=artWeap(wid);const k=kind+'|'+wt;if(a.wk===k)return;a.wk=k;if(a.wm){a.h.B.hand.remove(a.wm)}if(kind==='none'){a.wm=null;return}a.wm=wModel(kind,wt);a.h.B.hand.add(a.wm);a.kind=kind}
 /* far mobs: one instanced mesh of tinted capsules */
 let MK=null,mkN=0;const mkCol=new Map(),_m4=new TH.Matrix4(),_sc=new TH.Vector3(),_q0=new TH.Quaternion();
@@ -402,7 +415,7 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
   A.g.position.set(P.x,0,P.y);const sw=P.swing>0?1-P.swing/.25:0;faceUpdate(A,P,dt,P.swing>0?P:null);if(P.swing>0){const v=DIR[P.dir|0];A.yaw=Math.atan2(v[0],v[1]);A.g.rotation.y=A.yaw}
   setWeapon(A,eqId('w'),wTier(eqE('w')));poseHuman(A.h,t,A.mv,sw,A.kind);A.g.rotation.z=P.dead?1.4:0}
  const near=(o)=>{const dx=o.x-cam.x,dy=o.y-cam.y;return dx*dx+dy*dy<sg2};
- const human2=(o,col,extra={})=>{const ox=extra.ox||0,oy=extra.oy||0;const a=addActor(o,()=>{const h=mkHuman({shirt:col,pants:'#3a3226',hair:extra.hair||'#3a2a1a',arm:extra.arm||0,skin:extra.skin});const s=new TH.Group();s.add(h.g);return {g:s,h,wk:null}});a.g.position.set(o.x+ox,0,o.y+oy);faceUpdate(a,o,dt,o);if(extra.wid)setWeapon(a,extra.wid,0);poseHuman(a.h,t+(o.ph||0),a.mv,o.sw>0?1-o.sw/.25:(o.swing>0?1-o.swing/.25:0),a.kind);return a};
+ const human2=(o,col,extra={})=>{const ox=extra.ox||0,oy=extra.oy||0;const sdv=(()=>{const n=String(o.name||o.id||col||'');let h=7;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))|0;return Math.abs(h)})();const a=addActor(o,()=>{const h=mkHuman({seed:sdv,lite:qLv===0,beard:sdv%7===0,hat:['','','cap','hood','straw','wizard'][sdv%6],apron:(sdv%5===0)?'#e8e0d0':null,shirt:col,pants:'#3a3226',hair:extra.hair||'#3a2a1a',arm:extra.arm||0,skin:extra.skin});const s=new TH.Group();s.add(h.g);return {g:s,h,wk:null}});a.g.position.set(o.x+ox,0,o.y+oy);faceUpdate(a,o,dt,o);if(extra.wid)setWeapon(a,extra.wid,0);poseHuman(a.h,t+(o.ph||0),a.mv,o.sw>0?1-o.sw/.25:(o.swing>0?1-o.swing/.25:0),a.kind);return a};
  for(const n of npcs)if(!n.dead&&near(n))human2(n,n.col||'#6a5a3a',{wid:n.sw>0?'sword0':null,ox:.5,oy:.9});
  for(const gd of guards)if(!gd.dead&&near(gd))human2(gd,gd.gob?'#4a3a1a':'#7a2a22',{wid:gd.gob?'axe1':'sword2',arm:gd.gob?0:3,skin:gd.gob?'#7fbf4a':undefined});
  for(const b of bots)if(!b.dead&&near(b))human2(b,b.col||'#4a6a9a',{wid:'sword0',arm:2});
