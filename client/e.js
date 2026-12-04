@@ -112,9 +112,11 @@ const ptrs=new Map();let pinch=null,moved=false;
 const pdist=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
  if(ptrs.size===2){pinch={d:pdist(),s:S};moved=true}else if(ptrs.size===1)moved=false});
-cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(Math.hypot(p.x-p.sx,p.y-p.sy)>12)moved=true;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const ddx=e.clientX-p.x;p.x=e.clientX;p.y=e.clientY;if(Math.hypot(p.x-p.sx,p.y-p.sy)>12)moved=true;
+ if(G3.on&&G3.turn&&moved&&((e.pointerType==='mouse'&&(e.buttons&2))||(e.pointerType!=='mouse'&&ptrs.size===1)))G3.turn(ddx*.008);
  if(pinch&&ptrs.size===2){userS=clamp(Math.round(pinch.s*pdist()/pinch.d),1,9);S=userS;zoomSave()}});
-const pend=e=>{if(!ptrs.has(e.pointerId))return;const was=ptrs.size===1&&!moved&&e.type==='pointerup';ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(was)tap(e);if(!ptrs.size)moved=false};
+const pend=e=>{if(!ptrs.has(e.pointerId))return;const was=ptrs.size===1&&!moved&&e.type==='pointerup'&&e.button!==2;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(was)tap(e);if(!ptrs.size)moved=false};
 cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',pend);
 function zoomSave(){try{localStorage.setItem('dp.zoom',String(userS))}catch(x){}}
 function zoomBy(d){userS=clamp((userS||S)+d,1,9);S=userS;zoomSave();toast('🔍 Zoom '+S,'#9cf')}

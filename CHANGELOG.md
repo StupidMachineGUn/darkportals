@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.24 - 3D camera rotation
+- 3D mode: rotate the camera with right-mouse drag on the background (PC) or by dragging one finger on the background (phone). Tapping still moves; the joystick/WASD follow the camera direction, sprites and the see-through roofs follow it too.
 ## 0.6.23 - 3D graphics, slice 4: player and NPC detail
 - Player, NPCs, guards, bots and other players now have faces (eye whites, pupils, brows, nose, mouth, ears), a neck and collar, thumbs, cuffs, knee pads, boot soles and toes, belt buckle and pouch.
 - Variety: hair styles (short, long, bald, ponytail, spiky), beards, hats (cap, hood, straw, wizard), backpacks and aprons, picked from each character's name so they stay the same.

@@ -19,7 +19,7 @@ function enterGuest(b){if(!b||P.inside)return;if(chickenForm())return toast('üê
 function leaveShop(){shopSt=null;closePanel()}
 function nearNpc(){const s=shopSt;if(!s.b.npc)return false;return Math.hypot(s.x-npcX(s.b.npc.role),s.y-108)<44}
 function shopTalk(){const s=shopSt;if(!s.b.npc)return;if(!nearNpc()){s.talk=true;s.tx=npcX(s.b.npc.role);s.ty=WY0+4;return toast('Walking over‚Ä¶')}openNpc(s.b.npc)}
-function shopTick(dt){const s=shopSt;const rv=P.shroomT>0?-1:1;let vx=input.x*rv,vy=input.y*rv;const mag=Math.hypot(vx,vy);
+function shopTick(dt){const s=shopSt;const rv=P.shroomT>0?-1:1;let vx=input.x*rv,vy=input.y*rv;if(G3.on&&G3.yaw){const cy=Math.cos(G3.yaw),sy=Math.sin(G3.yaw),ox=vx;vx=ox*cy-vy*sy;vy=ox*sy+vy*cy}const mag=Math.hypot(vx,vy);
  if(mag>.15){s.tx=null;s.talk=false;if(mag>1){vx/=mag;vy/=mag}}else{vx=vy=0;if(s.tx!=null){const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d<2){s.tx=null;if(s.talk){s.talk=false;if(nearNpc())openNpc(s.b.npc)}}else{vx=dx/d;vy=dy/d}}}
  const sp=70*(input.run?1.6:1);s.x=clamp(s.x+vx*sp*dt,12,RW-12);s.y=clamp(s.y+vy*sp*dt,WY0,WY1);s.mv=!!(vx||vy);if(s.mv){s.dir=Math.abs(vx)>Math.abs(vy)?(vx>0?2:1):(vy>0?0:3);s.ph+=dt*(input.run?14:9)}
  if(s.y>=WY1-1&&s.x>96&&s.x<144&&vy>0)leaveShop()}

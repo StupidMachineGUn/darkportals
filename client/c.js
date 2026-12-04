@@ -390,7 +390,7 @@ function setPath(tx,ty,adj){const p=bfs(Math.floor(P.x),Math.floor(P.y),tx,ty,40
 function updPlayer(dt){
  if(P.dead){P.dead-=dt;if(P.dead<=0){P.dead=0;{const sp=P.spawn||{x:CX+.5,y:CY+1.5};P.x=sp.x;P.y=sp.y}P.hp=Math.ceil(maxHp()*.5);P.path=null;P.chicken=0;P.shroomT=0;ills.length=0}return}
  P.cd-=dt;P.swing-=dt;P.hurt-=dt;for(const k in CD)CD[k]-=dt;if(chkCd>0)chkCd-=dt;if(P.chickT>0){P.chickT-=dt;if(P.chickT<=0){P.chickT=0;if(P.chicken){P.chicken=0;sys('✨ The curse wears off. You are human again!','#9fe3ff');toast('✨ Human again','#9fe3ff')}}}
- const rv=P.shroomT>0?-1:1;let vx=input.x*rv,vy=input.y*rv;const mag=Math.hypot(vx,vy);
+ const rv=P.shroomT>0?-1:1;let vx=input.x*rv,vy=input.y*rv;if(G3.on&&G3.yaw){const cy=Math.cos(G3.yaw),sy=Math.sin(G3.yaw),ox=vx;vx=ox*cy-vy*sy;vy=ox*sy+vy*cy}const mag=Math.hypot(vx,vy);
  if(mag>.15){P.path=null;goal=null;P.chase=null;if(act)stopAct();if(mag>1){vx/=mag;vy/=mag}}else{vx=vy=0}
  if(P.chase&&P.chase.act&&!stance&&!isCrim(P.chase))P.chase=null;
  if(P.chase){if(P.chase.dead)P.chase=null;else{const d=Math.hypot(AX(P.chase)-P.x,AY(P.chase)-P.y);if(d<1.5){P.path=null;playerAttack()}else{chaseT-=dt;if(chaseT<=0||!P.path){chaseT=.35;P.path=setPath(Math.floor(AX(P.chase)),Math.floor(AY(P.chase)),true)}}}}

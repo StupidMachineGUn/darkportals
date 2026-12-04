@@ -80,9 +80,9 @@ function makeGrass(cx,cy){const q=QS[qLv],per=Math.round(3*q.grass);if(per<=0)re
 /* static props (trees/rocks/bushes/anvils) merged per chunk: a handful of draw calls instead of hundreds */
 const propIdx=new Map();let propN=0;const STAT={tree:1,rock:1,bush:1,anvil:1};
 function indexProps(){for(;propN<objs.length;propN++){const o=objs[propN];if(!STAT[o.t])continue;const k=((o.x/CH)|0)+','+((o.y/CH)|0);let a=propIdx.get(k);if(!a)propIdx.set(k,a=[]);a.push(o)}}
-let batchMat=null,uPl={value:new TH.Vector3()};
-function getBatchMat(){if(batchMat)return batchMat;batchMat=M({vertexColors:true});batchMat.onBeforeCompile=sh=>{sh.uniforms.uPl=uPl;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform vec3 uPl;').replace('void main() {','void main() {\n float ddx=vWP.x-uPl.x,ddz=vWP.z-uPl.z,sx=ddx+ddz;\n if(sx>-0.4&&sx<10.0&&abs(ddx-ddz)<3.4&&vWP.y>1.3&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.0)<1.0)discard;')};return batchMat}
+let batchMat=null,uPl={value:new TH.Vector3()},uDir={value:new TH.Vector2(.7071,.7071)};
+function getBatchMat(){if(batchMat)return batchMat;batchMat=M({vertexColors:true});batchMat.onBeforeCompile=sh=>{sh.uniforms.uPl=uPl;sh.uniforms.uDir=uDir;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform vec3 uPl;uniform vec2 uDir;').replace('void main() {','void main() {\n float ddx=vWP.x-uPl.x,ddz=vWP.z-uPl.z,sx=(ddx*uDir.x+ddz*uDir.y)*1.4142,px2=abs(ddx*uDir.y-ddz*uDir.x)*1.4142;\n if(sx>-0.4&&sx<10.0&&px2<3.4&&vWP.y>1.3&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.0)<1.0)discard;')};return batchMat}
 function buildBatch(cx,cy){const list=propIdx.get(cx+','+cy);if(!list||!list.length)return null;const geos=[],geosB=[],sig=[];
  for(const o of list){const g=OB[o.t](o);g.position.set(o.x+.5,0,o.y+(o.t==='tree'?.9:.5));g.updateMatrixWorld(true);sig.push(o.dead?1:0);
   g.traverse(m=>{if(!m.isMesh)return;let ge=m.geometry.clone();ge.applyMatrix4(m.matrixWorld);if(ge.index)ge=ge.toNonIndexed();ge.deleteAttribute('uv');if(!ge.attributes.normal)ge.computeVertexNormals();
@@ -386,6 +386,7 @@ function drawSpells(dt,t){let n=0;
  for(const p of parts){const z=(p.sz||2)*.045;sp3(p.x,.4+(p.h||0),p.y,0,0,0,.02,p.c,z,0)}
  stepP3(dt)}
 /* ------------ frame ------------ */
+G.yaw=0;G.turn=d=>{G.yaw=(G.yaw+d)%6.2832};
 let fxInit=false,PJ=[],RG=[],PS=null;const colC=new Map();
 function ccol(c){let x=colC.get(c);if(!x){x=new TH.Color(c);colC.set(c,x)}return x}
 function fxSetup(){fxInit=true;const sg=new TH.SphereGeometry(.2,8,6);for(let i=0;i<24;i++){const m=new TH.Mesh(sg,new TH.MeshBasicMaterial({color:0xffaa33,fog:false}));m.visible=false;scene.add(m);PJ.push(m)}
@@ -406,7 +407,7 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  const dist=58*(3/Math.max(1,S));sightR=cl(dist*.46,16,42)*q.sight;const cd=dist*1.05;scene.fog.near=cd+sightR*.55;scene.fog.far=cd+sightR*1.35;cam3.far=cd+sightR*2.5;
  updChunks();updObjs();updBuildings();lighting(dt);
  const t=clock,sg2=(sightR+3)*(sightR+3);
- cam3.position.set(cam.x+dist*.58,dist*.64,cam.y+dist*.58);cam3.lookAt(cam.x,.6,cam.y);
+ const cYw=Math.cos(G.yaw),sYw=Math.sin(G.yaw),cox=dist*.58*(cYw-sYw),coz=dist*.58*(sYw+cYw);cam3.position.set(cam.x+cox,dist*.64,cam.y+coz);uDir.value.set(cox,coz).normalize();cam3.lookAt(cam.x,.6,cam.y);
  sun.position.set(cam.x-9,14,cam.y+6);sun.target.position.set(cam.x,0,cam.y);
  R.shadowMap.autoUpdate=false;sun.shadow.camera.left=-14*q.sight;sun.shadow.camera.right=14*q.sight;sun.shadow.camera.top=14*q.sight;sun.shadow.camera.bottom=-14*q.sight;sun.shadow.camera.updateProjectionMatrix();if(!(G.fr&1))R.shadowMap.needsUpdate=true;
  uPl.value.set(P.x,0,P.y);
@@ -426,7 +427,7 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
   if(def&&!chick&&nF<q.mobs){nF++;const pk='m:'+e.t;let a=ACT.get(e);if(!a){const pl=POOL.get(pk);a=pl&&pl.pop();if(a){a.px=e.x;a.py=e.y;scene.add(a.g);ACT.set(e,a)}else{a=addActor(e,()=>{const o=MB[def[0]](def[1]);const s=new TH.Group();s.add(o.g);s.scale.setScalar(e.sc||1);const mats=[];s.traverse(m=>{if(m.isMesh&&m.material&&m.material.emissive)mats.push(m.material)});return {g:s,pose:o.pose,flyY:def[0]==='bat'||!!def[1].fly,pk,mats}})}a.px=e.x;a.py=e.y;a.fl=false}a.seen=T0;
    a.g.position.set(e.x,a.flyY?1.2+Math.sin(t*4+e.ph)*.25:0,e.y);faceUpdate(a,e,dt,e);if(e._d<196||(G.fr&1)===0)a.pose(t+(e.ph||0),a.mv||e.st===1,e);
    const fl=e.flash>0;if(fl!==a.fl){a.fl=fl;for(const m of a.mats)m.emissive.setScalar(fl?.5:0)}}
-  else if((!def||chick)&&nB<q.bills){nB++;let a=ACT.get(e);if(!a){const b=billFor(e),m=billMesh(b.sz),s=new TH.Group();s.add(m);a=addActor(e,()=>({g:s,m,shared:true,pk:null}))}a.seen=T0;const b=billFor(e);if(a.m.material!==b.mat)a.m.material=b.mat;a.g.position.set(e.x,0,e.y)}
+  else if((!def||chick)&&nB<q.bills){nB++;let a=ACT.get(e);if(!a){const b=billFor(e),m=billMesh(b.sz),s=new TH.Group();s.add(m);a=addActor(e,()=>({g:s,m,shared:true,pk:null}))}a.seen=T0;const b=billFor(e);if(a.m.material!==b.mat)a.m.material=b.mat;a.m.rotation.y=Math.PI/4-G.yaw;a.g.position.set(e.x,0,e.y)}
   else markFar(e)}
  for(const [o,a] of ACT)if(a.seen!==T0)release(o,a);
  if(mkN||MK.count){MK.count=mkN;MK.instanceMatrix.needsUpdate=true;if(MK.instanceColor)MK.instanceColor.needsUpdate=true}

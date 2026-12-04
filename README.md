@@ -18,7 +18,7 @@ Every release is a git tag (`v0.1.0` …) and a Docker image `darkportals:<versi
 Create a release: `deploy/release.sh 0.2.0 "message"`. DB schema changes must be additive; restore data from `backups/`.
 
 ## Current version
-See `VERSION` (now 0.6.23) and `CHANGELOG.md` for what changed in every release. Release history: v0.6.23 3D slice 4 player + NPC detail, v0.6.22 3D slice 3 dungeons + spells, v0.6.21 3D slice 2 mobs, v0.6.20 3D look + speed pass, v0.6.19 3D graphics beta (slice 1), v0.6.18 live skills page, v0.6.12 Chicken Curse/zoom, v0.6.13 jewelry/Ancient weapons/spell effects, v0.6.14 campfire fixes, v0.6.15 pickpocket fix, v0.6.16 campsites/spell book/intro, v0.6.17 magic XP fix + speed jewelry.
+See `VERSION` (now 0.6.24) and `CHANGELOG.md` for what changed in every release. Release history: v0.6.24 3D camera rotation, v0.6.23 3D slice 4 player + NPC detail, v0.6.22 3D slice 3 dungeons + spells, v0.6.21 3D slice 2 mobs, v0.6.20 3D look + speed pass, v0.6.19 3D graphics beta (slice 1), v0.6.18 live skills page, v0.6.12 Chicken Curse/zoom, v0.6.13 jewelry/Ancient weapons/spell effects, v0.6.14 campfire fixes, v0.6.15 pickpocket fix, v0.6.16 campsites/spell book/intro, v0.6.17 magic XP fix + speed jewelry.
 
 ## Status / roadmap
 v0.1: accounts, cloud saves, presence, chat. Game rules still run in each browser (not cheat-proof).
