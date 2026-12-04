@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Dark Portals arena</title><style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0e12;font-family:system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;position:fixed;inset:0}
+#ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0e12;z-index:50}
+#vg,#fl{position:fixed;inset:0;pointer-events:none}#fl{background:#f00;opacity:0;transition:opacity .15s}
+.ui{position:fixed}
+#top{top:8px;left:8px;width:190px}
+.bar{position:relative;height:16px;background:#0009;border:2px solid #000;border-radius:8px;overflow:hidden;margin-bottom:4px}
+.bar i{display:block;height:100%}.bar span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:13px;font-weight:700;text-shadow:0 1px 2px #000}
+#hpf{background:linear-gradient(#e24b4b,#a02020)}#mpf{background:linear-gradient(#4b8fe2,#2050a0)}#xpf{background:#ffc23d}.bar.xp{height:7px}
+#lv{font-weight:800;text-shadow:0 1px 3px #000;margin-bottom:3px}
+#tr{top:8px;right:8px;text-align:right;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5}
+#styb{top:78px;right:8px;font:inherit;color:#fff;background:#222a;border:2px solid #fff4;border-radius:10px;padding:6px 10px}
+#hot{right:10px;bottom:16px;display:flex;gap:10px;align-items:flex-end}
+.hb{position:relative;width:62px;height:62px;border-radius:14px;border:3px solid #fff5;background:#1a1d24cc center/cover no-repeat;font-size:26px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;color:#fff}
+.hb b{position:absolute;right:4px;bottom:1px;font-size:14px;text-shadow:0 1px 2px #000}
+#wbtn{width:72px;height:72px;background-size:80%}
+#nc{position:absolute;left:0;right:0;bottom:0;background:#000a;height:0}
+#bn{position:fixed;top:26%;width:100%;text-align:center;font-size:34px;font-weight:900;opacity:0;transition:opacity .4s;pointer-events:none;text-shadow:0 2px 8px #000}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:70px;display:flex;flex-direction:column;gap:4px;align-items:center;pointer-events:none}
+.ts{background:#000b;border-radius:10px;padding:5px 12px;font-weight:700;animation:tt 2.2s forwards}@keyframes tt{0%{opacity:0;transform:translateY(8px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.dn{position:fixed;font-weight:900;text-shadow:0 2px 3px #000,0 0 6px #000;pointer-events:none;transform:translate(-50%,-50%);animation:dn .8s forwards}@keyframes dn{to{transform:translate(-50%,-130%);opacity:0}}
+#bag{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,380px);background:linear-gradient(#262a35f2,#171a22f2);border:3px solid #8a6cff88;border-radius:16px;padding:12px;z-index:20;box-shadow:0 10px 40px #000a}
+.bh{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:800;margin-bottom:8px}.x{font:inherit;color:#fff;background:#533;border:0;border-radius:8px;width:34px;height:34px}
+.eq{display:flex;gap:10px;align-items:center;margin-bottom:10px}.eq small{display:block;opacity:.7;font-size:11px}.st{margin-left:auto;text-align:right;font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sl{position:relative;aspect-ratio:1;border:2px solid #fff2;border-radius:10px;background:#0006 center/80% no-repeat}.sl.big{width:62px;height:62px;aspect-ratio:auto}.sl i{position:absolute;right:4px;bottom:1px;font-style:normal;font-weight:800;font-size:13px;text-shadow:0 1px 2px #000}
+#det{margin-top:10px;min-height:68px;font-size:14px;line-height:1.45;background:#0005;border-radius:10px;padding:8px 10px}.ab{margin-top:6px;display:flex;gap:8px}.ab button{font:inherit;color:#fff;background:#3a2f66;border:2px solid #8a6cff;border-radius:10px;padding:6px 12px}
+#dead{display:none;position:fixed;inset:0;background:#300a;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30;font-size:30px;font-weight:900}#dl{font-size:16px;font-weight:600}#retry{font:inherit;font-size:20px;color:#fff;background:#3a2f66;border:2px solid #8a6cff;border-radius:12px;padding:12px 22px}
+#joy{display:none;position:fixed;width:100px;height:100px;border-radius:50%;border:2px solid #fff6;background:#fff1;pointer-events:none}#knob{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:#fff6}
+</style></head><body><div id=ld>Building world…</div><div id=vg></div><div id=fl></div>
+<div id=top class=ui><div id=lv></div><div class=bar><i id=hpf></i><span id=hpt></span></div><div class=bar><i id=mpf></i><span id=mpt></span></div><div class="bar xp"><i id=xpf></i></div></div>
+<div id=tr class=ui><div id=wv></div><div id=gd></div><div id=kl></div></div>
+<button id=styb class=ui>🎨 Look</button>
+<div id=bn></div><div id=toasts></div>
+<div id=hot class=ui><button class=hb id=pbtn>🧪<b id=pc></b></button><button class=hb id=nbtn>🌀<div id=nc></div></button><button class=hb id=bagb>🎒</button><button class=hb id=wbtn></button></div>
+<div id=bag class=ui></div><div id=dead><div>You fell</div><div id=dl></div><button id=retry>🔁 Try again</button></div>
+<div id=joy><div id=knob></div></div>
+<script>/*MAIN*/</script></body></html>
