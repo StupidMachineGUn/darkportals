@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.26 - 3D closer camera, sharper quality levels
+- 3D camera is now as close as the arena's (about 1.8x closer), so characters, trees and grass look as big and detailed. Zoom still works.
+- Quality levels retuned: Low (pixel ratio 1.25, grass), Medium (pixel ratio 2, 20 px/tile ground, denser grass), High (pixel ratio 2.5, 28 px/tile ground = arena sharpness, dense grass).
 ## 0.6.25 - 3D look matched to the arena, shorter sight
 - 3D lighting now uses the arena's painterly dusk (day) and night torchlight (night): same sun/sky colours, exposure and ramp, warm tint and a soft vignette.
 - Range of sight is now tied to the longest spell range (about 11 tiles) instead of the zoom level: far mobs, props, buildings and ground chunks beyond it are not built or drawn. Low 9, Medium 11, High 12 tiles.

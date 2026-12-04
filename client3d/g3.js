@@ -10,7 +10,7 @@ const fbm=(x,y,o=4)=>{let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vn(x*f,y*f);a/=
 const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 let R,scene,cam3,hemi,sun,ready=false,cv3,hero;
 const SPR=11; /* longest spell reach is ~10 tiles: nothing further matters for play */
-const QS=[{n:'Low',sight:.85,mobs:10,bills:6,shadow:0,pr:1,grass:0,ppt:10},{n:'Medium',sight:1,mobs:20,bills:12,shadow:1024,pr:1.5,grass:.5,ppt:16},{n:'High',sight:1.1,mobs:36,bills:24,shadow:2048,pr:2,grass:1,ppt:24}];
+const QS=[{n:'Low',sight:.85,mobs:10,bills:6,shadow:0,pr:1.25,grass:.4,ppt:12},{n:'Medium',sight:1,mobs:20,bills:12,shadow:1024,pr:2,grass:1,ppt:20},{n:'High',sight:1.1,mobs:36,bills:24,shadow:2048,pr:2.5,grass:2,ppt:28}];
 let qSel='auto',qLv=1,qCap=2,qT=0,ema=16;try{qSel=localStorage.getItem('dp.g3q')||'auto';if(qSel!=='auto')qLv=Math.max(0,['low','med','high'].indexOf(qSel))}catch(e){}
 const mats=[];
 function ramp(steps){const d=new Uint8Array(steps.map(v=>Math.round(v*255)));const t=new TH.DataTexture(d,steps.length,1,TH.RedFormat);t.minFilter=t.magFilter=TH.NearestFilter;t.needsUpdate=true;return t}
@@ -71,7 +71,7 @@ function stepJobs(){const t0=performance.now();while(jobs.length&&performance.no
 function dropChunk(ch){ch.dead=true;scene.remove(ch.mesh);ch.mesh.geometry.dispose();ch.mesh.material.dispose();ch.tex.dispose();if(ch.wm){scene.remove(ch.wm);ch.wm.dispose()}if(ch.grass){scene.remove(ch.grass);ch.grass.geometry!==GEO.blade&&ch.grass.geometry.dispose();ch.grass.dispose()}if(ch.batch)killBatch(ch)}
 function chunkRebuildAll(){for(const [k,ch] of chunks)dropChunk(ch);chunks.clear();jobs.length=0}
 /* grass blades (instanced) standing on grass/forest tiles */
-function makeGrass(cx,cy){const q=QS[qLv],per=Math.round(3*q.grass);if(per<=0)return null;const x0=cx*CH,y0=cy*CH,pos=[];
+function makeGrass(cx,cy){const q=QS[qLv],per=Math.round(3.5*q.grass);if(per<=0)return null;const x0=cx*CH,y0=cy*CH,pos=[];
  for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const X=x0+i,Y=y0+j;if(X<0||Y<0||X>=MW||Y>=MH)continue;const t=map[Y*MW+X];if(t!==3&&t!==4)continue;if(solid[Y*MW+X]||objAt.has(Y*MW+X))continue;for(let k=0;k<per;k++)pos.push(X+hs(X*3.1+k,Y*1.7),Y+hs(X*1.3,Y*2.9+k*3),X,Y,t,k)}
  const n=pos.length/6;if(!n)return null;if(!GEO.blade){GEO.blade=new TH.ConeGeometry(.05,.55,3);GEO.blade.translate(0,.275,0);GEO.grassMat=M({color:0xffffff})}
  const im=new TH.InstancedMesh(GEO.blade,GEO.grassMat,n),m4=new TH.Matrix4(),qt=new TH.Quaternion(),e=new TH.Euler(),sc=new TH.Vector3(),p=new TH.Vector3(),c=new TH.Color();
@@ -408,7 +408,7 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  ema+=(dt*1000-ema)*.05;if(qSel==='auto'&&(G.fr%60)===0){if(ema>31&&qLv>0&&now-qT>4000){qLv--;qCap=Math.min(qCap,qLv);qT=now;chunkRebuildAll();applyQ()}else if(ema<17.5&&qLv<qCap&&now-qT>20000){qLv++;qT=now;chunkRebuildAll();applyQ()}}
  const q=QS[qLv];if(qLv===0&&(G.fr&1))return; /* 30 fps on Low */
  T0++;
- const dist=58*(3/Math.max(1,S));sightR=SPR*q.sight;const cd=dist*1.05;scene.fog.near=cd+sightR*.55;scene.fog.far=cd+sightR*1.35;cam3.far=cd+sightR*2.5;
+ const dist=32*(3/Math.max(1,S));sightR=SPR*q.sight;const cd=dist*1.05;scene.fog.near=cd+sightR*.55;scene.fog.far=cd+sightR*1.35;cam3.far=cd+sightR*2.5;
  updChunks();updObjs();updBuildings();lighting(dt);
  const t=clock,sg2=(sightR+3)*(sightR+3);
  const cYw=Math.cos(G.yaw),sYw=Math.sin(G.yaw),cox=dist*.58*(cYw-sYw),coz=dist*.58*(sYw+cYw);cam3.position.set(cam.x+cox,dist*.64,cam.y+coz);uDir.value.set(cox,coz).normalize();cam3.lookAt(cam.x,.6,cam.y);
