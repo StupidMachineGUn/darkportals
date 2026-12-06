@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.27 - 3D fixes: turning, drops, attacks, player visibility
+- 3D mobs and NPCs now turn at a limited speed instead of snapping (mobs slowest, NPCs faster, player quick).
+- Ground drops are visible in 3D: a coloured light beam (by rarity), a ring, the item's icon floating, and a shadow; they blink before despawn like in 2D.
+- Mobs now lunge at you when they attack (wind-up, then a forward bite/strike) instead of just dealing damage.
+- Player was too dark in forests at Medium/High (only the eyes showed): added a soft light around the player and slightly brighter ambient light.
 ## 0.6.26 - 3D closer camera, sharper quality levels
 - 3D camera is now as close as the arena's (about 1.8x closer), so characters, trees and grass look as big and detailed. Zoom still works.
 - Quality levels retuned: Low (pixel ratio 1.25, grass), Medium (pixel ratio 2, 20 px/tile ground, denser grass), High (pixel ratio 2.5, 28 px/tile ground = arena sharpness, dense grass).
