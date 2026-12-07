@@ -1,4 +1,8 @@
 # Changelog
+## 0.6.31 - 3D weapons: distinct models + magic effects
+- Every weapon kind and tier has its own model: dagger (curved/venom), short/long/broad swords with guards, pommels and fullers, steel and mithril blades, hatchet/battle/double-bit axes, bows of growing size, and four staff families (wooden claw-orb, fire brazier flame, frost crystals, venom skull-orb).
+- Higher tiers get glowing edges; mithril shimmers; enchanted weapons (attack red, defense blue, magic purple, life green, etc.) get a coloured aura and sparks.
+- Fire staffs spit embers, frost staffs drip sparkles, venom weapons bubble. Particles only on Medium/High.
 ## 0.6.30 - 3D characters: armor and helmet detail
 - Leather armor: belt, crossed chest straps, bracers. Mail armor: ringed torso, tabard front and back, neck ring. Plate armor: breastplate with ridge, layered faulds, double pauldrons, vambraces, knee cops, greaves and plated boots.
 - Helmets by tier: nasal guard, cheek plates, full visor with eye slit, plume.

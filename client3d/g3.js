@@ -249,14 +249,52 @@ function poseHuman(h,t,mv,swing,kind){const B=h.B,w=mv?Math.sin(t*9):0,a=mv?.75:
  else{B.aR.up.rotation.x=w*a*.85-(kind==='bow'||kind==='staff'?.4:.15);B.aR.lo.rotation.x=-(.25+run*.4*Math.max(0,-w))}
  B.head.rotation.y=mv?-w*.1:Math.sin(t*.7)*.12;B.head.rotation.x=mv?-.06:Math.sin(t*.5)*.03}
 /* weapons in hand */
-function wModel(kind,tier){const g=new TH.Group(),cols=[0xb8bec6,0xd0d6de,0x7ab0ff,0xffd060,0xe0a0ff],col=cols[Math.min(4,tier|0)],steel=M({color:col}),dark=M({color:0x6a4426}),gold=M({color:0xd9a63a});
- const add=(geo,m,x,y,z)=>pt(g,geo,m,x,y,z);
- if(kind==='sword'||kind==='steel'||kind==='mithril'){const sc=kind==='mithril'?0x7ab0ff:kind==='steel'?0xd8dde6:col;const sm2=M({color:sc});add(new TH.BoxGeometry(.08,.95,.03),sm2,0,.6,0);add(new TH.ConeGeometry(.04,.14,4),sm2,0,1.14,0);add(new TH.BoxGeometry(.3,.06,.07),gold,0,.1,0);add(new TH.CylinderGeometry(.03,.03,.26,6),dark,0,-.06,0);g.rotation.x=1.25}
- else if(kind==='dagger'){add(new TH.BoxGeometry(.06,.45,.025),steel,0,.3,0);add(new TH.ConeGeometry(.03,.1,4),steel,0,.6,0);add(new TH.BoxGeometry(.18,.05,.06),gold,0,.08,0);add(new TH.CylinderGeometry(.028,.028,.18,6),dark,0,-.04,0);g.rotation.x=1.25}
- else if(kind==='axe'){add(new TH.CylinderGeometry(.035,.035,1.1,6),dark,0,.4,0);add(new TH.BoxGeometry(.46,.34,.06),steel,.2,.88,0);add(new TH.ConeGeometry(.17,.12,4),steel,.48,.88,0).rotation.z=-Math.PI/2;g.rotation.x=1.25}
- else if(kind==='bow'){const a=new TH.Mesh(new TH.TorusGeometry(.5,.03,5,16,Math.PI),dark);a.rotation.z=-Math.PI/2;a.position.y=.45;a.castShadow=true;g.add(a);add(new TH.CylinderGeometry(.007,.007,1.0,3),new TH.MeshBasicMaterial({color:0xeeeeee}),0,.45,0);g.rotation.x=.1}
- else{const oc={staff:0xffb040,fire:0xff6a2a,frost:0x70c8ff,venom:0x80e050}[kind]||0xffb040;add(new TH.CylinderGeometry(.04,.05,1.6,6),dark,0,.65,0);add(new TH.SphereGeometry(.13,10,8),new TH.MeshBasicMaterial({color:oc,fog:false}),0,1.55,0);g.rotation.x=.15}
- g.traverse(m=>{if(m.isMesh)m.castShadow=true});return g}
+const ENC_COL={atk:0xff4a3a,def:0x4a8aff,mag:0xc060ff,hp:0x44e068,mp:0x40c8ff,crit:0xffd040,spd:0xeeeeff};
+function encCol(e){if(!e)return 0;const k=typeof e==='string'?e:(e.k||e.t||e.type||e.s);return ENC_COL[k]||0xffd060}
+function wModel(kind,tier,wid,ench){const g=new TH.Group(),T=Math.min(4,tier|0),n=+String(wid||'').replace(/\D/g,'')||0,cols=[0xb8bec6,0xd8dde6,0x8ab8ff,0xffd870,0xe8a8ff],col=cols[T];
+ const em=T>=2?new TH.Color(col).multiplyScalar(T>=3?.35:.25):new TH.Color(0);const steel=M({color:col,emissive:em}),dark=M({color:0x5a3a20}),wrap=M({color:0x2a1a12}),gold=M({color:0xd9a63a}),brass=M({color:0xb08a3a}),iron=M({color:0x3a3d44});
+ const add=(geo,m,x,y,z,rx,ry,rz)=>pt(g,geo,m,x,y,z,rx,ry,rz),glow=(c,sz,op)=>{const sp=new TH.Sprite(new TH.SpriteMaterial({map:gTex(),color:c,transparent:true,opacity:op,blending:TH.AdditiveBlending,depthWrite:false,fog:false}));sp.scale.set(sz,sz,1);return sp};
+ const edge=new TH.MeshBasicMaterial({color:col,fog:false}),ec=encCol(ench);let tip=new TH.Vector3(0,.8,0),fx=null,pulse=[];
+ const grip=(len,y)=>{add(new TH.CylinderGeometry(.03,.03,len,8),wrap,0,y,0);for(let i=0;i<3;i++)add(new TH.TorusGeometry(.032,.008,4,8),gold,0,y-len*.3+i*len*.3,0,Math.PI/2)};
+ const blade=(len,w,fuller)=>{const bg=new TH.BoxGeometry(w,len*.84,.03);add(bg,steel,0,len*.5+.12,0);const tp=add(new TH.ConeGeometry(w*.72,len*.2,4),steel,0,len*.92+.12,0,0,Math.PI/4);tp.scale.z=.4;if(fuller)add(new TH.BoxGeometry(w*.22,len*.66,.034),M({color:0x6a7078}),0,len*.46+.12,0);if(T>=2){for(const x of [-1,1])add(new TH.BoxGeometry(.012,len*.84,.034),edge,x*w*.5,len*.5+.12,0)}};
+ if(kind==='sword'||kind==='steel'||kind==='mithril'){
+  const L=kind==='mithril'?1.12:kind==='steel'?1.02:n>=2?.95:n===1?.82:.7,W=kind==='mithril'?.11:n>=2||kind==='steel'?.1:.085;blade(L,W,kind!=='sword'||n>=2);
+  add(new TH.BoxGeometry(n>=1||kind!=='sword'?.34:.24,.05,.08),kind==='sword'&&n<2?iron:gold,0,.1,0);if(kind!=='sword'||n>=2){for(const x of [-1,1])add(new TH.SphereGeometry(.035,6,5),gold,x*.17,.1,0);add(new TH.BoxGeometry(.05,.1,.07),gold,0,.16,0)}
+  grip(.2,-.02);add(new TH.SphereGeometry(.045,8,6),gold,0,-.15,0);tip.set(0,L*.9,0);
+  if(kind==='mithril'){fx='mith';for(let i=0;i<3;i++)add(new TH.BoxGeometry(.03,.05,.036),edge,0,.4+i*.22,0);const gl=glow(0x7ab0ff,.9,.55);gl.position.set(0,L*.55,0);g.add(gl);pulse.push(gl)}
+  g.rotation.x=1.25}
+ else if(kind==='dagger'){const L=n>=2?.5:.42;const bl=add(new TH.BoxGeometry(.06,L*.8,.025),steel,0,L*.5+.08,0);add(new TH.ConeGeometry(.045,L*.22,4),steel,0,L*.9+.08,0).scale.z=.4;if(n>=1){bl.rotation.z=.08;bl.position.x=.01}
+  add(new TH.BoxGeometry(.2,.04,.06),gold,0,.08,0);grip(.14,-.02);add(new TH.SphereGeometry(.035,6,5),gold,0,-.1,0);if(T>=2)for(const x of [-1,1])add(new TH.BoxGeometry(.01,L*.8,.028),edge,x*.03,L*.5+.08,0);
+  if(n>=2){fx='venom';const gl=glow(0x80e050,.5,.5);gl.position.set(0,.35,0);g.add(gl);pulse.push(gl)}tip.set(0,L,0);g.rotation.x=1.25}
+ else if(kind==='axe'){const hl=n>=2?1.15:n===1?1.0:.85;add(new TH.CylinderGeometry(.032,.04,hl,8),dark,0,hl*.4,0);add(new TH.CylinderGeometry(.045,.045,.08,8),iron,0,hl*.9,0);grip(.22,.02);
+  const head=(sx)=>{const b=add(new TH.BoxGeometry(.3,.34*(n>=1?1.15:1),.05),steel,sx*.2,hl*.86,0);const e=add(new TH.ConeGeometry(.2*(n>=1?1.15:1),.1,4),steel,sx*.43,hl*.86,0);e.rotation.z=-sx*Math.PI/2;e.scale.z=.3;if(T>=2)add(new TH.BoxGeometry(.015,.36,.055),edge,sx*.47,hl*.86,0)};head(1);if(n>=2)head(-1);else if(n===1)add(new TH.ConeGeometry(.05,.22,5),steel,-.17,hl*.86,0,0,0,Math.PI/2);
+  tip.set(.4,hl*.86,0);g.rotation.x=1.25}
+ else if(kind==='bow'){const R=n>=2?.62:n===1?.52:.46;const a=new TH.Mesh(new TH.TorusGeometry(R,.03,6,18,Math.PI*.95),dark);a.rotation.z=-Math.PI/2-Math.PI*.475;a.position.y=.45;a.castShadow=true;g.add(a);
+  for(const s2 of [-1,1]){add(new TH.SphereGeometry(.04,6,5),n>=1?gold:dark,0,.45+s2*R*.97,-.01)}add(new TH.CylinderGeometry(.045,.045,.2,8),wrap,0,.45,.0,0,0,0).position.x=.0;
+  add(new TH.CylinderGeometry(.006,.006,R*1.95,3),new TH.MeshBasicMaterial({color:0xeeeeee}),-.02,.45,0);
+  add(new TH.CylinderGeometry(.01,.01,.75,4),new TH.MeshBasicMaterial({color:0xcfa96a}),-.02,.45,.0,0,0,0).rotation.x=Math.PI/2;
+  if(T>=2){const gl=glow(col,.7,.4);gl.position.set(0,.45,0);g.add(gl);pulse.push(gl)}tip.set(0,.45+R,0);g.rotation.x=.1}
+ else{const k=kind,pc={staff:0xffb040,fire:0xff6a2a,frost:0x70c8ff,venom:0x80e050}[k]||0xffb040,pm=new TH.MeshBasicMaterial({color:pc,fog:false}),H=1.5+(n>=1?.1:0);
+  const pole=k==='fire'?iron:k==='frost'?M({color:0xaab8c8}):k==='venom'?M({color:0x3a4a2a}):dark;add(new TH.CylinderGeometry(.035,.05,H,8),pole,0,H*.42,0);
+  for(let i=0;i<3;i++)add(new TH.TorusGeometry(.05,.012,4,8),k==='staff'?gold:iron,0,.1+i*.2,0,Math.PI/2);
+  const topY=H*.42+H/2;
+  if(k==='staff'){for(let i=0;i<4;i++){const a2=i*1.571;add(new TH.ConeGeometry(.03,.3,4),dark,Math.cos(a2)*.09,topY+.05,Math.sin(a2)*.09,Math.sin(a2)*.3,0,-Math.cos(a2)*.3)}add(new TH.SphereGeometry(n>=1?.14:.11,10,8),pm,0,topY+.12,0);fx='arc'}
+  else if(k==='fire'){add(new TH.CylinderGeometry(.14,.07,.14,8,1,true),iron,0,topY+.02,0);const fl=add(new TH.ConeGeometry(.12,.4,7),pm,0,topY+.25,0);fl.scale.set(1,1,1);pulse.push(fl);add(new TH.ConeGeometry(.07,.28,6),new TH.MeshBasicMaterial({color:0xffe070,fog:false}),0,topY+.2,0);fx='fire'}
+  else if(k==='frost'){for(let i=0;i<5;i++){const a2=i*1.26,c=add(new TH.OctahedronGeometry(.07+(i?0:.05),0),new TH.MeshBasicMaterial({color:i%2?0xcff4ff:0x70c8ff,fog:false}),Math.cos(a2)*(i?.1:0),topY+.12+(i?0:.1)+(i%2)*.05,Math.sin(a2)*(i?.1:0));c.scale.y=2}fx='frost'}
+  else{add(new TH.SphereGeometry(.12,10,8),pm,0,topY+.1,0);for(let i=0;i<5;i++)add(new TH.TorusGeometry(.07,.016,4,8,Math.PI*1.5),M({color:0x4a6a2a}),0,.2+i*.22,0,Math.PI/2,0,i);for(let i=0;i<3;i++)add(new TH.ConeGeometry(.02,.1,4),M({color:0xd8e8c0}),Math.cos(i*2.1)*.09,topY+.06,Math.sin(i*2.1)*.09);fx='venom'}
+  const gl=glow(pc,k==='fire'?1.2:.9,.55);gl.position.set(0,topY+.18,0);g.add(gl);pulse.push(gl);tip.set(0,topY+.2,0);g.rotation.x=.15}
+ /* enchantment: coloured aura along the weapon + sparks (kind keeps its own element) */
+ if(ec){const gl=glow(ec,kind==='bow'||kind==='fire'||kind==='frost'||kind==='venom'||kind==='staff'?.8:1.1,.5);gl.position.set(tip.x*.6,tip.y*.6,0);g.add(gl);pulse.push(gl);g.userData.ec=ec;if(!fx)fx='ench'}
+ g.traverse(m=>{if(m.isMesh)m.castShadow=true});g.userData.tip=tip;g.userData.fx=fx;g.userData.pulse=pulse;g.userData.col=ec||({fire:0xff8a30,frost:0xbdf0ff,venom:0x90f060,mith:0x9ac8ff,arc:0xffc860}[fx])||col;return g}
+/* weapon effects: pulse glows and spit particles from the tip (Medium and High only) */
+const _wv=new TH.Vector3();
+function weaponFx(a,t){const w=a.wm;if(!w)return;const u=w.userData;for(const p of u.pulse)if(p.material)p.material.opacity=.4+.2*Math.sin(t*5+p.id);else if(p.scale)p.scale.set(1+Math.sin(t*13)*.1,1+Math.sin(t*17+1)*.2,1+Math.sin(t*13)*.1);
+ if(qLv<1||!u.fx||(G.fr&1))return;w.updateWorldMatrix(true,false);_wv.copy(u.tip).applyMatrix4(w.matrixWorld);const x=_wv.x,y=_wv.y,z=_wv.z,R=Math.random,fx=u.fx,c=u.col;
+ if(fx==='fire'){if(R()<.8)sp3(x+(R()-.5)*.1,y,z+(R()-.5)*.1,(R()-.5)*.4,1.1,(R()-.5)*.4,.5,R()<.5?0xffd34a:0xff6a1a,.07,0);if(R()<.15)sp3(x,y+.1,z,(R()-.5)*.3,.5,(R()-.5)*.3,.9,0x3a2a22,.1,0)}
+ else if(fx==='frost'){if(R()<.5)sp3(x+(R()-.5)*.3,y+(R()-.3)*.2,z+(R()-.5)*.3,(R()-.5)*.2,-.25,(R()-.5)*.2,.7,R()<.5?0xffffff:0xa0e0ff,.045,.3)}
+ else if(fx==='venom'){if(R()<.4)sp3(x+(R()-.5)*.2,y,z+(R()-.5)*.2,(R()-.5)*.15,.6,(R()-.5)*.15,.8,R()<.5?0x9be86a:0x4aa030,.06,0)}
+ else if(fx==='mith'){if(R()<.35){const k=R();sp3(x+(_wv.x-x)*k,y,z,(R()-.5)*.3,.4,(R()-.5)*.3,.5,0xbfe0ff,.04,0)}}
+ else if(fx==='arc'||fx==='ench'){if(R()<.35)sp3(x+(R()-.5)*.3,y+(R()-.5)*.3,z+(R()-.5)*.3,(R()-.5)*.3,.5,(R()-.5)*.3,.6,c,.045,0)}}
 /* ------------ mob templates ------------ */
 function quad(o){const g=new TH.Group(),f=M({color:o.c1}),d=M({color:o.c2}),sc=o.s||1;pt(g,new TH.BoxGeometry(.5*sc,.5*sc,1.1*sc),f,0,.7*sc,0);pt(g,new TH.BoxGeometry(.42*sc,.4*sc,.45*sc),f,0,.85*sc,.7*sc);pt(g,new TH.BoxGeometry(.24*sc,.2*sc,.3*sc),d,0,.78*sc,1.05*sc);for(const x of [-.14,.14]){pt(g,new TH.ConeGeometry(.08*sc,.2*sc,4),d,x*sc,1.12*sc,.62*sc);pt(g,new TH.SphereGeometry(.035*sc,5,4),new TH.MeshBasicMaterial({color:o.eye||0xffd060}),x*1.3*sc,.92*sc,.93*sc)}
  pt(g,new TH.CylinderGeometry(.06*sc,.1*sc,.6*sc,5),f,0,.8*sc,-.75*sc,-1.0);const legs=[];for(const [x,z] of [[-.17,.4],[.17,.4],[-.17,-.4],[.17,-.4]]){const l=new TH.Group();l.position.set(x*sc,.5*sc,z*sc);g.add(l);pt(l,new TH.CylinderGeometry(.07*sc,.06*sc,.5*sc,5),d,0,-.25*sc,0);legs.push(l)}
@@ -341,7 +379,7 @@ function faceUpdate(a,o,dt,dirv){const dx=o.x-a.px,dy=o.y-a.py;a.mv=Math.hypot(d
  if(t!==null){let d=t-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const mx=(a.turn||3)*dt;a.yaw+=Math.abs(d)<mx?d:Math.sign(d)*mx}a.px=o.x;a.py=o.y;a.g.rotation.y=a.yaw}
 function mkHeroActor(look){const h=mkHuman(look);const s=new TH.Group();s.add(h.g);return {g:s,h,wk:null}}
 function playerLook(){const et=eqTint(),al=armLv(eqId('a'));return {lite:qLv===0,hs:3,skin:'#d9a47e',hair:'#3a2a1a',shirt:et.ta?shade(et.ta,.7):'#7c3b24',armc:ARMC[al]||'#8d98a4',arm:al,helm:eqTier('h'),boots:eqTier('b'),cape:'#5a2a1c'}}
-function setWeapon(a,wid,wt){const kind=artWeap(wid);const k=kind+'|'+wt;if(a.wk===k)return;a.wk=k;if(a.wm){a.h.B.hand.remove(a.wm)}if(kind==='none'){a.wm=null;return}a.wm=wModel(kind,wt);a.h.B.hand.add(a.wm);a.kind=kind}
+function setWeapon(a,wid,wt,en){const kind=artWeap(wid);const k=kind+'|'+wt+'|'+wid+'|'+(en?encCol(en):0);if(a.wk===k)return;a.wk=k;if(a.wm){a.h.B.hand.remove(a.wm)}if(kind==='none'){a.wm=null;return}a.wm=wModel(kind,wt,wid,en);a.h.B.hand.add(a.wm);a.kind=kind}
 /* far mobs: one instanced mesh of tinted capsules */
 let MK=null,mkN=0;const mkCol=new Map(),_m4=new TH.Matrix4(),_sc=new TH.Vector3(),_q0=new TH.Quaternion();
 function typeCol(t){let c=mkCol.get(t);if(!c){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%360;c=new TH.Color().setHSL(h/360,.45,.5);mkCol.set(t,c)}return c}
@@ -460,9 +498,9 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  /* player */
  if(P&&!P.inside){const lk=playerLook(),ks=lk.shirt.replace(/[0-9a-f]{2}/gi,h=>parseInt(h,16)>>5)+lk.armc+lk.arm+lk.helm+lk.boots;let A=ACT.get(P),ky=0;if(A&&A.ks!==ks){ky=A.yaw;scene.remove(A.g);disposeActor(A);ACT.delete(P);A=null}if(!A){A=addActor(P,()=>mkHeroActor(lk));A.ks=ks;A.px=P.x;A.py=P.y;A.yaw=ky}A.seen=T0;
   A.g.position.set(P.x,0,P.y);const sw=P.swing>0?1-P.swing/.25:0;A.turn=9;faceUpdate(A,P,dt,P.swing>0?P:null);if(P.swing>0){const v=DIR[P.dir|0];A.yaw=Math.atan2(v[0],v[1]);A.g.rotation.y=A.yaw}
-  setWeapon(A,eqId('w'),wTier(eqE('w')));poseHuman(A.h,t,A.mv,sw,A.kind);A.g.rotation.z=P.dead?1.4:0}
+  setWeapon(A,eqId('w'),wTier(eqE('w')),(eqE('w')||{}).ench);poseHuman(A.h,t,A.mv,sw,A.kind);weaponFx(A,t);A.g.rotation.z=P.dead?1.4:0}
  const near=(o)=>{const dx=o.x-cam.x,dy=o.y-cam.y;return dx*dx+dy*dy<sg2};
- const human2=(o,col,extra={})=>{const ox=extra.ox||0,oy=extra.oy||0;const sdv=(()=>{const n=String(o.name||o.id||col||'');let h=7;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))|0;return Math.abs(h)})();const a=addActor(o,()=>{const h=mkHuman({seed:sdv,lite:qLv===0,beard:sdv%7===0,hat:['','','cap','hood','straw','wizard'][sdv%6],apron:(sdv%5===0)?'#e8e0d0':null,shirt:col,pants:'#3a3226',hair:extra.hair||'#3a2a1a',arm:extra.arm||0,skin:extra.skin});const s=new TH.Group();s.add(h.g);return {g:s,h,wk:null}});a.g.position.set(o.x+ox,0,o.y+oy);a.turn=5;faceUpdate(a,o,dt,o);if(extra.wid)setWeapon(a,extra.wid,0);poseHuman(a.h,t+(o.ph||0),a.mv,o.sw>0?1-o.sw/.25:(o.swing>0?1-o.swing/.25:0),a.kind);return a};
+ const human2=(o,col,extra={})=>{const ox=extra.ox||0,oy=extra.oy||0;const sdv=(()=>{const n=String(o.name||o.id||col||'');let h=7;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))|0;return Math.abs(h)})();const a=addActor(o,()=>{const h=mkHuman({seed:sdv,lite:qLv===0,beard:sdv%7===0,hat:['','','cap','hood','straw','wizard'][sdv%6],apron:(sdv%5===0)?'#e8e0d0':null,shirt:col,pants:'#3a3226',hair:extra.hair||'#3a2a1a',arm:extra.arm||0,skin:extra.skin});const s=new TH.Group();s.add(h.g);return {g:s,h,wk:null}});a.g.position.set(o.x+ox,0,o.y+oy);a.turn=5;faceUpdate(a,o,dt,o);if(extra.wid)setWeapon(a,extra.wid,extra.wt||0,extra.en);poseHuman(a.h,t+(o.ph||0),a.mv,o.sw>0?1-o.sw/.25:(o.swing>0?1-o.swing/.25:0),a.kind);weaponFx(a,t);return a};
  for(const n of npcs)if(!n.dead&&near(n))human2(n,n.col||'#6a5a3a',{wid:n.sw>0?'sword0':null,ox:.5,oy:.9});
  for(const gd of guards)if(!gd.dead&&near(gd))human2(gd,gd.gob?'#4a3a1a':'#7a2a22',{wid:gd.gob?'axe1':'sword2',arm:gd.gob?0:3,skin:gd.gob?'#7fbf4a':undefined});
  for(const b of bots)if(!b.dead&&near(b))human2(b,b.col||'#4a6a9a',{wid:'sword0',arm:2});
@@ -501,7 +539,8 @@ G.setQ=(v)=>{qSel=v;try{localStorage.setItem('dp.g3q',v)}catch(e){}qLv=v==='auto
 G.qName=()=>qSel==='auto'?'Auto ('+QS[qLv].n+')':QS[qLv].n;G.qSel=()=>qSel;
 G.dbg=()=>({ks:ACT.get(P)&&ACT.get(P).ks,pl:JSON.stringify(playerLook()),yaw:ACT.get(P)?ACT.get(P).yaw:null,swing:P.swing,bt:[...chunks.values()].map(c=>c.batch?c.batch.list.length:(c.nob?"n":"-")).join(","),ch:chunks.size,kids:scene.children.length,cam:cam3.position.toArray(),sr:sightR,q:qLv,fog:[scene.fog.near,scene.fog.far],far:cam3.far,hemi:hemi.intensity,exp:R.toneMappingExposure});
 G.lights=()=>({hemi,sun,scene,R,LP});
-G.lineup=(list,x,y)=>{G._lu&&G._lu.forEach(g=>scene.remove(g));G._lu=list.map((o,i)=>{const h=mkHuman(o);h.g.position.set(x+(i%4)*1.7,0,y+Math.floor(i/4)*2.4);h.g.rotation.y=.5;scene.add(h.g);poseHuman(h,0,false,0,'');return h.g})};
+G.lineup=(list,x,y)=>{G._lu&&G._lu.forEach(g=>scene.remove(g));G._lu=list.map((o,i)=>{const h=mkHuman(o);h.g.position.set(x+(i%4)*1.7,0,y+Math.floor(i/4)*2.4);h.g.rotation.y=.5;scene.add(h.g);const fa={h};if(o.wid){setWeapon(fa,o.wid,o.wt||0,o.en);G._lf=G._lf||[];G._lf.push(fa)}poseHuman(h,0,false,0,fa.kind||'');return h.g})};
+G.lineupFx=t=>{(G._lf||[]).forEach(a=>weaponFx(a,t))};
 G.frame=frame;G.ready=()=>ready;
 
 try{if(localStorage.getItem('dp.g3')==='1')G.setOn(true)}catch(e){}
