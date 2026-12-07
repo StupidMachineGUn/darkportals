@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.34 - 3D weapon grip roll
+- Swords, daggers and axes are rolled a further 90 degrees inward around their own axis, so blades point forward with the edge up instead of lying sideways in the hand.
 ## 0.6.33 - Default 3D + loading screen, weapon hold, slower melee
 - 3D graphics are ON by default (Auto quality starting at High, stepping down only on slow devices). Players who explicitly turned 3D off keep 2D.
 - New loading screen with funny mobs and jokes; once the 3D world is built it fades in from black.

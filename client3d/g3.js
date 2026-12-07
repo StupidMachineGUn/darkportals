@@ -262,13 +262,13 @@ function wModel(kind,tier,wid,ench){const g=new TH.Group(),T=Math.min(4,tier|0),
   add(new TH.BoxGeometry(n>=1||kind!=='sword'?.34:.24,.05,.08),kind==='sword'&&n<2?iron:gold,0,.1,0);if(kind!=='sword'||n>=2){for(const x of [-1,1])add(new TH.SphereGeometry(.035,6,5),gold,x*.17,.1,0);add(new TH.BoxGeometry(.05,.1,.07),gold,0,.16,0)}
   grip(.2,-.02);add(new TH.SphereGeometry(.045,8,6),gold,0,-.15,0);tip.set(0,L*.9,0);
   if(kind==='mithril'){fx='mith';for(let i=0;i<3;i++)add(new TH.BoxGeometry(.03,.05,.036),edge,0,.4+i*.22,0);const gl=glow(0x7ab0ff,.9,.55);gl.position.set(0,L*.55,0);g.add(gl);pulse.push(gl)}
-  g.rotation.x=Math.PI/2}
+  g.rotation.set(Math.PI/2,Math.PI/2,0)}
  else if(kind==='dagger'){const L=n>=2?.5:.42;const bl=add(new TH.BoxGeometry(.06,L*.8,.025),steel,0,L*.5+.08,0);add(new TH.ConeGeometry(.045,L*.22,4),steel,0,L*.9+.08,0).scale.z=.4;if(n>=1){bl.rotation.z=.08;bl.position.x=.01}
   add(new TH.BoxGeometry(.2,.04,.06),gold,0,.08,0);grip(.14,-.02);add(new TH.SphereGeometry(.035,6,5),gold,0,-.1,0);if(T>=2)for(const x of [-1,1])add(new TH.BoxGeometry(.01,L*.8,.028),edge,x*.03,L*.5+.08,0);
-  if(n>=2){fx='venom';const gl=glow(0x80e050,.5,.5);gl.position.set(0,.35,0);g.add(gl);pulse.push(gl)}tip.set(0,L,0);g.rotation.x=Math.PI/2}
+  if(n>=2){fx='venom';const gl=glow(0x80e050,.5,.5);gl.position.set(0,.35,0);g.add(gl);pulse.push(gl)}tip.set(0,L,0);g.rotation.set(Math.PI/2,Math.PI/2,0)}
  else if(kind==='axe'){const hl=n>=2?1.15:n===1?1.0:.85;add(new TH.CylinderGeometry(.032,.04,hl,8),dark,0,hl*.4,0);add(new TH.CylinderGeometry(.045,.045,.08,8),iron,0,hl*.9,0);grip(.22,.02);
   const head=(sx)=>{const b=add(new TH.BoxGeometry(.3,.34*(n>=1?1.15:1),.05),steel,sx*.2,hl*.86,0);const e=add(new TH.ConeGeometry(.2*(n>=1?1.15:1),.1,4),steel,sx*.43,hl*.86,0);e.rotation.z=-sx*Math.PI/2;e.scale.z=.3;if(T>=2)add(new TH.BoxGeometry(.015,.36,.055),edge,sx*.47,hl*.86,0)};head(1);if(n>=2)head(-1);else if(n===1)add(new TH.ConeGeometry(.05,.22,5),steel,-.17,hl*.86,0,0,0,Math.PI/2);
-  tip.set(.4,hl*.86,0);g.rotation.x=Math.PI/2}
+  tip.set(.4,hl*.86,0);g.rotation.set(Math.PI/2,Math.PI/2,0)}
  else if(kind==='bow'){const R=n>=2?.62:n===1?.52:.46;const a=new TH.Mesh(new TH.TorusGeometry(R,.03,6,18,Math.PI*.95),dark);a.rotation.z=-Math.PI/2-Math.PI*.475;a.position.y=.45;a.castShadow=true;g.add(a);
   for(const s2 of [-1,1]){add(new TH.SphereGeometry(.04,6,5),n>=1?gold:dark,0,.45+s2*R*.97,-.01)}add(new TH.CylinderGeometry(.045,.045,.2,8),wrap,0,.45,.0,0,0,0).position.x=.0;
   add(new TH.CylinderGeometry(.006,.006,R*1.95,3),new TH.MeshBasicMaterial({color:0xeeeeee}),-.02,.45,0);
@@ -432,7 +432,7 @@ function dropCol(d,it){const r=d.it.rar|0;return d.dth?0xff5a5a:r>=3?0xffc846:r=
 function updDrops(t){const seen=new Set(),r2=(sightR+1)*(sightR+1),now=Date.now();
  for(const d of NET.gnd.values()){const dx=d.x-cam.x,dy=d.y-cam.y;if(dx*dx+dy*dy>r2)continue;const it=ITEMS[d.it.id];if(!it)continue;seen.add(d);let e=DM.get(d);
   if(!e){const g=new TH.Group(),c=dropCol(d,it),beam=new TH.Mesh(new TH.CylinderGeometry(.09,.2,2.6,8,1,true),glowMat(c,.32)),ring=new TH.Mesh(new TH.TorusGeometry(.4,.03,5,20),glowMat(c,.8)),spr=new TH.Sprite(new TH.SpriteMaterial({map:emojiTex(it.e0),transparent:true,depthTest:false,fog:false})),sh=new TH.Mesh(new TH.CircleGeometry(.3,12),new TH.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));
-   beam.position.y=1.3;ring.rotation.x=Math.PI/2;ring.position.y=.06;spr.scale.set(.75,.75,1);sh.rotation.x=-Math.PI/2;sh.position.y=.03;g.add(beam,ring,spr,sh);scene.add(g);e={g,beam,ring,spr};DM.set(d,e)}
+   beam.position.y=1.3;ring.rotation.set(Math.PI/2,Math.PI/2,0);ring.position.y=.06;spr.scale.set(.75,.75,1);sh.rotation.x=-Math.PI/2;sh.position.y=.03;g.add(beam,ring,spr,sh);scene.add(g);e={g,beam,ring,spr};DM.set(d,e)}
   const p=.5+.5*Math.sin(t*4+d.id);e.g.position.set(d.x,0,d.y);e.spr.position.y=.55+Math.sin(t*3+d.id)*.08;e.ring.scale.setScalar(1+p*.25);e.beam.material.opacity=.22+.2*p;const left=(d.endMs||now+1e6)-now;e.g.visible=!(left<30000&&((now/250)|0)%2)}
  for(const [d,e] of DM)if(!seen.has(d)){scene.remove(e.g);e.g.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose()});DM.delete(d)}}
 /* ------------ spell effects ------------ */
