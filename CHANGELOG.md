@@ -1,4 +1,8 @@
 # Changelog
+## 0.6.29 - 3D characters: more natural body + dev-mode turning fix
+- Body: smooth lathed torso (shoulders, chest, waist), tunic skirts for cloth outfits, rounded hips, neck, jaw, tapered limbs with elbow/knee joints, fingers and thumb on hands, shaped boots with toe and ankle.
+- Movement: feet stay flatter while walking, knees and elbows bend more, hips and shoulders counter-rotate, slight forward lean, head steadies, idle breathing.
+- FIXED: in DEV mode the 3D player never turned (the dev shirt colour shimmer made the model rebuild every frame and reset its facing). It now keeps its facing and only rebuilds on real gear changes.
 ## 0.6.28 - 3D night lights + shadow fix
 - FIXED: in 3D at Medium/High quality characters and buildings could render black (only the eyes showing). Cause: the soft-shadow mode; now uses the standard shadow mode. Low quality was never affected.
 - 3D villages: a street lamp (iron post, glowing lantern, warm halo and a real light on the nearest ones) at every building, and house windows on all four sides that glow with a warm halo at night.
