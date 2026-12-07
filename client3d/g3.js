@@ -152,6 +152,13 @@ function updObjs(){const r=sightR+4,seen=new Set();for(const o of objs){if(!DYN[
  for(const [o,e] of objM)if(!seen.has(o)){scene.remove(e.g);objM.delete(o)}}
 /* ------------ buildings ------------ */
 const bldM=new Map();
+
+/* ------------ night lighting props: shared materials so one update drives every lamp and window ------------ */
+let glowTex=null;function gTex(){if(!glowTex){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,64,64);glowTex=new TH.CanvasTexture(c)}return glowTex}
+let NM=null;function nightMats(){if(!NM)NM={win:new TH.MeshBasicMaterial({color:0x6a5a3a,fog:false}),lamp:new TH.MeshBasicMaterial({color:0x7a6a4a,fog:false}),wglow:new TH.MeshBasicMaterial({map:gTex(),color:0xffb050,transparent:true,opacity:0,blending:TH.AdditiveBlending,depthWrite:false,fog:false,side:TH.DoubleSide}),lglow:new TH.SpriteMaterial({map:gTex(),color:0xffb860,transparent:true,opacity:0,blending:TH.AdditiveBlending,depthWrite:false,fog:false})};return NM}
+function nightUpdate(){const m=nightMats(),n=G.dark>.3;m.win.color.setHex(n?0xffc464:0x6a5a3a);m.lamp.color.setHex(n?0xffe0a0:0x7a6a4a);const k=cl((G.dark-.15)*1.5,0,1);m.wglow.opacity=k*.55;m.lglow.opacity=k*.85}
+function mkLamp(x,z){const N=nightMats(),g=new TH.Group(),iron=M({color:0x2a2a2e});pt(g,new TH.CylinderGeometry(.05,.07,1.6,6),iron,0,.8,0);pt(g,new TH.CylinderGeometry(.13,.13,.05,6),iron,0,.03,0);pt(g,new TH.BoxGeometry(.24,.3,.24),N.lamp,0,1.72,0,0,0,0,false);pt(g,new TH.ConeGeometry(.2,.16,4),iron,0,1.96,0,0,Math.PI/4,0);pt(g,new TH.BoxGeometry(.3,.04,.3),iron,0,1.54,0);
+ const sp=new TH.Sprite(N.lglow);sp.scale.set(2.4,2.4,1);sp.position.y=1.72;g.add(sp);g.position.set(x,0,z);g.userData.lamp=true;return g}
 function mkBuilding(b){const g=new TH.Group(),w=b.w,h=b.h,H=1.7+(h>=4?.3:0),x0=b.x+.12,z0=b.y+.35,ww=w-.24,hh=h-.5;
  const wm=M({map:woodTex(),color:new TH.Color(b.c).lerp(new TH.Color(0xffffff),.35)});
  const wall=new TH.BoxGeometry(ww,H,hh);boxUV(wall,x0+ww/2,H/2,z0+hh/2,.6);const m=pt(g,wall,wm,x0+ww/2,H/2,z0+hh/2);m.receiveShadow=true;
@@ -164,13 +171,16 @@ function mkBuilding(b){const g=new TH.Group(),w=b.w,h=b.h,H=1.7+(h>=4?.3:0),x0=b
  const rm=new TH.Mesh(rgeo,M({map:roofTex(),side:TH.DoubleSide,color:new TH.Color(b.c).lerp(new TH.Color(0xc87a48),.4)}));rm.position.set(cx,0,cz);rm.castShadow=true;g.add(rm);
  /* door + windows (glow at night) */
  const dx=b.dx-.0,door=pt(g,new TH.BoxGeometry(.7,1.1,.1),M({color:0x3a2412}),dx+.5,.55,b.y+b.h-.16);pt(g,new TH.BoxGeometry(.9,.1,.14),M({color:0x2a1a10}),dx+.5,1.15,b.y+b.h-.16);
- const wmat=new TH.MeshBasicMaterial({color:0xffd070,fog:false});wmat.userData={win:1};
- for(const t of [.2,.75]){const wx=x0+ww*t;if(Math.abs(wx-(dx+.5))>.7)pt(g,new TH.BoxGeometry(.5,.45,.1),wmat,wx,1.05,b.y+b.h-.16,0,0,0,false)}
+ {const N=nightMats(),zf=b.y+b.h-.16,zb=z0-.02,xl=x0-.02,xr=x0+ww+.02,gp=new TH.PlaneGeometry(1.15,.95);
+  const win=(x,y,z,ry)=>{pt(g,new TH.BoxGeometry(ry?.1:.5,.45,ry?.5:.1),N.win,x,y,z,0,0,0,false);const gl=new TH.Mesh(gp,N.wglow);gl.position.set(x+(ry?Math.sign(ry)*.07:0),y,z+(ry?0:(z>cz?.07:-.07)));gl.rotation.y=ry?Math.PI/2:0;g.add(gl)};
+  for(const t of [.2,.75]){const wx=x0+ww*t;if(Math.abs(wx-(dx+.5))>.7)win(wx,1.05,zf,0);win(wx,1.05,zb,0)}
+  for(const t of (hh>2.6?[.3,.7]:[.5])){const wz=z0+hh*t;win(xl,1.05,wz,-1);win(xr,1.05,wz,1)}}
  pt(g,new TH.BoxGeometry(.3,.9,.3),M({map:brickTex()}),x0+ww*.8,H+rh*.8,cz-hh*.15);
  /* sign */
  const sg=pt(g,new TH.BoxGeometry(.8,.28,.06),M({map:woodTex()}),dx+.5,1.55,b.y+b.h-.12);
  if(/tower/i.test(b.n)){g.clear();const st=M({map:brickTex()});const t=new TH.CylinderGeometry(1.0,1.2,5,10);boxUV(t,0,0,0,.4);pt(g,t,st,b.x+w/2,2.5,b.y+h/2-.2);pt(g,new TH.ConeGeometry(1.5,2.2,10),M({color:0x4a3a8a}),b.x+w/2,6.1,b.y+h/2-.2);pt(g,new TH.BoxGeometry(.7,1.1,.1),M({color:0x2a1a10}),b.dx+.5,.55,b.y+b.h-.55)}
- g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData.wm=wmat;return g}
+ g.add(mkLamp(b.x+w+.35,b.y+h+.3));
+ g.traverse(o=>{if(o.isMesh){o.castShadow=o!==undefined&&!(o.material&&(o.material.map===gTex()));o.receiveShadow=true}});return g}
 function updBuildings(){for(const b of buildings){if(Math.abs(b.x-cam.x)>sightR+6||Math.abs(b.y-cam.y)>sightR+6){const e=bldM.get(b);if(e){scene.remove(e);bldM.delete(b)}continue}if(!bldM.has(b)){const g=mkBuilding(b);scene.add(g);bldM.set(b,g)}}}
 /* ------------ characters (articulated body: head, torso, upper/lower arms, hands, thighs, shins, boots) ------------ */
 const ARM_STYLE=lv=>lv<=0?0:lv<=2?1:lv<=5?2:3;
@@ -320,8 +330,8 @@ function markFar(e){if(mkN>=MK.instanceMatrix.count)return;const sc=Math.max(.6,
 /* ------------ light & weather ------------ */
 function lighting(dt){const ph=((clock+90)/420)%1,k=Math.cos(ph*6.2832),dg=dunXAt(P.x,P.y),dark=dg?.9:cl(-k*1.3,0,1)*.62,d=Math.min(1,dark/.62);
  /* the arena's "painterly dusk" by day, its "night torchlight" at night */
- hemi.color.setHex(0x8fa8b8).lerp(_lc.setHex(0x4a5a9a),d);hemi.groundColor.setHex(0x22301c).lerp(_lc.setHex(0x141a2a),d);hemi.intensity=mix(1.0,.75,d);
- sun.color.setHex(0xffd9a8).lerp(_lc.setHex(0x6a80c0),d);sun.intensity=mix(1.5,1.0,d);R.toneMappingExposure=.95;
+ hemi.color.setHex(0x8fa8b8).lerp(_lc.setHex(0x6a7cb8),d);hemi.groundColor.setHex(0x22301c).lerp(_lc.setHex(0x1e2640),d);hemi.intensity=mix(1.0,1.5,d);
+ sun.color.setHex(0xffd9a8).lerp(_lc.setHex(0x8098d8),d);sun.intensity=mix(1.5,1.5,d);R.toneMappingExposure=mix(.95,1.1,d);
  const bg=_bg.setHex(0x16231f).lerp(_lc.setHex(0x070a10),d);scene.background=bg;scene.fog.color.copy(bg);G.dark=d;
  const vq=Math.round((.5+.35*d)*20);if(vq!==vgQ&&vg3){vgQ=vq;const v=vq/20;vg3.style.background=`radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) ${Math.round(55-v*25)}%,rgba(0,0,0,${v}) 100%),rgba(${d>.5?'0,10,40,.1':'255,170,90,.06'})`}}
 const _lc=new TH.Color(),_bg=new TH.Color();let vg3=null,vgQ=-1;
@@ -330,6 +340,7 @@ const LP=[];const em=[];
 function lightPass(){em.length=0;
  for(const [o,e] of objM)if(e.emit)em.push({x:o.x+.5,y:e.emit.y,z:o.y+(o.t==='gate'?.9:.5),c:e.emit.c,i:e.emit.i,r:e.emit.r});
  for(const p of proj)em.push({x:p.x,y:1,z:p.y,c:projCol(p),i:4,r:5});
+ if(G.dark>.25)for(const [b,g] of bldM)em.push({x:b.x+b.w+.35,y:1.7,z:b.y+b.h+.3,c:0xffb060,i:7*G.dark,r:8});
  if(dunXAt(P.x,P.y))em.push({x:P.x,y:1.7,z:P.y,c:0xffb868,i:16,r:13});else em.push({x:P.x,y:2.2,z:P.y,c:0xffe6c0,i:3+G.dark*5,r:9});
  for(const [h,e] of HM)if(h.k==='fire'&&hzPh(h).st>=1)em.push({x:h.x,y:.8,z:h.y,c:0xff6a20,i:10,r:6});
  for(const f of fxs)if(f.k==='flash')em.push({x:f.x,y:1.2,z:f.y,c:new TH.Color('rgb('+f.c+')').getHex(),i:30*(f.life/f.max),r:f.r*2});
@@ -449,7 +460,7 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  if(mkN||MK.count){MK.count=mkN;MK.instanceMatrix.needsUpdate=true;if(MK.instanceColor)MK.instanceColor.needsUpdate=true}
  /* animated props */
  for(const [o,e] of objM){for(const m of e.an){if(m.userData.fl!==undefined){const k=1+Math.sin(t*14+m.userData.fl*2)*.14+Math.random()*.08;m.scale.set(1/k*.9+.1,k,1/k*.9+.1);m.rotation.y+=dt*3}if(m.userData.pulse)m.material.opacity=.45+.2*Math.sin(t*4)}}
- for(const [b,g] of bldM){const w=g.userData.wm;if(w)w.color.setHex(G.dark>.3?0xffc060:0x6a5a3a)}
+ nightUpdate();
  updHaz(t);updDrops(t);drawSpells(dt,t);lightPass();
  R.render(scene,cam3)}
 /* ------------ labels / screen projection ------------ */
@@ -459,7 +470,7 @@ G.proj=(x,y)=>projH(x,y,0);G.projH=projH;
 G.pick=(cx,cy)=>{const v=new TH.Vector3(cx/innerWidth*2-1,-(cy/innerHeight)*2+1,.5).unproject(cam3),dir=v.sub(cam3.position).normalize(),t=-cam3.position.y/dir.y;return {x:cam3.position.x+dir.x*t,y:cam3.position.z+dir.z*t}};
 G.init=()=>{if(ready)return;
  cv3=document.createElement('canvas');cv3.id='c3';cv3.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;display:none';const c2=document.getElementById('c');c2.parentNode.insertBefore(cv3,c2);vg3=document.createElement('div');vg3.id='vg3';vg3.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:0;display:none';c2.parentNode.insertBefore(vg3,c2);
- R=new TH.WebGLRenderer({canvas:cv3,antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFSoftShadowMap;R.toneMapping=TH.ACESFilmicToneMapping;
+ R=new TH.WebGLRenderer({canvas:cv3,antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFShadowMap;R.toneMapping=TH.ACESFilmicToneMapping;
  scene=new TH.Scene();scene.fog=new TH.Fog(0x1a2a2a,34,80);cam3=new TH.PerspectiveCamera(30,1,.5,160);RAMP=ramp([.18,.3,.45,.6,.75,.88,1]);
  hemi=new TH.HemisphereLight(0xa8c0c8,0x2a3a22,.95);sun=new TH.DirectionalLight(0xffe0b0,1.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(hemi,sun,sun.target);
  fxSetup();spellSetup();ready=true;G.resize();applyQ()};
@@ -470,6 +481,7 @@ G.hOf=e=>{const d=MOB[e.t];if(!d||e.chk>0||e.cx)return 2.2;const k=d[0],sc=(d[1]
 G.setQ=(v)=>{qSel=v;try{localStorage.setItem('dp.g3q',v)}catch(e){}qLv=v==='auto'?1:Math.max(0,['low','med','high'].indexOf(v));qCap=2;qT=performance.now();chunkRebuildAll();applyQ()};
 G.qName=()=>qSel==='auto'?'Auto ('+QS[qLv].n+')':QS[qLv].n;G.qSel=()=>qSel;
 G.dbg=()=>({bt:[...chunks.values()].map(c=>c.batch?c.batch.list.length:(c.nob?"n":"-")).join(","),ch:chunks.size,kids:scene.children.length,cam:cam3.position.toArray(),sr:sightR,q:qLv,fog:[scene.fog.near,scene.fog.far],far:cam3.far,hemi:hemi.intensity,exp:R.toneMappingExposure});
+G.lights=()=>({hemi,sun,scene,R,LP});
 G.frame=frame;G.ready=()=>ready;
 
 try{if(localStorage.getItem('dp.g3')==='1')G.setOn(true)}catch(e){}

@@ -1,4 +1,8 @@
 # Changelog
+## 0.6.28 - 3D night lights + shadow fix
+- FIXED: in 3D at Medium/High quality characters and buildings could render black (only the eyes showing). Cause: the soft-shadow mode; now uses the standard shadow mode. Low quality was never affected.
+- 3D villages: a street lamp (iron post, glowing lantern, warm halo and a real light on the nearest ones) at every building, and house windows on all four sides that glow with a warm halo at night.
+- Night ambient light raised a little so characters stay readable.
 ## 0.6.27 - 3D fixes: turning, drops, attacks, player visibility
 - 3D mobs and NPCs now turn at a limited speed instead of snapping (mobs slowest, NPCs faster, player quick).
 - Ground drops are visible in 3D: a coloured light beam (by rarity), a ring, the item's icon floating, and a shadow; they blink before despawn like in 2D.
