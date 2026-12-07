@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.35 - 3D hands face the torso
+- Both hands (fingers and thumb) are turned 90 degrees inward so the palms face the body, thumbs forward. Weapons keep their own grip.
 ## 0.6.34 - 3D weapon grip roll
 - Swords, daggers and axes are rolled a further 90 degrees inward around their own axis, so blades point forward with the edge up instead of lying sideways in the hand.
 ## 0.6.33 - Default 3D + loading screen, weapon hold, slower melee
