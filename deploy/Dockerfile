@@ -3,6 +3,7 @@ FROM node:22-bookworm-slim AS client
 WORKDIR /src
 COPY VERSION ./VERSION
 COPY client ./client
+COPY client3d/g3.bundle.js ./client3d/g3.bundle.js
 RUN mkdir -p server && sh client/build.sh
 
 FROM node:22-bookworm-slim

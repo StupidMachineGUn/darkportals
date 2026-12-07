@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.36 - Docker build includes the 3D module
+- deploy/Dockerfile now copies client3d/g3.bundle.js into the client build stage. Before, Docker images had no 3D code and the 3D option said '3D module missing'.
 ## 0.6.35 - 3D hands face the torso
 - Both hands (fingers and thumb) are turned 90 degrees inward so the palms face the body, thumbs forward. Weapons keep their own grip.
 ## 0.6.34 - 3D weapon grip roll
