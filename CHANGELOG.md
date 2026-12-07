@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.41 - Heroes closer to the barbarian reference
+- Compared against the reference: removed the long tunic skirt (trousers now show), smaller head, longer legs and arms, V-shaped broad-shouldered torso, faceted flat-shaded body (8-sided torso), pecs and ab lines on the male body, big dark pauldron, dark full-forearm bracers, tall dark cuffed boots.
+- Default hero outfit is now cream tunic + khaki trousers instead of all-red.
 ## 0.6.40 - Character creator, male/female bodies (stage 1)
 - New "Create your hero" panel on first start and in Options (Character look): male/female, 9 hair styles (short, long, bald, ponytail, mohawk, spiky, bun, braid, bob), 10 hair colours, 8 skin colours, Random button. The camera orbits the hero while you edit.
 - Female body in 3D: narrower shoulders and waist, wider hips, softer face with lips and lashes. Hair styles work on both.
