@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.40 - Character creator, male/female bodies (stage 1)
+- New "Create your hero" panel on first start and in Options (Character look): male/female, 9 hair styles (short, long, bald, ponytail, mohawk, spiky, bun, braid, bob), 10 hair colours, 8 skin colours, Random button. The camera orbits the hero while you edit.
+- Female body in 3D: narrower shoulders and waist, wider hips, softer face with lips and lashes. Hair styles work on both.
+- The look is saved with the character (`P.app`) and synced to other players: the server whitelists the new `lk.sx/hs/hc/sk` fields, other players are drawn with them.
+- Stage 2 (armor reshape) and stage 3 (metallic weapons) follow.
 ## 0.6.39 - Lab: natural idle posture
 - Model Lab barbarian: relaxed stance with bent knees, slow weight shift between legs, tilted hips and counter-tilted spine, forward chest/head lean, toes turned out, and visible breathing (chest swell, shoulder lift, head sway). Walk/run get pelvis tilt and sway.
 ## 0.6.38 - Model Lab (barbarian)
