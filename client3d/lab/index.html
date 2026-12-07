@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Model Lab - Barbarian</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#2a3244;font-family:system-ui,sans-serif;color:#e8dcc0;touch-action:none;user-select:none}#c{position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;top:8px;left:10px;font-size:13px;line-height:1.5;text-shadow:0 1px 3px #000;pointer-events:none}#hud b{color:#ffb84a;font-size:15px;letter-spacing:2px}
+#lab{position:fixed;top:12%;left:50%;transform:translateX(-50%);font-size:26px;letter-spacing:3px;color:#ffd36b;text-shadow:0 0 14px #ff8a2a,0 2px 4px #000;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.bt{position:fixed;border:2px solid #ffb84a88;background:#161b28cc;color:#ffd9a0;border-radius:12px;font-size:15px;padding:8px 12px;touch-action:manipulation}.bt.on{background:#ff8a2a;color:#220}
+#bA{right:22px;bottom:30px;width:86px;height:86px;border-radius:50%;font-size:34px;padding:0;background:#a02818cc}
+#bRun{right:22px;bottom:130px}#bSlow{right:22px;bottom:176px}#bFlip{right:22px;bottom:222px}
+#tests{position:fixed;top:8px;right:10px;display:flex;gap:6px}#tests .bt{position:static;font-size:12px;padding:6px 8px}
+#js{position:fixed;left:22px;bottom:30px;width:120px;height:120px;border-radius:50%;background:#161b28aa;border:2px solid #ffb84a66}#kn{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#ffb84acc;pointer-events:none}</style></head><body>
+<canvas id="c"></canvas><div id="hud"><b>MODEL LAB · BARBARIAN</b><br>Move: WASD / stick · Attack: click, Space or J (chain 3 hits) · Run toggle: R<br>Camera: right-drag / one-finger drag · wheel zoom</div><div id="lab"></div>
+<div id="tests"><button class="bt" id="bK0">Chop</button><button class="bt" id="bK1">Sweep</button><button class="bt" id="bK2">Slam</button></div>
+<button class="bt" id="bFlip">🔄 View</button><button class="bt" id="bSlow">🐢 Slow-mo</button><button class="bt" id="bRun">🏃 Run</button><button class="bt" id="bA">⚔️</button><div id="js"><div id="kn"></div></div>
+<script>/*BUNDLE*/</script></body></html>

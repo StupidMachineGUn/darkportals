@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.38 - Model Lab (barbarian)
+- New standalone test page `dist/model-lab.html` (source in `client3d/lab/`, build with `sh client3d/lab/build.sh`): only the character, no map. Barbarian with battle axe, playable with WASD/stick, walk and run cycles, 3-hit combo (overhead chop, side sweep, heavy slam) with hip/torso twist, lunge steps, hands IK-locked on the haft, slash trail, dust and shockwave. Slow-mo and per-attack test buttons.
 ## 0.6.37 - 3D stylised low-poly characters
 - Inspired by the low-poly adventurer reference: bigger head, faceted spiky hair (new style, now the player's default), red V-collar, cross-body leather strap with buckle, one trimmed pauldron, bracers with light trim, tall pale greaves when no boots are worn.
 - Applies to cloth/leather outfits; plate/mail armour keeps its own look.
