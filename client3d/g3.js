@@ -186,7 +186,7 @@ function updBuildings(){for(const b of buildings){if(Math.abs(b.x-cam.x)>sightR+
 const ARM_STYLE=lv=>lv<=0?0:lv<=2?1:lv<=5?2:3;
 function hexOf(c,def){try{return new TH.Color(c||def)}catch(e){return new TH.Color(def)}}
 function mkHuman(o){const grp=new TH.Group(),root=new TH.Group();grp.add(root);const s=o.s||1;
- const skin=M({color:hexOf(o.skin,'#d9a47e')}),hair=M({color:hexOf(o.hair,'#3a2a1a')}),shirt=M({color:hexOf(o.shirt,'#7c3b24')}),pants=M({color:hexOf(o.pants,'#3a3226')}),boot=M({color:0x2a1d18}),metal=M({color:0xaab2bd});
+ const skin=M({color:hexOf(o.skin,'#d9a47e')}),hair=M({color:hexOf(o.hair,'#3a2a1a'),flatShading:true}),shirt=M({color:hexOf(o.shirt,'#7c3b24')}),pants=M({color:hexOf(o.pants,'#3a3226')}),boot=M({color:0x2a1d18}),metal=M({color:0xaab2bd});
  const arm=o.arm|0,st=ARM_STYLE(arm),tor=st>=2?metal:shirt,tint=M({color:hexOf(o.armc,'#8d98a4').multiplyScalar(st>=3?.68:.5)}),plate=M({color:hexOf(o.armc,'#8d98a4').multiplyScalar(st>=3?.95:.78)}),leath=M({color:0x3a2616});
  const B={};const ad=(par,g,m,x,y,z)=>pt(par,g,m,x,y,z);
  B.hips=new TH.Group();B.hips.position.y=.95*s;root.add(B.hips);
@@ -202,11 +202,11 @@ function mkHuman(o){const grp=new TH.Group(),root=new TH.Group();grp.add(root);c
  {const hd=ad(B.head,new TH.SphereGeometry(.17*s,16,12),skin,0,.15*s,0);hd.scale.set(.93,1.06,1);const jw=ad(B.head,new TH.SphereGeometry(.11*s,10,8),skin,0,.06*s,.05*s);jw.scale.set(1,.8,.95);ad(B.torso,new TH.CylinderGeometry(.075*s,.085*s,.14*s,10),skin,0,.66*s,0)}
  if(!(o.helm>0)){const hc=ad(B.head,new TH.SphereGeometry(.185*s,10,8,0,6.283,0,1.5),hair,0,.17*s,-.01*s);ad(B.head,new TH.BoxGeometry(.3*s,.26*s,.1*s),hair,0,.12*s,-.12*s)}
  else{const hm=M({color:o.helm>=4?0xd0d6de:o.helm>=2?0x9aa2ae:0x7a6a50});ad(B.head,new TH.SphereGeometry(.2*s,10,8,0,6.283,0,1.7),hm,0,.17*s,0);ad(B.head,new TH.BoxGeometry(.06*s,.22*s,.08*s),hm,0,.1*s,.18*s)}
- const sd=o.seed|0,rr=(k)=>{const v=Math.sin((sd+1)*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)},lite=!!o.lite,hsx=o.hs!=null?o.hs:(o.seed!=null?Math.floor(rr(1)*5):0);
+ const sd=o.seed|0,rr=(k)=>{const v=Math.sin((sd+1)*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)},lite=!!o.lite,hsx=o.hs!=null?o.hs:(o.seed!=null?Math.floor(rr(1)*6):0);
  const eyeW=new TH.MeshBasicMaterial({color:0xf4efe6}),eyeP=new TH.MeshBasicMaterial({color:0x14110e});
  for(const x of [-.06,.06]){ad(B.head,new TH.SphereGeometry(.03*s,6,5),eyeW,x*s,.17*s,.15*s);ad(B.head,new TH.SphereGeometry(.017*s,5,4),eyeP,x*s,.17*s,.172*s);if(!lite)ad(B.head,new TH.BoxGeometry(.06*s,.012*s,.02*s),hair,x*s,.215*s,.16*s,0,0,-x*1.5)}
  if(!lite){ad(B.head,new TH.ConeGeometry(.022*s,.06*s,4),skin,0,.14*s,.18*s,1.5);ad(B.head,new TH.BoxGeometry(.06*s,.01*s,.01*s),M({color:0x8a3a3a}),0,.095*s,.165*s);for(const x of [-1,1])ad(B.head,new TH.SphereGeometry(.035*s,5,4),skin,x*.17*s,.15*s,0);ad(B.torso,new TH.CylinderGeometry(.07*s,.08*s,.12*s,6),skin,0,.64*s,0);ad(B.torso,new TH.TorusGeometry(.12*s,.03*s,4,10),tm,0,.6*s,0,1.57)}
- if(!(o.helm>0)&&!lite){if(hsx===1)ad(B.head,new TH.BoxGeometry(.32*s,.5*s,.09*s),hair,0,-.02*s,-.15*s);else if(hsx===2){/* bald */ }else if(hsx===3){ad(B.head,new TH.SphereGeometry(.07*s,6,5),hair,0,.12*s,-.2*s);ad(B.head,new TH.ConeGeometry(.05*s,.3*s,5),hair,0,-.06*s,-.23*s,3.0)}else if(hsx===4){for(let i=-2;i<=2;i++)ad(B.head,new TH.ConeGeometry(.04*s,.16*s,4),hair,i*.05*s,.36*s,-.02*s,0,0,i*.15)}}
+ if(!(o.helm>0)&&!lite){if(hsx===1)ad(B.head,new TH.BoxGeometry(.32*s,.5*s,.09*s),hair,0,-.02*s,-.15*s);else if(hsx===2){/* bald */ }else if(hsx===3){ad(B.head,new TH.SphereGeometry(.07*s,6,5),hair,0,.12*s,-.2*s);ad(B.head,new TH.ConeGeometry(.05*s,.3*s,5),hair,0,-.06*s,-.23*s,3.0)}else if(hsx===5){const N=10;for(let i=0;i<N;i++){const a=i/N*6.283,r=.13*s,up=.5+.5*Math.cos(a*2+.8);const c=ad(B.head,new TH.ConeGeometry(.07*s,(.2+.13*((i*7)%3)/2)*s,4),hair,Math.sin(a)*r,.3*s,Math.cos(a)*r*.9-.03*s);c.rotation.set(Math.cos(a)*.7,0,-Math.sin(a)*.7)}for(let i=-1;i<=1;i++){const c=ad(B.head,new TH.ConeGeometry(.055*s,.17*s,4),hair,i*.075*s,.25*s,.14*s);c.rotation.set(1.1,0,-i*.35)}const top=ad(B.head,new TH.ConeGeometry(.08*s,.26*s,4),hair,0,.4*s,-.02*s);top.rotation.z=.2}else if(hsx===4){for(let i=-2;i<=2;i++)ad(B.head,new TH.ConeGeometry(.04*s,.16*s,4),hair,i*.05*s,.36*s,-.02*s,0,0,i*.15)}}
  if(o.beard&&!lite){ad(B.head,new TH.SphereGeometry(.14*s,7,6),hair,0,.04*s,.07*s);ad(B.head,new TH.BoxGeometry(.2*s,.14*s,.1*s),hair,0,.08*s,.1*s)}
  if(o.hat&&!(o.helm>0)){const hm=M({color:hexOf(o.hatc,'#6a4a2a')});if(o.hat==='wizard'){ad(B.head,new TH.ConeGeometry(.2*s,.55*s,8),hm,0,.5*s,0);ad(B.head,new TH.CylinderGeometry(.3*s,.3*s,.03*s,12),hm,0,.24*s,0)}else if(o.hat==='straw'){ad(B.head,new TH.CylinderGeometry(.32*s,.32*s,.03*s,12),M({color:0xd8c070}),0,.27*s,0);ad(B.head,new TH.CylinderGeometry(.15*s,.17*s,.12*s,8),M({color:0xd8c070}),0,.33*s,0)}else if(o.hat==='hood'){ad(B.head,new TH.SphereGeometry(.21*s,9,7,0,6.283,0,2.1),hm,0,.16*s,-.02*s)}else if(o.hat==='cap'){ad(B.head,new TH.SphereGeometry(.19*s,9,6,0,6.283,0,1.3),hm,0,.2*s,0);ad(B.head,new TH.BoxGeometry(.22*s,.02*s,.12*s),hm,0,.22*s,.2*s)}}
  const limb=(par,x,y,len,rad,m,endm,hand)=>{const up=new TH.Group();up.position.set(x,y,0);par.add(up);ad(up,new TH.CylinderGeometry(rad,rad*.8,len,10),m,0,-len/2,0);ad(up,new TH.SphereGeometry(rad*1.02,10,8),m,0,0,0);
@@ -236,6 +236,16 @@ function mkHuman(o){const grp=new TH.Group(),root=new TH.Group();grp.add(root);c
   if(o.helm>=3){ad(B.head,new TH.BoxGeometry(.18*s,.03*s,.02*s),M({color:0x111111}),0,.15*s,.2*s);ad(B.head,new TH.BoxGeometry(.04*s,.16*s,.3*s),M({color:o.helm>=5?0xd04040:0xaab2bd}),0,.38*s,0)}
   if(o.pack||(o.seed!=null&&rr(5)>.7)){ad(B.torso,new TH.BoxGeometry(.32*s,.4*s,.16*s),M({color:0x6a4a2a}),0,.3*s,-.26*s);ad(B.torso,new TH.CylinderGeometry(.09*s,.09*s,.34*s,6),M({color:0x7a5a38}),0,.55*s,-.28*s,0,0,1.57)}
   if(o.apron){ad(B.torso,new TH.BoxGeometry(.38*s,.62*s,.03*s),M({color:hexOf(o.apron,'#e8e0d0')}),0,.1*s,.26*s)}}
+
+ /* stylised low-poly adventurer pass (cloth/leather outfits): big head, cross strap + pauldron, trimmed bracers, collar, tall pale greaves */
+ if(!lite&&st<2){B.head.scale.setScalar(1.13);B.head.position.y=.72*s;
+  const strapC=M({color:0x7a4426}),strapD=M({color:0x4a2a16}),trim=M({color:0xe6dcc8}),red=M({color:0x9a2a2a});
+  for(const z of [.185,-.185]){const sb=ad(B.torso,new TH.BoxGeometry(.065*s,.78*s,.03*s),strapC,0,.33*s,z*s);sb.rotation.z=.62*(z>0?1:-1)*-1;sb.scale.z=1}
+  const bk=ad(B.torso,new TH.BoxGeometry(.05*s,.06*s,.035*s),M({color:0xd9a63a}),0,.33*s,.19*s);
+  const pa=ad(B.torso,new TH.SphereGeometry(.14*s,8,6,0,6.283,0,1.6),strapD,-.31*s,.58*s,0);pa.scale.set(1.1,.7,1.1);const pr=ad(B.torso,new TH.TorusGeometry(.13*s,.014*s,4,10),trim,-.31*s,.6*s,0);pr.rotation.x=Math.PI/2;pr.scale.y=.9;
+  for(const a of [B.aL,B.aR]){ad(a.lo,new TH.CylinderGeometry(.078*s,.072*s,.11*s,8),strapD,0,-.16*s,0);const t1=ad(a.lo,new TH.TorusGeometry(.078*s,.012*s,4,10),trim,0,-.1*s,0);t1.rotation.x=Math.PI/2;const t2=ad(a.lo,new TH.TorusGeometry(.074*s,.012*s,4,10),trim,0,-.22*s,0);t2.rotation.x=Math.PI/2}
+  const co=ad(B.torso,new TH.TorusGeometry(.125*s,.02*s,4,12),red,0,.62*s,.02*s);co.rotation.x=Math.PI/2;
+  if(!(o.boots>0)){for(const l of [B.lL,B.lR]){ad(l.lo,new TH.CylinderGeometry(.1*s,.09*s,.2*s,6),M({color:0xd8d0bc,flatShading:true}),0,-.29*s,0);const cf=ad(l.lo,new TH.TorusGeometry(.1*s,.014*s,4,10),M({color:0xf2ecdc}),0,-.19*s,0);cf.rotation.x=Math.PI/2}}}
  B.hand=new TH.Group();B.hand.position.set(0,-.33*s,.02*s);B.aR.lo.add(B.hand);
  if(o.cape){const c=ad(B.torso,new TH.BoxGeometry(.5*s,.8*s,.05*s),M({color:hexOf(o.cape,'#5a2a1c'),side:TH.DoubleSide}),0,.25*s,-.25*s);c.rotation.x=.12}
  grp.traverse(m=>{if(m.isMesh){m.castShadow=true}});return {g:grp,root,B,s}}
@@ -378,7 +388,7 @@ function release(o,a){scene.remove(a.g);ACT.delete(o);if(a.pk){let p=POOL.get(a.
 function faceUpdate(a,o,dt,dirv){const dx=o.x-a.px,dy=o.y-a.py;a.mv=Math.hypot(dx,dy)>.003;let t=null;if(a.mv)t=Math.atan2(dx,dy);else if(dirv){const v=DIR[dirv.dir|0];if(v)t=Math.atan2(v[0],v[1])}
  if(t!==null){let d=t-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const mx=(a.turn||3)*dt;a.yaw+=Math.abs(d)<mx?d:Math.sign(d)*mx}a.px=o.x;a.py=o.y;a.g.rotation.y=a.yaw}
 function mkHeroActor(look){const h=mkHuman(look);const s=new TH.Group();s.add(h.g);return {g:s,h,wk:null}}
-function playerLook(){const et=eqTint(),al=armLv(eqId('a'));return {lite:qLv===0,hs:3,skin:'#d9a47e',hair:'#3a2a1a',shirt:et.ta?shade(et.ta,.7):'#7c3b24',armc:ARMC[al]||'#8d98a4',arm:al,helm:eqTier('h'),boots:eqTier('b'),cape:'#5a2a1c'}}
+function playerLook(){const et=eqTint(),al=armLv(eqId('a'));return {lite:qLv===0,hs:5,skin:'#d9a47e',hair:'#3a2a1a',shirt:et.ta?shade(et.ta,.7):'#7c3b24',armc:ARMC[al]||'#8d98a4',arm:al,helm:eqTier('h'),boots:eqTier('b'),cape:'#5a2a1c'}}
 function setWeapon(a,wid,wt,en){const kind=artWeap(wid);const k=kind+'|'+wt+'|'+wid+'|'+(en?encCol(en):0);if(a.wk===k)return;a.wk=k;if(a.wm){a.h.B.hand.remove(a.wm)}if(kind==='none'){a.wm=null;return}a.wm=wModel(kind,wt,wid,en);a.h.B.hand.add(a.wm);a.kind=kind}
 /* far mobs: one instanced mesh of tinted capsules */
 let MK=null,mkN=0;const mkCol=new Map(),_m4=new TH.Matrix4(),_sc=new TH.Vector3(),_q0=new TH.Quaternion();

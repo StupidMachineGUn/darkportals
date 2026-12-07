@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.37 - 3D stylised low-poly characters
+- Inspired by the low-poly adventurer reference: bigger head, faceted spiky hair (new style, now the player's default), red V-collar, cross-body leather strap with buckle, one trimmed pauldron, bracers with light trim, tall pale greaves when no boots are worn.
+- Applies to cloth/leather outfits; plate/mail armour keeps its own look.
 ## 0.6.36 - Docker build includes the 3D module
 - deploy/Dockerfile now copies client3d/g3.bundle.js into the client build stage. Before, Docker images had no 3D code and the 3D option said '3D module missing'.
 ## 0.6.35 - 3D hands face the torso
