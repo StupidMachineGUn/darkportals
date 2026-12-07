@@ -271,6 +271,10 @@ function nearestEnemy(r,fr=P){let b=null,bd=r;for(const e of E){if(e.dead)contin
 const actorsList=()=>[...bots,...guards,...npcs,...netRem()];
 let wardT=0;
 function wardMsg(){if(clock>wardT){wardT=clock+1.5;toast('🛡️ The town ward forbids fighting monsters here','#9cf')}}
+/* melee swing time: base 1.1s (2x slower than before), scaled by weapon type + damage so a dagger is quicker than a Titan Axe */
+function meleeCd(){const id=String(eqId('w')||''),w=ITEMS[id],atk=w?(w.atk||0):0;let b=1;
+ if(!w)b=.8;else if(/^dagger/.test(id))b=.7;else if(/^sword/.test(id))b=.95;else if(/^spear|^anc_spear/.test(id))b=1.05;else if(/^mace/.test(id))b=1.2;else if(/^great/.test(id))b=1.5;else if(/axe/.test(id))b=1.25;else if(w.mag)b=1.1;
+ return 1.1*(b+atk*.008)/(1+Math.min(.6,G().aspd/100))}
 function playerAttack(){if(P.dead||P.cd>0)return;if(inFireZone(P.x,P.y)){P.chase=null;P.cd=.4;toast('🔥 Peace by the campfire: no fighting while the wood burns','#ffb84a');return}let t=null;
  if(P.chase&&!P.chase.dead&&Math.hypot(AX(P.chase)-P.x,AY(P.chase)-P.y)<1.9)t=P.chase;
  if(!t)t=nearestEnemy(1.7);
@@ -278,8 +282,8 @@ function playerAttack(){if(P.dead||P.cd>0)return;if(inFireZone(P.x,P.y)){P.chase
  if(!t){let bd=1.7;for(const a of actorsList()){if(a.dead||(!stance&&!isCrim(a)))continue;const d=Math.hypot(AX(a)-P.x,AY(a)-P.y);if(d<bd){bd=d;t=a}}}
  if(t&&!ESPEC[t.t]&&(inFireZone(P.x,P.y)||inFireZone(AX(t),AY(t)))){P.chase=null;toast('🔥 No fighting by the fire','#ffb84a');return}
  stopAct();
- if(!t){P.cd=.55/(1+Math.min(.6,G().aspd/100));P.swing=.25;netAct('swing');sfx('miss');return}
- const tx=AX(t),ty=AY(t),dx=tx-P.x,dy=ty-P.y;P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:1):(dy>0?0:3);P.cd=.55/(1+Math.min(.6,G().aspd/100));P.swing=.25;netAct('swing');
+ if(!t){P.cd=meleeCd();P.swing=.25;netAct('swing');sfx('miss');return}
+ const tx=AX(t),ty=AY(t),dx=tx-P.x,dy=ty-P.y;P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:1):(dy>0?0:3);P.cd=meleeCd();P.swing=.25;netAct('swing');
  const hit=Math.random()<clamp(.78+lv('melee')*.01,.78,.97);
  if(!hit){fl(tx,ty-.7,'Miss','#aaa');sfx('miss');if(!t.act)gainXp('melee',1);return}
  const crit=Math.random()<.08+lv('agility')*.002+G().crit/100;let d=(1+lv('melee')*.55+(W_().atk||0))*rnd(.8,1.2);if(crit)d*=2;d=Math.max(1,Math.round(d));

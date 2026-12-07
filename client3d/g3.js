@@ -262,13 +262,13 @@ function wModel(kind,tier,wid,ench){const g=new TH.Group(),T=Math.min(4,tier|0),
   add(new TH.BoxGeometry(n>=1||kind!=='sword'?.34:.24,.05,.08),kind==='sword'&&n<2?iron:gold,0,.1,0);if(kind!=='sword'||n>=2){for(const x of [-1,1])add(new TH.SphereGeometry(.035,6,5),gold,x*.17,.1,0);add(new TH.BoxGeometry(.05,.1,.07),gold,0,.16,0)}
   grip(.2,-.02);add(new TH.SphereGeometry(.045,8,6),gold,0,-.15,0);tip.set(0,L*.9,0);
   if(kind==='mithril'){fx='mith';for(let i=0;i<3;i++)add(new TH.BoxGeometry(.03,.05,.036),edge,0,.4+i*.22,0);const gl=glow(0x7ab0ff,.9,.55);gl.position.set(0,L*.55,0);g.add(gl);pulse.push(gl)}
-  g.rotation.x=1.25}
+  g.rotation.x=Math.PI/2}
  else if(kind==='dagger'){const L=n>=2?.5:.42;const bl=add(new TH.BoxGeometry(.06,L*.8,.025),steel,0,L*.5+.08,0);add(new TH.ConeGeometry(.045,L*.22,4),steel,0,L*.9+.08,0).scale.z=.4;if(n>=1){bl.rotation.z=.08;bl.position.x=.01}
   add(new TH.BoxGeometry(.2,.04,.06),gold,0,.08,0);grip(.14,-.02);add(new TH.SphereGeometry(.035,6,5),gold,0,-.1,0);if(T>=2)for(const x of [-1,1])add(new TH.BoxGeometry(.01,L*.8,.028),edge,x*.03,L*.5+.08,0);
-  if(n>=2){fx='venom';const gl=glow(0x80e050,.5,.5);gl.position.set(0,.35,0);g.add(gl);pulse.push(gl)}tip.set(0,L,0);g.rotation.x=1.25}
+  if(n>=2){fx='venom';const gl=glow(0x80e050,.5,.5);gl.position.set(0,.35,0);g.add(gl);pulse.push(gl)}tip.set(0,L,0);g.rotation.x=Math.PI/2}
  else if(kind==='axe'){const hl=n>=2?1.15:n===1?1.0:.85;add(new TH.CylinderGeometry(.032,.04,hl,8),dark,0,hl*.4,0);add(new TH.CylinderGeometry(.045,.045,.08,8),iron,0,hl*.9,0);grip(.22,.02);
   const head=(sx)=>{const b=add(new TH.BoxGeometry(.3,.34*(n>=1?1.15:1),.05),steel,sx*.2,hl*.86,0);const e=add(new TH.ConeGeometry(.2*(n>=1?1.15:1),.1,4),steel,sx*.43,hl*.86,0);e.rotation.z=-sx*Math.PI/2;e.scale.z=.3;if(T>=2)add(new TH.BoxGeometry(.015,.36,.055),edge,sx*.47,hl*.86,0)};head(1);if(n>=2)head(-1);else if(n===1)add(new TH.ConeGeometry(.05,.22,5),steel,-.17,hl*.86,0,0,0,Math.PI/2);
-  tip.set(.4,hl*.86,0);g.rotation.x=1.25}
+  tip.set(.4,hl*.86,0);g.rotation.x=Math.PI/2}
  else if(kind==='bow'){const R=n>=2?.62:n===1?.52:.46;const a=new TH.Mesh(new TH.TorusGeometry(R,.03,6,18,Math.PI*.95),dark);a.rotation.z=-Math.PI/2-Math.PI*.475;a.position.y=.45;a.castShadow=true;g.add(a);
   for(const s2 of [-1,1]){add(new TH.SphereGeometry(.04,6,5),n>=1?gold:dark,0,.45+s2*R*.97,-.01)}add(new TH.CylinderGeometry(.045,.045,.2,8),wrap,0,.45,.0,0,0,0).position.x=.0;
   add(new TH.CylinderGeometry(.006,.006,R*1.95,3),new TH.MeshBasicMaterial({color:0xeeeeee}),-.02,.45,0);
@@ -482,7 +482,20 @@ function drawFx(){let n=0;for(const p of proj){if(n>=PJ.length)break;const m=PJ[
  let r=0;for(const f of fxs){if(f.k!=='ring'||r>=RG.length)continue;const a=f.life/f.max,m=RG[r++];m.visible=true;m.position.set(f.x,.2,f.y);m.scale.setScalar(Math.max(.1,f.r*(1-a*.6)));m.material.color.set(f.c);m.material.opacity=a*.8}for(let i=r;i<RG.length;i++)RG[i].visible=false;
  let k=0;for(const p of parts){if(k>=160)break;_m4.makeTranslation(p.x,.4+(p.life||0)*.3,p.y);PS.setMatrixAt(k,_m4);PS.setColorAt(k,ccol(p.c));k++}PS.count=k;if(k){PS.instanceMatrix.needsUpdate=true;if(PS.instanceColor)PS.instanceColor.needsUpdate=true}}
 const _v=new TH.Vector3();
-function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/1000||.016);G.lt=now;G.fr=(G.fr|0)+1;
+/* ---- loading screen: funny mobs + jokes, then the world fades in from black ---- */
+const LD_J=["Teaching chickens to respect personal space…","Polishing the Ember Wyrm's scales (it hates this)…","Asking goblins to stop stealing the lamp posts…","Counting every blade of grass. Twice.","Convincing the zombie to try decaf…","Sharpening swords. Dulling the jokes.","Bribing the guards with extra bread…","Re-hiding the treasure where the bats can't find it…","Inflating the cows…","Warning: skeletons have no sense of humour, only humerus.","Lighting the street lamps one candle at a time…","Telling the spiders it's just a game…","Pulling the sheep over the wool…","Dusting off the dungeon (the dust fights back)…","Waking the dragon. Gently. With snacks.","Loading 3D… please keep your arms and legs inside the screen."];
+const LD_M=[['🐔','BAWK! (translation: give me your corn)'],['🐑','Baa. Plotting something.'],['💀','Just bone-ing up on the map.'],['👻','Boo! …too early?'],['🕷️','Eight legs, zero chill.'],['🐷','Oink. Bacon is a lifestyle.'],['🐄','Moo-ving things around…'],['🧌','Me smash loading bar!'],['🦇','Hanging around until it\'s ready.'],['🐗','Boar-ed already?'],['👹','Orcs are not a-maize-d by this wait.'],['🐲','Just a little more fire…']];
+let ld=null;
+function ldStart(){if(ld||!document.body)return;const d=document.createElement('div');d.id='ld3';d.style.cssText='position:fixed;inset:0;z-index:50;background:#05070a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e8dcc0;font-family:system-ui,sans-serif;text-align:center;padding:20px;pointer-events:all;touch-action:none;transition:opacity 2.4s ease-in';
+ const m=LD_M[(Math.random()*LD_M.length)|0];d.innerHTML='<style>@keyframes ld3h{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-22px) rotate(6deg)}}</style><div style="font-size:19px;letter-spacing:3px;color:#ffb84a;margin-bottom:14px;text-shadow:0 0 12px #ff8a2a">DARK PORTALS</div><div id="ld3m" style="font-size:72px;animation:ld3h .7s ease-in-out infinite">'+m[0]+'</div><div id="ld3q" style="font-size:14px;min-height:20px;margin:8px 0 18px;color:#bcd">'+m[1]+'</div><div style="width:min(300px,70vw);height:8px;border-radius:5px;background:#1c2430;overflow:hidden"><div id="ld3b" style="height:100%;width:3%;background:linear-gradient(90deg,#ff8a2a,#ffd36b);transition:width .3s"></div></div><div id="ld3j" style="font-size:13px;margin-top:16px;min-height:36px;max-width:340px;color:#9aa8b8">'+LD_J[(Math.random()*LD_J.length)|0]+'</div><div style="font-size:11px;margin-top:10px;color:#667">3D graphics · Highest quality (auto-lowers on slow devices)</div>';
+ document.body.appendChild(d);ld={d,t:0,mx:1,ph:0,jt:0,fr:0,cm:0};try{R.compile(scene,cam3)}catch(e){}}
+function ldTick(dt){if(!ld)return false;if(ld.ph===2)return false;const rn=performance.now();dt=Math.min(1,(rn-(ld.l||rn))/1000);ld.l=rn;ld.t+=dt;ld.fr++;ld.mx=Math.max(ld.mx,jobs.length+1);ld.jt+=dt;
+ if(ld.jt>1.6){ld.jt=0;document.getElementById('ld3j').textContent=LD_J[(Math.random()*LD_J.length)|0];const m=LD_M[(Math.random()*LD_M.length)|0];document.getElementById('ld3m').textContent=m[0];document.getElementById('ld3q').textContent=m[1]}
+ if(ld.ph===0){const p=Math.min(.97,Math.max(ld.t/6,1-jobs.length/ld.mx));document.getElementById('ld3b').style.width=Math.round(p*100)+'%';
+  if(ld.fr>40&&((jobs.length===0&&chunks.size>0&&ld.t>3.2)||ld.t>22)){ld.ph=1;ld.t=0;document.getElementById('ld3b').style.width='100%'}return true}
+ if(ld.ph===1){if(ld.t>.5){ld.d.style.pointerEvents='none';ld.d.style.opacity='0';ld.ph=2;const d=ld.d;setTimeout(()=>d.remove(),2600)}return true}
+ return false}
+function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/1000||.016);G.lt=now;G.fr=(G.fr|0)+1;if(!ld)ldStart();ldTick(dt);
  if(!ready)return;
  /* auto quality from the real frame time */
  ema+=(dt*1000-ema)*.05;if(qSel==='auto'&&(G.fr%60)===0){if(ema>31&&qLv>0&&now-qT>4000){qLv--;qCap=Math.min(qCap,qLv);qT=now;chunkRebuildAll();applyQ()}else if(ema<17.5&&qLv<qCap&&now-qT>20000){qLv++;qT=now;chunkRebuildAll();applyQ()}}
@@ -532,7 +545,7 @@ G.init=()=>{if(ready)return;
  hemi=new TH.HemisphereLight(0xa8c0c8,0x2a3a22,.95);sun=new TH.DirectionalLight(0xffe0b0,1.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(hemi,sun,sun.target);
  fxSetup();spellSetup();ready=true;G.resize();applyQ()};
 G.resize=()=>{if(!ready)return;R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio||1,QS[qLv].pr));cam3.aspect=innerWidth/innerHeight;cam3.fov=innerWidth<innerHeight?42:30;cam3.updateProjectionMatrix()};
-G.setOn=(on)=>{if(on&&!ready)G.init();G.on=!!on&&ready;if(cv3)cv3.style.display=G.on?'block':'none';if(vg3)vg3.style.display=G.on?'block':'none';try{localStorage.setItem('dp.g3',G.on?'1':'0')}catch(e){}document.getElementById('c').style.background=G.on?'transparent':'';G.resize()};
+G.setOn=(on)=>{if(on&&!ready)G.init();if(on&&!G.on&&ld&&ld.ph===2)ld=null;G.on=!!on&&ready;if(cv3)cv3.style.display=G.on?'block':'none';if(vg3)vg3.style.display=G.on?'block':'none';try{localStorage.setItem('dp.g3',G.on?'1':'0')}catch(e){}document.getElementById('c').style.background=G.on?'transparent':'';G.resize()};
 G.hOf=e=>{const d=MOB[e.t];if(!d||e.chk>0||e.cx)return 2.2;const k=d[0],sc=(d[1].s||1)*(e.sc||1);return k==='b'?1.3*sc:k==='q'?1.6*sc:k==='bat'?2.2:k==='g'?2.6*sc:2.3*sc};function applyQ(){if(!ready)return;const q=QS[qLv];R.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));R.setSize(innerWidth,innerHeight);const on=q.shadow>0;if(R.shadowMap.enabled!==on){R.shadowMap.enabled=on;scene.traverse(o=>{if(o.material){const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)}})}
  if(on&&sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}G.q=q}
 G.setQ=(v)=>{qSel=v;try{localStorage.setItem('dp.g3q',v)}catch(e){}qLv=v==='auto'?2:Math.max(0,['low','med','high'].indexOf(v));qCap=2;qT=performance.now();chunkRebuildAll();applyQ()};
@@ -543,4 +556,4 @@ G.lineup=(list,x,y)=>{G._lu&&G._lu.forEach(g=>scene.remove(g));G._lu=list.map((o
 G.lineupFx=t=>{(G._lf||[]).forEach(a=>weaponFx(a,t))};
 G.frame=frame;G.ready=()=>ready;
 
-try{if(localStorage.getItem('dp.g3')==='1')G.setOn(true)}catch(e){}
+try{if(localStorage.getItem('dp.g3')!=='0')G.setOn(true)}catch(e){}

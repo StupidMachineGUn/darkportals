@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.33 - Default 3D + loading screen, weapon hold, slower melee
+- 3D graphics are ON by default (Auto quality starting at High, stepping down only on slow devices). Players who explicitly turned 3D off keep 2D.
+- New loading screen with funny mobs and jokes; once the 3D world is built it fades in from black.
+- Held weapons (swords, daggers, axes) now sit at a full 90 degrees in the hand.
+- Melee: base swing time doubled (0.55s to 1.1s), then scaled by weapon type and damage. Dagger about 0.8s, sword about 1.1s+, spear, mace, axe slower, Greatsword and Titan Axe slowest (about 1.7s). Attack-speed gear (Swiftness) still speeds it up.
 ## 0.6.32 - 3D starts at High
 - Auto quality now starts at High and only steps down if the device is slow (frame time over ~31 ms), then steps back up when it recovers.
 ## 0.6.31 - 3D weapons: distinct models + magic effects
