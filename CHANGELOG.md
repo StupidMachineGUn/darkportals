@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.42 - Model Lab: anatomical low-poly bodies
+- Lab hero rebuilt on lofted low-poly male and female base bodies (continuous faceted mesh: pelvis, torso, neck, head, arms, hands, legs, feet) modelled after the supplied T-pose references, with clothes layered on top. New lab buttons: Male/Female, Clothes on/off, T-pose turntable.
+- Not yet ported into the game (next step).
 ## 0.6.41 - Heroes closer to the barbarian reference
 - Compared against the reference: removed the long tunic skirt (trousers now show), smaller head, longer legs and arms, V-shaped broad-shouldered torso, faceted flat-shaded body (8-sided torso), pecs and ab lines on the male body, big dark pauldron, dark full-forearm bracers, tall dark cuffed boots.
 - Default hero outfit is now cream tunic + khaki trousers instead of all-red.
