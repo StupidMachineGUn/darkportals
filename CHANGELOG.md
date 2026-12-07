@@ -1,4 +1,10 @@
 # Changelog
+## 0.6.44 - Sculpted heroes in the game + shiny armour redesign
+- Players (you and other online players) now use the smooth sculpted male/female heroes from the Model Lab in 3D (Medium/High quality). Low quality and NPCs keep the light models.
+- Armour redesigned on the new bodies, by tier: clothes; leather (vest, strap, pauldron, bracers, gloves); chainmail (mail shirt, twin steel pauldrons with gold rims, vambraces, knee cops); full plate (breastplate with centre ridge and gold trim, layered pauldrons, rerebraces, elbow and knee cops, vambraces, gauntlets, tassets, cuisses, greaves, sabatons). Metal is physically based and reflective; tier colour tints the steel.
+- Helmets re-sculpted: leather cap, nasal helm, open-face helm with cheek guards, great helm with eye slit; red plume at the top tier.
+- All 9 creator hair styles sculpted (short, long, bald, ponytail, mohawk, spiky, bun, braid, bob); new Beard option for male heroes (synced online).
+- Each body/hair/helmet variant is generated once in a background worker and stored in the browser (IndexedDB), so later launches are instant. First launch shows the loading screen a few seconds longer while your hero is sculpted.
 ## 0.6.43 - Model Lab: smooth sculpted heroes
 - Male and female heroes are now one smooth sculpted surface (signed-distance sculpt of ~80 muscle and bone shapes, meshed with surface nets and projected onto the exact surface), skinned to a 16-bone rig, so joints bend without seams.
 - Real faces: eye sockets, eyeballs with iris and pupil, lids, brows, nose, lips, ears; sculpted hair (short for male, long for female) and beard.
