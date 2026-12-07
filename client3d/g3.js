@@ -187,7 +187,7 @@ const ARM_STYLE=lv=>lv<=0?0:lv<=2?1:lv<=5?2:3;
 function hexOf(c,def){try{return new TH.Color(c||def)}catch(e){return new TH.Color(def)}}
 function mkHuman(o){const grp=new TH.Group(),root=new TH.Group();grp.add(root);const s=o.s||1;
  const skin=M({color:hexOf(o.skin,'#d9a47e')}),hair=M({color:hexOf(o.hair,'#3a2a1a')}),shirt=M({color:hexOf(o.shirt,'#7c3b24')}),pants=M({color:hexOf(o.pants,'#3a3226')}),boot=M({color:0x2a1d18}),metal=M({color:0xaab2bd});
- const arm=o.arm|0,st=ARM_STYLE(arm),tor=st>=2?metal:shirt,tint=M({color:hexOf(o.armc,'#8d98a4')});
+ const arm=o.arm|0,st=ARM_STYLE(arm),tor=st>=2?metal:shirt,tint=M({color:hexOf(o.armc,'#8d98a4').multiplyScalar(st>=3?.68:.5)}),plate=M({color:hexOf(o.armc,'#8d98a4').multiplyScalar(st>=3?.95:.78)}),leath=M({color:0x3a2616});
  const B={};const ad=(par,g,m,x,y,z)=>pt(par,g,m,x,y,z);
  B.hips=new TH.Group();B.hips.position.y=.95*s;root.add(B.hips);
  {const hp=ad(B.hips,new TH.SphereGeometry(.22*s,14,10),pants,0,-.01*s,0);hp.scale.set(1,.72,.82)}
@@ -221,6 +221,18 @@ function mkHuman(o){const grp=new TH.Group(),root=new TH.Group();grp.add(root);c
   for(const l of [B.lL,B.lR]){ad(l.up,new TH.SphereGeometry(.09*s,6,5),st>=2?metal:pants,0,-.4*s,.02*s)}
   ad(B.torso,new TH.BoxGeometry(.07*s,.06*s,.02*s),M({color:0xd9a63a}),0,.02*s,.25*s);ad(B.hips,new TH.BoxGeometry(.1*s,.12*s,.06*s),M({color:0x5a3a22}),.22*s,-.02*s,.04*s);
   if(st>=1){ad(B.torso,new TH.BoxGeometry(.5*s,.1*s,.3*s),tint,0,.62*s,0)}
+  {const rg=(y,r,m,t)=>{const q=ad(B.torso,new TH.TorusGeometry(r*s,t*s,5,18),m,0,y*s,0);q.rotation.x=Math.PI/2;q.scale.y=.74;return q};
+   rg(.05,.205,leath,.03);
+   if(st===1){for(const k of [-1,1]){const sp=ad(B.torso,new TH.BoxGeometry(.045*s,.55*s,.02*s),leath,k*.07*s,.36*s,.19*s);sp.rotation.z=k*.5}for(const a of [B.aL,B.aR])ad(a.lo,new TH.CylinderGeometry(.075*s,.07*s,.14*s,10),leath,0,-.14*s,0)}
+   if(st===2){for(let i=0;i<5;i++)rg(.14+i*.095,[.21,.22,.235,.255,.27][i],plate,.011);ad(B.torso,new TH.BoxGeometry(.3*s,.5*s,.025*s),shirt,0,.24*s,.2*s);ad(B.torso,new TH.BoxGeometry(.3*s,.5*s,.025*s),shirt,0,.24*s,-.2*s);ad(B.torso,new TH.TorusGeometry(.1*s,.03*s,5,12),tint,0,.62*s,.01*s).rotation.x=Math.PI/2}
+   if(st>=3){const bp=ad(B.torso,new TH.SphereGeometry(.27*s,14,10,0,6.283,0,1.7),plate,0,.18*s,.04*s);bp.scale.set(1.0,1.1,.78);ad(B.torso,new TH.BoxGeometry(.035*s,.42*s,.05*s),plate,0,.38*s,.26*s);
+    for(let i=0;i<3;i++)ad(B.hips,new TH.BoxGeometry((.44-i*.04)*s,.07*s,.3*s),i%2?tint:plate,0,(-.06-i*.07)*s,.0);
+    for(const k of [-1,1]){const pa=ad(B.torso,new TH.SphereGeometry(.17*s,10,8),plate,k*.31*s,.57*s,0);pa.scale.set(1.15,.7,1.1);const pb=ad(B.torso,new TH.SphereGeometry(.13*s,10,8),tint,k*.33*s,.5*s,0);pb.scale.set(1,.55,1)}
+    for(const a of [B.aL,B.aR]){ad(a.lo,new TH.CylinderGeometry(.08*s,.075*s,.2*s,10),plate,0,-.17*s,0);ad(a.up,new TH.SphereGeometry(.075*s,8,6),plate,0,-.28*s,.02*s)}
+    for(const l of [B.lL,B.lR]){ad(l.lo,new TH.CylinderGeometry(.1*s,.085*s,.3*s,10),plate,0,-.2*s,.01*s);const kc=ad(l.up,new TH.SphereGeometry(.1*s,8,6),plate,0,-.4*s,.04*s);kc.scale.set(1,.8,1);if(l.ft)ad(l.ft,new TH.BoxGeometry(.19*s,.08*s,.2*s),plate,0,-.03*s,.08*s)}}}
+  if(o.helm>=2){ad(B.head,new TH.BoxGeometry(.035*s,.18*s,.03*s),M({color:0x9aa2ae}),0,.15*s,.19*s)}
+  if(o.helm>=3){for(const k of [-1,1])ad(B.head,new TH.BoxGeometry(.03*s,.2*s,.16*s),M({color:0x9aa2ae}),k*.17*s,.1*s,.02*s)}
+  if(o.helm>=4){ad(B.head,new TH.BoxGeometry(.26*s,.15*s,.05*s),M({color:0xb0b8c4}),0,.06*s,.16*s);ad(B.head,new TH.BoxGeometry(.2*s,.025*s,.02*s),M({color:0x101014}),0,.15*s,.2*s)}
   if(o.helm>=3){ad(B.head,new TH.BoxGeometry(.18*s,.03*s,.02*s),M({color:0x111111}),0,.15*s,.2*s);ad(B.head,new TH.BoxGeometry(.04*s,.16*s,.3*s),M({color:o.helm>=5?0xd04040:0xaab2bd}),0,.38*s,0)}
   if(o.pack||(o.seed!=null&&rr(5)>.7)){ad(B.torso,new TH.BoxGeometry(.32*s,.4*s,.16*s),M({color:0x6a4a2a}),0,.3*s,-.26*s);ad(B.torso,new TH.CylinderGeometry(.09*s,.09*s,.34*s,6),M({color:0x7a5a38}),0,.55*s,-.28*s,0,0,1.57)}
   if(o.apron){ad(B.torso,new TH.BoxGeometry(.38*s,.62*s,.03*s),M({color:hexOf(o.apron,'#e8e0d0')}),0,.1*s,.26*s)}}
@@ -489,6 +501,7 @@ G.setQ=(v)=>{qSel=v;try{localStorage.setItem('dp.g3q',v)}catch(e){}qLv=v==='auto
 G.qName=()=>qSel==='auto'?'Auto ('+QS[qLv].n+')':QS[qLv].n;G.qSel=()=>qSel;
 G.dbg=()=>({ks:ACT.get(P)&&ACT.get(P).ks,pl:JSON.stringify(playerLook()),yaw:ACT.get(P)?ACT.get(P).yaw:null,swing:P.swing,bt:[...chunks.values()].map(c=>c.batch?c.batch.list.length:(c.nob?"n":"-")).join(","),ch:chunks.size,kids:scene.children.length,cam:cam3.position.toArray(),sr:sightR,q:qLv,fog:[scene.fog.near,scene.fog.far],far:cam3.far,hemi:hemi.intensity,exp:R.toneMappingExposure});
 G.lights=()=>({hemi,sun,scene,R,LP});
+G.lineup=(list,x,y)=>{G._lu&&G._lu.forEach(g=>scene.remove(g));G._lu=list.map((o,i)=>{const h=mkHuman(o);h.g.position.set(x+(i%4)*1.7,0,y+Math.floor(i/4)*2.4);h.g.rotation.y=.5;scene.add(h.g);poseHuman(h,0,false,0,'');return h.g})};
 G.frame=frame;G.ready=()=>ready;
 
 try{if(localStorage.getItem('dp.g3')==='1')G.setOn(true)}catch(e){}

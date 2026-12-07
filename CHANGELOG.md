@@ -1,4 +1,8 @@
 # Changelog
+## 0.6.30 - 3D characters: armor and helmet detail
+- Leather armor: belt, crossed chest straps, bracers. Mail armor: ringed torso, tabard front and back, neck ring. Plate armor: breastplate with ridge, layered faulds, double pauldrons, vambraces, knee cops, greaves and plated boots.
+- Helmets by tier: nasal guard, cheek plates, full visor with eye slit, plume.
+- Armor metals are darker and bluer so they read as steel instead of bone. Low quality skips these details.
 ## 0.6.29 - 3D characters: more natural body + dev-mode turning fix
 - Body: smooth lathed torso (shoulders, chest, waist), tunic skirts for cloth outfits, rounded hips, neck, jaw, tapered limbs with elbow/knee joints, fingers and thumb on hands, shaped boots with toe and ankle.
 - Movement: feet stay flatter while walking, knees and elbows bend more, hips and shoulders counter-rotate, slight forward lean, head steadies, idle breathing.
