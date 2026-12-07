@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.32 - 3D starts at High
+- Auto quality now starts at High and only steps down if the device is slow (frame time over ~31 ms), then steps back up when it recovers.
 ## 0.6.31 - 3D weapons: distinct models + magic effects
 - Every weapon kind and tier has its own model: dagger (curved/venom), short/long/broad swords with guards, pommels and fullers, steel and mithril blades, hatchet/battle/double-bit axes, bows of growing size, and four staff families (wooden claw-orb, fire brazier flame, frost crystals, venom skull-orb).
 - Higher tiers get glowing edges; mithril shimmers; enchanted weapons (attack red, defense blue, magic purple, life green, etc.) get a coloured aura and sparks.

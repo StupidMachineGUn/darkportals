@@ -11,7 +11,7 @@ const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 let R,scene,cam3,hemi,sun,ready=false,cv3,hero;
 const SPR=11; /* longest spell reach is ~10 tiles: nothing further matters for play */
 const QS=[{n:'Low',sight:.85,mobs:10,bills:6,shadow:0,pr:1.25,grass:.4,ppt:12},{n:'Medium',sight:1,mobs:20,bills:12,shadow:1024,pr:2,grass:1,ppt:20},{n:'High',sight:1.1,mobs:36,bills:24,shadow:2048,pr:2.5,grass:2,ppt:28}];
-let qSel='auto',qLv=1,qCap=2,qT=0,ema=16;try{qSel=localStorage.getItem('dp.g3q')||'auto';if(qSel!=='auto')qLv=Math.max(0,['low','med','high'].indexOf(qSel))}catch(e){}
+let qSel='auto',qLv=2,qCap=2,qT=0,ema=16;try{qSel=localStorage.getItem('dp.g3q')||'auto';if(qSel!=='auto')qLv=Math.max(0,['low','med','high'].indexOf(qSel))}catch(e){}
 const mats=[];
 function ramp(steps){const d=new Uint8Array(steps.map(v=>Math.round(v*255)));const t=new TH.DataTexture(d,steps.length,1,TH.RedFormat);t.minFilter=t.magFilter=TH.NearestFilter;t.needsUpdate=true;return t}
 let RAMP;
@@ -535,7 +535,7 @@ G.resize=()=>{if(!ready)return;R.setSize(innerWidth,innerHeight);R.setPixelRatio
 G.setOn=(on)=>{if(on&&!ready)G.init();G.on=!!on&&ready;if(cv3)cv3.style.display=G.on?'block':'none';if(vg3)vg3.style.display=G.on?'block':'none';try{localStorage.setItem('dp.g3',G.on?'1':'0')}catch(e){}document.getElementById('c').style.background=G.on?'transparent':'';G.resize()};
 G.hOf=e=>{const d=MOB[e.t];if(!d||e.chk>0||e.cx)return 2.2;const k=d[0],sc=(d[1].s||1)*(e.sc||1);return k==='b'?1.3*sc:k==='q'?1.6*sc:k==='bat'?2.2:k==='g'?2.6*sc:2.3*sc};function applyQ(){if(!ready)return;const q=QS[qLv];R.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));R.setSize(innerWidth,innerHeight);const on=q.shadow>0;if(R.shadowMap.enabled!==on){R.shadowMap.enabled=on;scene.traverse(o=>{if(o.material){const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)}})}
  if(on&&sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}G.q=q}
-G.setQ=(v)=>{qSel=v;try{localStorage.setItem('dp.g3q',v)}catch(e){}qLv=v==='auto'?1:Math.max(0,['low','med','high'].indexOf(v));qCap=2;qT=performance.now();chunkRebuildAll();applyQ()};
+G.setQ=(v)=>{qSel=v;try{localStorage.setItem('dp.g3q',v)}catch(e){}qLv=v==='auto'?2:Math.max(0,['low','med','high'].indexOf(v));qCap=2;qT=performance.now();chunkRebuildAll();applyQ()};
 G.qName=()=>qSel==='auto'?'Auto ('+QS[qLv].n+')':QS[qLv].n;G.qSel=()=>qSel;
 G.dbg=()=>({ks:ACT.get(P)&&ACT.get(P).ks,pl:JSON.stringify(playerLook()),yaw:ACT.get(P)?ACT.get(P).yaw:null,swing:P.swing,bt:[...chunks.values()].map(c=>c.batch?c.batch.list.length:(c.nob?"n":"-")).join(","),ch:chunks.size,kids:scene.children.length,cam:cam3.position.toArray(),sr:sightR,q:qLv,fog:[scene.fog.near,scene.fog.far],far:cam3.far,hemi:hemi.intensity,exp:R.toneMappingExposure});
 G.lights=()=>({hemi,sun,scene,R,LP});
