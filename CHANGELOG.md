@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.39 - Lab: natural idle posture
+- Model Lab barbarian: relaxed stance with bent knees, slow weight shift between legs, tilted hips and counter-tilted spine, forward chest/head lean, toes turned out, and visible breathing (chest swell, shoulder lift, head sway). Walk/run get pelvis tilt and sway.
 ## 0.6.38 - Model Lab (barbarian)
 - New standalone test page `dist/model-lab.html` (source in `client3d/lab/`, build with `sh client3d/lab/build.sh`): only the character, no map. Barbarian with battle axe, playable with WASD/stick, walk and run cycles, 3-hit combo (overhead chop, side sweep, heavy slam) with hip/torso twist, lunge steps, hands IK-locked on the haft, slash trail, dust and shockwave. Slow-mo and per-attack test buttons.
 ## 0.6.37 - 3D stylised low-poly characters

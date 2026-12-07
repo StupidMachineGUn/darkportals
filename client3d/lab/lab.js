@@ -15,11 +15,11 @@ const mk=(par,geo,m,x=0,y=0,z=0)=>{const q=new TH.Mesh(geo,m);q.position.set(x,y
  const t=new TH.CanvasTexture(c);t.wrapS=t.wrapT=TH.RepeatWrapping;t.repeat.set(40,40);t.colorSpace=TH.SRGBColorSpace;t.anisotropy=4;const gr=new TH.Mesh(new TH.CircleGeometry(60,48),new TH.MeshToonMaterial({map:t,gradientMap:ramp}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr)}
 /* materials */
 const M={tunic:mat(0xd8d0c4),tunicD:mat(0xb4a898),skin:mat(0xd6c6bc),hair:mat(0x14100e),leath:mat(0x4a3028),leathD:mat(0x2e1d18),pants:mat(0xa89a7c),glove:mat(0xece8e4),gold:mat(0xc9a54a),haft:mat(0xc06a20),steel:mat(0x7f9cc2,{emissive:0x0c1828}),steelD:mat(0x5a6878),eye:new TH.MeshBasicMaterial({color:0x14110e})};
-const root=new TH.Group();scene.add(root);
+const CHEST=[];const root=new TH.Group();scene.add(root);
 const hips=new TH.Group();root.add(hips);
 {const p=mk(hips,new TH.CylinderGeometry(.2,.22,.2,8),M.pants);p.scale.z=.8}
 const spine=new TH.Group();spine.position.y=.1;hips.add(spine);
-{const pr=[[.2,0],[.24,.12],[.29,.3],[.31,.45],[.27,.55],[.12,.62],[.001,.63]].map(([r,y])=>new TH.Vector2(r,y)),t=new TH.Mesh(new TH.LatheGeometry(pr,8),M.tunic);t.scale.set(1.12,1,.7);t.castShadow=true;spine.add(t);
+{const pr=[[.2,0],[.24,.12],[.29,.3],[.31,.45],[.27,.55],[.12,.62],[.001,.63]].map(([r,y])=>new TH.Vector2(r,y)),t=new TH.Mesh(new TH.LatheGeometry(pr,8),M.tunic);t.scale.set(1.12,1,.7);t.castShadow=true;spine.add(t);CHEST.push(t);
  for(const sx of [-1,1]){const pe=mk(spine,new TH.SphereGeometry(.12,7,5),M.tunic,sx*.115,.42,.16);pe.scale.set(1.1,.85,.7)}
  for(const y of [.12,.2,.28]){mk(spine,new TH.BoxGeometry(.2,.012,.02),M.tunicD,0,y,.205-y*.1)}mk(spine,new TH.BoxGeometry(.012,.22,.02),M.tunicD,0,.22,.2);
  mk(spine,new TH.CylinderGeometry(.225,.225,.08,8),M.leathD,0,.04,0).scale.z=.74;mk(spine,new TH.BoxGeometry(.07,.06,.03),M.gold,0,.04,.17);mk(spine,new TH.BoxGeometry(.13,.14,.09),M.leath,.22,-.02,.1).rotation.y=.4;
@@ -55,7 +55,7 @@ const ahead=new TH.Group();ahead.position.y=1.05;axe.add(ahead);
  for(const s of [1,-1]){const b=mk(ahead,gm,M.steel);b.rotation.y=s>0?-Math.PI/2:Math.PI/2;/* blade x-> +-z */b.castShadow=true;mk(ahead,new TH.BoxGeometry(.05,.18,.05),M.steelD,0,0,s*.08).scale.set(1,1,1)}}
 const glint=new TH.Sprite(new TH.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(190,225,255,.7)');gr.addColorStop(1,'rgba(120,180,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new TH.CanvasTexture(c);return t})(),transparent:true,blending:TH.AdditiveBlending,depthWrite:false}));glint.scale.set(.3,.3,1);glint.position.set(0,.14,.36);ahead.add(glint);
 /* ---------- poses ---------- */
-const REST={p:[-.1,.33,.34],r:[.5,0,-.3],ro:0,ty:0,tx:0,tz:0,crouch:0,lunge:0};
+const REST={p:[-.1,.3,.34],r:[.55,0,-.3],ro:0,ty:0,tx:0,tz:0,crouch:0,lunge:0};
 const PK=['p','r'];
 const mkP=(o)=>Object.assign({},REST,o);
 const ATK=[
@@ -139,24 +139,25 @@ function update(dt){
  if(S.spd>.05)S.phase+=dt*Math.PI*S.spd/step;
  const mv=Math.min(1,S.spd/1.2),br=Math.sin(S.tt*1.9);
  const loco=mixP(REST,REST,0);loco.p=[-.1+Math.sin(S.phase)*.02*mv,.33+Math.abs(Math.cos(S.phase))*.03*mv+br*.008,.34-.04*k];loco.r=[.5-k*.15+Math.sin(S.phase*2)*.03*mv,Math.sin(S.phase)*.05*mv,-.3+Math.sin(S.phase)*.06*mv];
- loco.ty=Math.sin(S.phase)*lerp(.1,.2,k)*mv;loco.tx=k*.2+br*.01;loco.tz=Math.sin(S.phase)*.035*mv;loco.crouch=0;loco.lunge=0;
+ loco.ty=Math.sin(S.phase)*lerp(.1,.2,k)*mv;loco.tx=.14+k*.2;loco.tz=Math.sin(S.phase)*.035*mv;loco.crouch=0;loco.lunge=0;
  const P=w>0?mixP(loco,pose,w):loco;
  /* apply torso / axe */
- spine.rotation.set(P.tx,P.ty,P.tz);hips.rotation.y=lerp(-Math.sin(S.phase)*.1*mv,-P.ty*.4,w);
+ const idl=(1-mv)*(1-w),l0=.5+.5*Math.sin(S.tt*.42)-.5;spine.rotation.set(P.tx+br*.014*idl,P.ty+Math.sin(S.tt*.31)*.03*idl,P.tz+l0*.06*idl);hips.rotation.y=lerp(-Math.sin(S.phase)*.1*mv,-P.ty*.4,w);hips.rotation.z=-l0*.1*idl+Math.sin(S.phase)*.05*mv*(1-w);hips.position.x=-l0*.06*idl+Math.sin(S.phase)*.025*mv*(1-w);
+ for(const c of CHEST)c.scale.set(1.12+br*.02,1+br*.014,.7+br*.03);for(const a of ARM){a.sh.y=.56+br*.009;a.up.position.y=a.sh.y}
  axe.position.set(P.p[0],P.p[1],P.p[2]);axe.rotation.set(P.r[0],P.r[1],P.r[2]);ahead.rotation.y=P.ro;axe.updateMatrix();
  /* legs */
- const lg=[[0,0],[0,0]];
- for(let i=0;i<2;i++){const ph=S.phase+(i?Math.PI:0),wl=walkLegs(ph,amp),idle=[Math.sin(S.tt*1.9+i)*.01+(i?.05:-.02),.06+(i?.04:0)];let ta=lerp(idle[0],wl[0],mv),sf=lerp(idle[1],wl[1],mv);
+ const lg=[[0,0],[0,0]];const load0=.5+.5*Math.sin(S.tt*.42);
+ for(let i=0;i<2;i++){const ph=S.phase+(i?Math.PI:0),wl=walkLegs(ph,amp),ld=i?1-load0:load0,idle=[-.18-(1-ld)*.12+Math.sin(S.tt*1.9)*.006,.36+(1-ld)*.16];let ta=lerp(idle[0],wl[0],mv),sf=lerp(idle[1],wl[1],mv);
   /* lunge: left (i=1) leg leads forward, right trails */
   const L=P.lunge,C=P.crouch;let lt,ls;if(i===1){lt=-.75*Math.max(0,L)+.3*Math.max(0,-L)*0;ls=.55*Math.max(0,L)}else{lt=.5*Math.max(0,L);ls=.75*Math.max(0,L)}
   if(L<0){lt+=(i?.25:-.4)*-L;ls+=.25*-L}
   lt+=-C*.45;ls+=C*.95;
   ta=lerp(ta,lt,w);sf=lerp(sf,ls,w);lg[i]=[ta,sf]}
  let hy=0;for(let i=0;i<2;i++){const [a,s]=lg[i],t2=a+s;hy=Math.max(hy,.46*Math.cos(a)+.46*Math.cos(t2))}
- hips.position.y=hy+.1+Math.abs(Math.sin(S.phase))*0*mv;
- for(let i=0;i<2;i++){const [a,s]=lg[i],L=LEG[i];L.th.rotation.x=a;L.sh.rotation.x=s;L.ft.rotation.x=-(a+s)+Math.max(0,a)*.45;L.th.rotation.z=(i?1:-1)*.03*(1-mv)}
+ hips.position.y=hy+.1;
+ for(let i=0;i<2;i++){const [a,s]=lg[i],L=LEG[i];L.th.rotation.x=a;L.sh.rotation.x=s;L.ft.rotation.x=-(a+s)+Math.max(0,a)*.45;L.th.rotation.z=(i?1:-1)*.05*(1-mv);L.th.rotation.y=(i?1:-1)*.14*(1-mv)*(1-w)}
  /* head look */
- head.rotation.y=-P.ty*.65+Math.sin(S.tt*.6)*.05*(1-w);head.rotation.x=-P.tx*.55+.04;
+ head.rotation.y=-P.ty*.65+Math.sin(S.tt*.6)*.05*(1-w);head.rotation.x=-P.tx*.45+.07+br*.012*idl;head.rotation.z=Math.sin(S.tt*.31+1)*.03*idl;
  /* hands via IK on the axe grip points */
  for(let i=0;i<2;i++){const a=ARM[i];vT.set(0,a.g,0).applyMatrix4(axe.matrix);ik(a,vT);
   qT.copy(a.fq).invert().multiply(axe.quaternion).multiply(qC);a.hd.quaternion.copy(qT)}
