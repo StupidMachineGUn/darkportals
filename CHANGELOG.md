@@ -1,4 +1,10 @@
 # Changelog
+## 0.6.43 - Model Lab: smooth sculpted heroes
+- Male and female heroes are now one smooth sculpted surface (signed-distance sculpt of ~80 muscle and bone shapes, meshed with surface nets and projected onto the exact surface), skinned to a 16-bone rig, so joints bend without seams.
+- Real faces: eye sockets, eyeballs with iris and pupil, lids, brows, nose, lips, ears; sculpted hair (short for male, long for female) and beard.
+- Clothes are fitted shells of the body: tunic with V-neck and sleeves, trousers, cuffed boots, belt, cross strap, pauldron, bracers, gloves.
+- Realistic lighting: physically based skin (sheen), fabric, leather and mirror-like metal axe with environment reflections.
+- Lab file only (`client3d/lab/body.js`); not in the game yet.
 ## 0.6.42 - Model Lab: anatomical low-poly bodies
 - Lab hero rebuilt on lofted low-poly male and female base bodies (continuous faceted mesh: pelvis, torso, neck, head, arms, hands, legs, feet) modelled after the supplied T-pose references, with clothes layered on top. New lab buttons: Male/Female, Clothes on/off, T-pose turntable.
 - Not yet ported into the game (next step).

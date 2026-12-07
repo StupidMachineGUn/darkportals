@@ -1,78 +1,48 @@
 import * as TH from 'three';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {buildHero} from './body.js';
 /* Model Lab: barbarian with battle axe - procedural skeleton, 2-bone IK hands on the axe, combo attacks */
 const cv=document.getElementById('c');
 const R=new TH.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFShadowMap;R.toneMapping=TH.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const scene=new TH.Scene();scene.background=new TH.Color(0x2a3244);scene.fog=new TH.Fog(0x2a3244,14,40);
 const cam=new TH.PerspectiveCamera(42,1,.1,100);
-scene.add(new TH.HemisphereLight(0xb8c8e8,0x453a30,1.15));
-const sun=new TH.DirectionalLight(0xfff0d8,2.3);sun.position.set(4,8,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-6;sc.right=6;sc.top=6;sc.bottom=-6;sc.near=1;sc.far=25;sun.shadow.bias=-.0004;scene.add(sun,sun.target);
-const rim=new TH.DirectionalLight(0x6a90ff,1.0);rim.position.set(-5,4,-6);scene.add(rim);
+scene.add(new TH.HemisphereLight(0xb8c8e8,0x453a30,.55));
+const sun=new TH.DirectionalLight(0xfff0d8,2.6);sun.position.set(4,8,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-6;sc.right=6;sc.top=6;sc.bottom=-6;sc.near=1;sc.far=25;sun.shadow.bias=-.0003;sun.shadow.normalBias=.02;scene.add(sun,sun.target);
+const rim=new TH.DirectionalLight(0x8aa8ff,1.6);rim.position.set(-5,4,-6);scene.add(rim);
 const ramp=new TH.DataTexture(new Uint8Array([90,90,90,255,150,150,150,255,205,205,205,255,255,255,255,255]),4,1,TH.RGBAFormat);ramp.minFilter=ramp.magFilter=TH.NearestFilter;ramp.needsUpdate=true;
 const mat=(c,o={})=>new TH.MeshToonMaterial(Object.assign({color:c,gradientMap:ramp,flatShading:true},o));
 const mk=(par,geo,m,x=0,y=0,z=0)=>{const q=new TH.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;par.add(q);return q};
 /* ground */
 {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#39425a';g.fillRect(0,0,256,256);g.strokeStyle='#4a5470';g.lineWidth=2;g.strokeRect(0,0,256,256);g.fillStyle='#343c52';g.fillRect(0,0,128,128);g.fillRect(128,128,128,128);
- const t=new TH.CanvasTexture(c);t.wrapS=t.wrapT=TH.RepeatWrapping;t.repeat.set(40,40);t.colorSpace=TH.SRGBColorSpace;t.anisotropy=4;const gr=new TH.Mesh(new TH.CircleGeometry(60,48),new TH.MeshToonMaterial({map:t,gradientMap:ramp}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr)}
+ const t=new TH.CanvasTexture(c);t.wrapS=t.wrapT=TH.RepeatWrapping;t.repeat.set(40,40);t.colorSpace=TH.SRGBColorSpace;t.anisotropy=4;const gr=new TH.Mesh(new TH.CircleGeometry(60,48),new TH.MeshStandardMaterial({map:t,roughness:.92}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr)}
 /* materials */
 const M={tunic:mat(0xd8d0c4),tunicD:mat(0xb4a898),skin:mat(0xd6c6bc),hair:mat(0x14100e),leath:mat(0x4a3028),leathD:mat(0x2e1d18),pants:mat(0xa89a7c),glove:mat(0xece8e4),gold:mat(0xc9a54a),haft:mat(0xc06a20),steel:mat(0x7f9cc2,{emissive:0x0c1828}),steelD:mat(0x5a6878),eye:new TH.MeshBasicMaterial({color:0x14110e})};
 
+const PS=(c,o={})=>new TH.MeshPhysicalMaterial(Object.assign({color:c,roughness:.9,sheen:.6,sheenRoughness:.8,sheenColor:new TH.Color(c).lerp(new TH.Color(0xffffff),.4),vertexColors:true},o));
+const HM={skin:new TH.MeshPhysicalMaterial({color:0xd9a47c,vertexColors:true,roughness:.58,sheen:.35,sheenColor:0xff9a80,sheenRoughness:.5,clearcoat:.06,clearcoatRoughness:.6}),
+ tunic:PS(0xd9d0c2),pants:PS(0xa8976f),leath:PS(0x5a3a2a,{roughness:.55,sheen:.2}),leathD:PS(0x2e1f19,{roughness:.6,sheen:.25}),glove:PS(0xe9e4dc),
+ hair:new TH.MeshPhysicalMaterial({color:0x1a1410,vertexColors:true,roughness:.5,sheen:.8,sheenColor:0x7a6a5a,sheenRoughness:.35}),
+ eye:new TH.MeshPhysicalMaterial({color:0xf2eee8,roughness:.15,clearcoat:1}),iris:new TH.MeshPhysicalMaterial({color:0x5a7a4a,roughness:.1,clearcoat:1}),pupil:new TH.MeshBasicMaterial({color:0x080604})};
+M.steel=new TH.MeshStandardMaterial({color:0xd8e4f2,metalness:1,roughness:.18});M.steelD=new TH.MeshStandardMaterial({color:0x8a96a6,metalness:.95,roughness:.38});
+M.haft=new TH.MeshStandardMaterial({color:0xa8581a,roughness:.55});M.leathD=new TH.MeshStandardMaterial({color:0x2e1f19,roughness:.6});M.gold=new TH.MeshStandardMaterial({color:0xd8a84a,metalness:1,roughness:.3});
+{const pm=new TH.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.55}
+
 let root,hips,spine,head,CHEST=[],ARM=[],LEG=[],axe,ahead,glint;
-const OPT={sex:0,clothed:1,skin:0xd9a47c};
+const OPT={sex:0,clothed:1,beard:1};
 function loft(par,rings,mat,x=0,y=0,z=0,o={}){const N=o.n||8,pos=[],P=(r,i)=>{const a=i/N*6.2832;return[(r[3]||0)+r[1]*Math.cos(a),r[0],(r[4]||0)+r[2]*Math.sin(a)]};
  for(let j=0;j<rings.length-1;j++)for(let i=0;i<N;i++){const A0=P(rings[j],i),A1=P(rings[j],i+1),B0=P(rings[j+1],i),B1=P(rings[j+1],i+1);pos.push(...A0,...B0,...A1,...A1,...B0,...B1)}
  const cap=(r,up)=>{const c=[r[3]||0,r[0],r[4]||0];for(let i=0;i<N;i++){const a=P(r,i),b=P(r,i+1);if(up)pos.push(...c,...b,...a);else pos.push(...c,...a,...b)}};
  if(o.top)cap(rings[rings.length-1],true);if(o.bot)cap(rings[0],false);
  const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=new TH.Mesh(g,mat);m.position.set(x,y,z);m.castShadow=true;par.add(m);return m}
 const scl=(rings,k,kz)=>rings.map(r=>[r[0],r[1]*k,r[2]*(kz||k),r[3]||0,r[4]||0]);
-function build(){
- if(root){scene.remove(root);}
- const F=OPT.sex===1,CL=!!OPT.clothed,SKm=mat(OPT.skin);
- root=new TH.Group();scene.add(root);CHEST=[];ARM=[];LEG=[];
- hips=new TH.Group();root.add(hips);
- /* ---- body (low-poly anatomical loft) ---- */
- loft(hips,F?[[-.13,.125,.095],[-.05,.185,.115],[.05,.19,.115],[.13,.15,.1]]:[[-.13,.12,.09],[-.05,.165,.11],[.05,.17,.11],[.13,.16,.105]],SKm);
- spine=new TH.Group();spine.position.y=.1;hips.add(spine);
- const tor=F?[[0,.135,.095],[.14,.15,.1],[.28,.17,.11],[.42,.2,.12,0,.005],[.52,.215,.115],[.6,.17,.095],[.66,.085,.07]]:[[0,.16,.1],[.14,.17,.105],[.28,.2,.115],[.42,.235,.125,0,.005],[.52,.255,.12],[.6,.2,.1],[.66,.09,.07]];
- const torM=loft(spine,tor,SKm);CHEST.push(torM);
- if(F)for(const k of [-1,1]){const b=mk(spine,new TH.SphereGeometry(.07,7,5),SKm,k*.085,.42,.1);b.scale.set(1,.95,.9)}
- loft(spine,[[.6,.058,.06],[.78,.052,.056]],SKm);
- head=new TH.Group();head.position.set(0,.7,0);spine.add(head);
- const hr=F?.94:1;
- loft(head,scl([[-.03,.04,.05,0,.05],[.02,.07,.08,0,.015],[.1,.085,.095],[.18,.09,.097],[.25,.076,.085],[.3,.04,.055],[.32,.002,.002]],hr),SKm,0,0,0,{top:1});
- mk(head,new TH.ConeGeometry(.02,.05,4),SKm,0,.12,.1).rotation.x=1.5;for(const x of [-1,1]){mk(head,new TH.SphereGeometry(.026,5,4),SKm,x*.088,.12,0);mk(head,new TH.BoxGeometry(.028,.02,.012),M.eye,x*.04,.17,.088*hr);mk(head,new TH.BoxGeometry(.05,.011,.014),M.hair,x*.04,.2,.09*hr).rotation.z=-x*.15}
- mk(head,new TH.BoxGeometry(.04,.008,.01),mat(0x9a5a50),0,.068,.098*hr);
- /* hair */
- const hairM=M.hair;
- if(!F){mk(head,new TH.BoxGeometry(.19,.07,.2),hairM,0,.3,-.005);mk(head,new TH.BoxGeometry(.19,.14,.07),hairM,0,.2,-.085);for(const x of [-1,1])mk(head,new TH.BoxGeometry(.03,.1,.14),hairM,x*.088,.24,-.02);
-  mk(head,new TH.BoxGeometry(.16,.09,.07),hairM,0,.03,.075);mk(head,new TH.ConeGeometry(.07,.1,4),hairM,0,-.04,.075).rotation.x=3.0;mk(head,new TH.BoxGeometry(.08,.02,.02),hairM,0,.085,.098)}
- else{mk(head,new TH.SphereGeometry(.105,7,5,0,6.283,0,1.7),hairM,0,.2,-.01).scale.set(1,1.05,1.05);mk(head,new TH.BoxGeometry(.2,.36,.07),hairM,0,.02,-.09);for(const x of [-1,1])mk(head,new TH.BoxGeometry(.03,.3,.1),hairM,x*.09,.08,-.04);mk(head,new TH.BoxGeometry(.19,.04,.03),hairM,0,.26,.085).rotation.x=-.3}
- /* arms */
- const SX=F?.29:.33,AK=F?.9:1;
- for(const sx of [-1,1]){const up=new TH.Group();up.position.set(sx*SX,.56,0);spine.add(up);
-  mk(up,new TH.SphereGeometry(.07*AK,6,4),SKm);loft(up,scl([[-.3,.045,.048],[-.12,.055,.058],[0,.065,.065]],AK),SKm);
-  const fo=new TH.Group();fo.position.y=-.3;up.add(fo);loft(fo,scl([[-.3,.032,.03],[-.14,.045,.048],[-.04,.052,.052],[0,.05,.05]],AK),SKm);
-  const hd=new TH.Group();hd.position.y=-.3;fo.add(hd);loft(hd,[[-.1,.03,.014],[-.04,.038,.018],[0,.036,.02]],SKm);mk(hd,new TH.BoxGeometry(.012,.06,.02),SKm,sx*.03,-.04,.03).rotation.z=sx*.3;
-  if(CL){
-   loft(up,scl([[-.3,.048,.05],[-.12,.06,.062],[0,.07,.07]],AK),M.tunic);
-   loft(fo,scl([[-.3,.037,.035],[-.2,.052,.055],[-.06,.058,.058]],AK),M.leathD);mk(fo,new TH.TorusGeometry(.06*AK,.012,4,8),M.leath,0,-.05,0).rotation.x=Math.PI/2;
-   loft(hd,[[-.105,.034,.018],[-.04,.043,.022],[0,.04,.024]],M.glove)}
-  ARM.push({up,fo,hd,sh:new TH.Vector3(sx*SX,.56,0),fq:new TH.Quaternion(),pole:new TH.Vector3(sx*.8,-.7,-.25).normalize(),g:sx<0?0:.3})}
- /* legs */
- for(const sx of [-1,1]){const th=new TH.Group();th.position.set(sx*(F?.115:.115),-.08,0);hips.add(th);
-  loft(th,F?[[-.46,.066,.07],[-.25,.09,.095],[-.08,.112,.112],[.02,.105,.105]]:[[-.46,.066,.07],[-.25,.09,.095],[-.08,.105,.105],[.02,.1,.1]],SKm);
-  const sh=new TH.Group();sh.position.y=-.46;th.add(sh);loft(sh,[[-.46,.04,.045],[-.4,.045,.05],[-.2,.066,.074,0,-.012],[-.06,.062,.065],[.02,.06,.062]],SKm);
-  const ft=new TH.Group();ft.position.y=-.46;sh.add(ft);const fm=loft(ft,[[-.06,.035,.04],[0,.045,.05],[.1,.05,.03],[.2,.042,.018],[.23,.03,.012]],SKm,0,-.035,0);fm.rotation.x=Math.PI/2;
-  if(CL){loft(th,F?[[-.46,.073,.077],[-.25,.099,.104],[-.08,.123,.123],[.02,.115,.115]]:[[-.46,.073,.077],[-.25,.099,.104],[-.08,.115,.115],[.02,.11,.11]],M.pants);loft(sh,[[-.2,.07,.078,0,-.012],[-.06,.068,.07],[.02,.066,.068]],M.pants);
-   mk(sh,new TH.CylinderGeometry(.075,.068,.3,6),M.leathD,0,-.31,0);mk(sh,new TH.CylinderGeometry(.095,.08,.06,6),M.leath,0,-.18,0);const bf=loft(ft,[[-.065,.042,.047],[0,.052,.058],[.1,.058,.036],[.2,.05,.025],[.24,.036,.018]],M.leathD,0,-.035,0);bf.rotation.x=Math.PI/2}
-  LEG.push({th,sh,ft})}
- /* clothing on the torso */
- if(CL){const tun=loft(spine,scl(tor.slice(0,6),1.1,1.12),M.tunic);CHEST.push(tun);
-  if(!F){for(const k of [-1,1]){const pe=mk(spine,new TH.SphereGeometry(.12,6,5),M.tunic,k*.115,.42,.14);pe.scale.set(1.1,.85,.7);CHEST.push(pe)}for(const y of [.12,.2,.28])mk(spine,new TH.BoxGeometry(.2,.012,.02),M.tunicD,0,y,.2-y*.1);mk(spine,new TH.BoxGeometry(.012,.22,.02),M.tunicD,0,.22,.2)}
-  else{for(const k of [-1,1]){const b=mk(spine,new TH.SphereGeometry(.078,7,5),M.tunic,k*.085,.42,.11);b.scale.set(1,.95,.9)}}
-  mk(spine,new TH.CylinderGeometry(F?.18:.225,F?.18:.225,.08,8),M.leathD,0,.04,0).scale.z=.74;mk(spine,new TH.BoxGeometry(.07,.06,.03),M.gold,0,.04,F?.14:.17);mk(spine,new TH.BoxGeometry(.13,.14,.09),M.leath,.22*(F?.85:1),-.02,.1).rotation.y=.4;
-  const st=mk(spine,new TH.BoxGeometry(.06,.78,.03),M.leathD,0,.32,F?.17:.2);st.rotation.z=-.58;const st2=mk(spine,new TH.BoxGeometry(.06,.78,.03),M.leathD,0,.32,F?-.17:-.2);st2.rotation.z=.58;
-  const pa=mk(spine,new TH.SphereGeometry(.19,8,6,0,6.283,0,1.7),M.leath,SX+.03,.6,0);pa.scale.set(1.15,.8,1.15);mk(spine,new TH.TorusGeometry(.18,.016,4,10),M.leathD,SX+.03,.61,0).rotation.x=Math.PI/2;
-  if(!F){mk(head,new TH.BoxGeometry(.18,.12,.08),M.hair,0,.04,.085);mk(head,new TH.ConeGeometry(.08,.12,4),M.hair,0,-.035,.085).rotation.x=3.0}}
+function build(){const inf=document.getElementById('info');inf.textContent='Sculpting hero…';setTimeout(build2,30)}
+function build2(){
+ if(root)scene.remove(root);
+ const h=buildHero({sex:OPT.sex,clothed:OPT.clothed,beard:OPT.beard,mats:HM});
+ root=h.root;scene.add(root);hips=h.hips;spine=h.spine;head=h.head;CHEST=[h.chest];LEG=h.LEG;
+ ARM=h.ARM.map(a=>({up:a.up,fo:a.fo,hd:a.hd,sh:new TH.Vector3(a.sx*h.SX,.56,0),fq:new TH.Quaternion(),pole:new TH.Vector3(a.sx*.8,-.7,-.25).normalize(),g:a.sx<0?0:.3}));
+ for(const a of ARM)a.up.rotation.set(0,0,0);
+ document.getElementById('info').textContent=h.verts+' verts · sculpted in '+h.ms+' ms';
  /* battle axe */
  axe=new TH.Group();axe.rotation.order='YXZ';spine.add(axe);
  mk(axe,new TH.CylinderGeometry(.024,.024,1.7,6),M.haft,0,.25,0);mk(axe,new TH.CylinderGeometry(.03,.03,.34,6),M.leathD,0,.06,0);mk(axe,new TH.CylinderGeometry(.03,.03,.3,6),M.leathD,0,.4,0);mk(axe,new TH.ConeGeometry(.04,.1,6),M.steelD,0,-.62,0).rotation.x=Math.PI;mk(axe,new TH.CylinderGeometry(.034,.034,.05,6),M.steelD,0,.88,0);
@@ -124,7 +94,7 @@ function ik(arm,target){const L1=.3,L2=.3;vA.copy(target).sub(arm.sh);let d=vA.l
  arm.up.quaternion.setFromUnitVectors(DOWN,vE.clone().normalize());qF.setFromUnitVectors(DOWN,vF.normalize());arm.fo.quaternion.copy(arm.up.quaternion).invert().multiply(qF);arm.fq.copy(qF)}
 /* ---------- state ---------- */
 const S={x:0,z:0,face:0,phase:0,spd:0,tt:0,atk:null,n:0,frozen:false,slow:1,run:false,input:[0,0],yaw:Math.PI-.55,pitch:.28,dist:5.6,shake:0,trailOn:false,hits:0,tpose:false,turn:false};
-build();root.rotation.y=S.face;
+build2();root.rotation.y=S.face;
 const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'||e.code==='KeyJ'){pressAtk();e.preventDefault()}if(e.code==='KeyR')S.run=!S.run});addEventListener('keyup',e=>{keys[e.code]=0});
 let stick=[0,0];
 function startAtk(n){const A=ATK[n];S.atk={n,t:0,A,fired:false,queued:false};const m=moveVec();if(m){S.face=Math.atan2(m[0],m[1])}fxLabel(A.name)}
@@ -175,7 +145,7 @@ function update(dt){
  const P=S.tpose?{p:REST.p,r:REST.r,ro:0,ty:0,tx:0,tz:0,crouch:0,lunge:0}:(w>0?mixP(loco,pose,w):loco);
  /* apply torso / axe */
  const idl=S.tpose?0:(1-mv)*(1-w),l0=.5+.5*Math.sin(S.tt*.42)-.5;spine.rotation.set(P.tx+br*.014*idl,P.ty+Math.sin(S.tt*.31)*.03*idl,P.tz+l0*.06*idl);hips.rotation.y=lerp(-Math.sin(S.phase)*.1*mv,-P.ty*.4,w);hips.rotation.z=-l0*.1*idl+Math.sin(S.phase)*.05*mv*(1-w);hips.position.x=-l0*.06*idl+Math.sin(S.phase)*.025*mv*(1-w);
- for(const c of CHEST)c.scale.set(1.12+br*.02,1+br*.014,.7+br*.03);for(const a of ARM){a.sh.y=.56+br*.009;a.up.position.y=a.sh.y}
+ for(const c of CHEST)c.scale.set(1+br*.018,1+br*.012,1+br*.035);for(const a of ARM){a.sh.y=.56+br*.009;a.up.position.y=a.sh.y}
  axe.position.set(P.p[0],P.p[1],P.p[2]);axe.rotation.set(P.r[0],P.r[1],P.r[2]);ahead.rotation.y=P.ro;axe.updateMatrix();
  /* legs */
  const lg=[[0,0],[0,0]];const load0=.5+.5*Math.sin(S.tt*.42);
@@ -186,19 +156,19 @@ function update(dt){
   lt+=-C*.45;ls+=C*.95;
   ta=lerp(ta,lt,w);sf=lerp(sf,ls,w);lg[i]=[ta,sf]}
  if(S.tpose){lg[0]=[0,0];lg[1]=[0,0]}let hy=0;for(let i=0;i<2;i++){const [a,s]=lg[i],t2=a+s;hy=Math.max(hy,.46*Math.cos(a)+.46*Math.cos(t2))}
- hips.position.y=hy+.1;
+ hips.position.y=hy+.16;
  for(let i=0;i<2;i++){const [a,s]=lg[i],L=LEG[i];L.th.rotation.x=a;L.sh.rotation.x=s;L.ft.rotation.x=-(a+s)+Math.max(0,a)*.45;L.th.rotation.z=(i?1:-1)*.05*(1-mv);L.th.rotation.y=(i?1:-1)*.14*(1-mv)*(1-w)}
  /* head look */
  if(S.turn)S.yaw+=dt*.6;head.rotation.y=-P.ty*.65+Math.sin(S.tt*.6)*.05*(1-w);head.rotation.x=-P.tx*.45+.07+br*.012*idl;head.rotation.z=Math.sin(S.tt*.31+1)*.03*idl;
  /* hands via IK on the axe grip points */
  for(let i=0;i<2;i++){const a=ARM[i];if(S.tpose){a.up.rotation.set(0,0,(i?1:-1)*Math.PI/2);a.fo.rotation.set(0,0,0);a.hd.rotation.set(0,0,0);continue}vT.set(0,a.g,0).applyMatrix4(axe.matrix);ik(a,vT);
   qT.copy(a.fq).invert().multiply(axe.quaternion).multiply(qC);a.hd.quaternion.copy(qT)}
- glint.material.opacity=.7+.3*Math.sin(S.tt*6);glint.scale.setScalar(.28+.08*Math.sin(S.tt*5));
+ axe.visible=!S.tpose;glint.material.opacity=.7+.3*Math.sin(S.tt*6);glint.scale.setScalar(.28+.08*Math.sin(S.tt*5));
  root.position.set(S.x,0,S.z);root.rotation.y=S.face;
  updTrail(dt);updFx(dt);
  /* camera */
  S.shake=Math.max(0,S.shake-dt*1.2);const sk=S.shake;
- const tx=S.x,ty=1.0,tz=S.z;sun.position.set(tx+4,8,tz+3);sun.target.position.set(tx,0,tz);
+ const tx=S.x,ty=S.camY||1.0,tz=S.z;sun.position.set(tx+4,8,tz+3);sun.target.position.set(tx,0,tz);
  const cp=Math.cos(S.pitch);cam.position.set(tx+Math.sin(S.yaw)*cp*S.dist+(Math.random()-.5)*sk,ty+Math.sin(S.pitch)*S.dist+(Math.random()-.5)*sk,tz+Math.cos(S.yaw)*cp*S.dist);cam.lookAt(tx,ty,tz);
  if(Math.abs(rim.position.x-(tx-5))>.01)rim.position.set(tx-5,4,tz-6)}
 /* ---------- loop / resize ---------- */
@@ -215,4 +185,4 @@ $('bFlip').onclick=()=>{S.yaw+=Math.PI};
 for(let i=0;i<3;i++)$('bK'+i).onclick=()=>{S.atk=null;startAtk(i)};
 const js=$('js'),kn=$('kn');let jid=null;function jmove(e){const r=js.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}stick=[dx,-dy];kn.style.transform=`translate(${dx*34}px,${dy*34}px)`}
 js.addEventListener('pointerdown',e=>{jid=e.pointerId;js.setPointerCapture(jid);jmove(e);e.stopPropagation()});js.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});const jend=e=>{if(e.pointerId===jid){jid=null;stick=[0,0];kn.style.transform=''}};js.addEventListener('pointerup',jend);js.addEventListener('pointercancel',jend);
-window.LAB={S,OPT,build,ATK,freeze(n,t){trail.hist.length=0;S.atk={n,t,A:ATK[n],fired:true,queued:false};S.frozen=true;S.trailOn=false;update(0)},unfreeze(){S.frozen=false;S.atk=null},atk:startAtk,keys,setStick:(x,y)=>{stick=[x,y]}};
+window.LAB={S,OPT,build:build2,ATK,freeze(n,t){trail.hist.length=0;S.atk={n,t,A:ATK[n],fired:true,queued:false};S.frozen=true;S.trailOn=false;update(0)},unfreeze(){S.frozen=false;S.atk=null},atk:startAtk,keys,setStick:(x,y)=>{stick=[x,y]}};
