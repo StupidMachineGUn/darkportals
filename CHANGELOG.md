@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.45 - Creator fixes, no auto-targeting
+- Changing the look no longer flashes the old blocky model: your current hero stays on screen until the new hair/body is ready. Your choice now jumps to the front of the build queue, and all hair styles are pre-built in the background when the creator opens.
+- The creator preview never shows the helmet, so you can see the hair. New "Show helmet" toggle in the creator hides the helmet in game too (synced online).
+- Short hair re-sculpted smoother so it no longer looks like a cap or helmet (sculpt cache version bumped).
+- Auto-targeting is off for melee and magic: melee only hits what is in front of you, spells fly the way you are facing. Tapping a mob to chase it still works.
 ## 0.6.44 - Sculpted heroes in the game + shiny armour redesign
 - Players (you and other online players) now use the smooth sculpted male/female heroes from the Model Lab in 3D (Medium/High quality). Low quality and NPCs keep the light models.
 - Armour redesigned on the new bodies, by tier: clothes; leather (vest, strap, pauldron, bracers, gloves); chainmail (mail shirt, twin steel pauldrons with gold rims, vambraces, knee cops); full plate (breastplate with centre ridge and gold trim, layered pauldrons, rerebraces, elbow and knee cops, vambraces, gauntlets, tassets, cuisses, greaves, sabatons). Metal is physically based and reflective; tier colour tints the steel.

@@ -3,7 +3,7 @@ import * as TH from 'three';
    Body = signed-distance sculpt (round cones + ellipsoids, smooth union), meshed with surface nets,
    projected onto the exact surface and skinned to a 16-bone rig. Armour, clothes, hair and helmets are
    offset shells of the same field clipped by region fields. Generated variants are cached in IndexedDB. */
-export const SC_VER=3;
+export const SC_VER=4;
 const CAP=.07;
 const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
 const smax=(a,b,k)=>-smin(-a,-b,k);
@@ -145,10 +145,10 @@ export function genBody(o){const F=o.sex===1,{rg,P}=primsFor(o.sex|0),{ARM,LEG,S
 /* ---------------- head pieces (rigid, head-bone local) ---------------- */
 export function genHead(o){const F=o.sex===1,{P}=primsFor(o.sex|0),HP=P.filter(p=>Math.hypot(p.cx,p.cy-(Hd+.12),p.cz-.02)-p.R<.25+p.k),bodyH=(x,y,z)=>evalList(HP,x,y,z);
  const hs=F?.95:1,cran=el(V(0,Hd+.19,-.01),[.088*hs,.105*hs,.1*hs]),parts=[];
- const mesh=(fn,bx,h,m,nz)=>{const {Gr,G}=sampleFn(fn,bx,h),R=nets(Gr,G,()=>fn);if(!R.I.length)return;tintR(R,(x,y,z)=>{const n=1+noise(x,y,z,160)*(nz||.05);return [n,n,n]});for(let i=1;i<R.P.length;i+=3)R.P[i]-=Hd;parts.push({m,P:R.P,N:R.N,I:R.I,C:R.C})};
+ const mesh=(fn,bx,h,m,nz)=>{const {Gr,G}=sampleFn(fn,bx,h),R=nets(Gr,G,()=>fn);if(!R.I.length)return;tintR(R,(x,y,z)=>{const n=1+(m==='hair'?Math.sin(x*400+z*90)*.04+noise(x,y,z,160)*.03:noise(x,y,z,160)*(nz||.05));return [n,n,n]});for(let i=1;i<R.P.length;i+=3)R.P[i]-=Hd;parts.push({m,P:R.P,N:R.N,I:R.I,C:R.C})};
  const BX=[-.17,Hd-.36,-.2,.17,Hd+.42,.18];
  if(o.kind==='hair'){const t=o.hs|0;if(t===2)return {parts};
-  const cap=(x,y,z,lift=0)=>cran.f(x,y,z)-.017-lift-(noise(x,y,z,85)*.006+noise(x,y,z,31)*.004);
+  const cap=(x,y,z,lift=0)=>cran.f(x,y,z)-.016-lift-(noise(x,y,z,60)*.0025+noise(x,y,z,23)*.002);
   const line=(z,front,side,back)=>{const zf=z>0?Math.min(1,z/.07):Math.max(-1,z/.08);return zf>0?side+(front-side)*zf:side+(back-side)*(-zf)};
   let fn;
   if(t===1){const back=el(V(0,Hd+.02,-.07),[.105,.22,.065]),locks=[-1,1].map(s=>rc(V(s*.083,Hd+.18,.005),V(s*.077,Hd-.07,-.025),.032,.02));
