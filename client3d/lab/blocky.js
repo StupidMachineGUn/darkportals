@@ -9,7 +9,7 @@ const scene=new TH.Scene();scene.background=new TH.Color(0x27303f);scene.fog=new
 {const pm=new TH.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.5}
 const cam=new TH.PerspectiveCamera(40,1,.1,100);
 scene.add(new TH.HemisphereLight(0xc8d4f0,0x40362c,.9));
-const sun=new TH.DirectionalLight(0xfff0d8,2.4);sun.position.set(5,9,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:30});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun,sun.target);
+const sun=new TH.DirectionalLight(0xfff0d8,2.4);sun.position.set(5,9,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:40});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun,sun.target);
 const rim=new TH.DirectionalLight(0x8aa8ff,1.3);rim.position.set(-6,5,-6);scene.add(rim);
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#4b5a44';g.fillRect(0,0,128,128);for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?'#526148':'#47553f';g.fillRect(i*32,j*32,32,32)}
  const t=new TH.CanvasTexture(c);t.wrapS=t.wrapT=TH.RepeatWrapping;t.repeat.set(30,30);t.magFilter=TH.NearestFilter;t.colorSpace=TH.SRGBColorSpace;const gr=new TH.Mesh(new TH.PlaneGeometry(120,120),new TH.MeshStandardMaterial({map:t,roughness:.95}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr)}
@@ -61,7 +61,7 @@ const STY=[
    B.w=w;B.tip=[0,0,1.18];B.base=[0,0,.2];return B}}];
 
 /* ---------- extra styles ---------- */
-const outline=(root,w=.035)=>{const ms=[];root.traverse(m=>{if(m.isMesh&&!m.userData.ol)ms.push(m)});for(const m of ms){const o=new TH.Mesh(m.geometry,OLM);o.userData.ol=1;o.scale.setScalar(1);o.onBeforeRender=()=>{};o.position.copy(m.position);o.rotation.copy(m.rotation);o.scale.copy(m.scale).multiplyScalar(1);o.userData.ol=1;o.renderOrder=-1;o.castShadow=false;m.parent.add(o);o.material=OLM}};
+const outline=(root,mat=OLM)=>{const ms=[];root.traverse(m=>{if(m.isMesh&&!m.userData.ol)ms.push(m)});for(const m of ms){const o=new TH.Mesh(m.geometry,OLM);o.userData.ol=1;o.scale.setScalar(1);o.onBeforeRender=()=>{};o.position.copy(m.position);o.rotation.copy(m.rotation);o.scale.copy(m.scale).multiplyScalar(1);o.userData.ol=1;o.renderOrder=-1;o.castShadow=false;m.parent.add(o);o.material=mat}};
 const OLM=new TH.ShaderMaterial({side:TH.BackSide,uniforms:{w:{value:.022}},vertexShader:`uniform float w;void main(){vec3 p=position+normal*w;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,fragmentShader:`void main(){gl_FragColor=vec4(.06,.05,.08,1.);}`});
 function sword(par,mat,gm,hm,len=.75){const w=J(par,0,-.06,0);add(w,new TH.CylinderGeometry(.035,.035,.22,8),hm,0,0,0).rotation.x=Math.PI/2;add(w,new RoundedBoxGeometry(.32,.07,.07,2,.03),gm,0,0,.13);add(w,new RoundedBoxGeometry(.11,.035,len,2,.016),mat,0,0,.17+len/2);add(w,new TH.ConeGeometry(.055,.14,4),mat,0,0,.24+len).rotation.x=Math.PI/2;return w}
 const steel=()=>new TH.MeshStandardMaterial({color:0xe2eaf4,metalness:1,roughness:.16}),goldM=()=>new TH.MeshStandardMaterial({color:0xe0b050,metalness:1,roughness:.28});
@@ -115,6 +115,74 @@ STY.push(
    for(const s of ['r','l']){add(B[s+'U'],ico(.1,1),cl,0,-.14,0).scale.set(.9,1.7,.9);add(B[s+'U'],ico(.13,0),cl2,0,.0,0).scale.set(1.1,.7,1.1);add(B[s+'L'],ico(.085,1),skin,0,-.13,0).scale.set(.9,1.7,.9);add(B[s+'H'],ico(.08,0),skin,0,-.05,0);
     add(B[s+'T'],ico(.12,1),pa,0,-.2,0).scale.set(.9,1.8,.9);add(B[s+'K'],ico(.1,1),bo,0,-.19,0).scale.set(.9,1.9,.9);add(B[s+'F'],ico(.1,0),bo,0,-.04,.06).scale.set(1,.6,1.6)}
    B.w=sword(B.rH,steel(),goldM(),bo,.72);B.tip=[0,0,1.05];B.base=[0,0,.2];return B}});
+
+/* ---------- game-genre styles ---------- */
+const cvTex=(w,h,fn,near=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new TH.CanvasTexture(c);if(near){t.magFilter=t.minFilter=TH.NearestFilter}t.colorSpace=TH.SRGBColorSpace;return t};
+const paint=(base,dark,light)=>cvTex(64,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,light);gr.addColorStop(.55,base);gr.addColorStop(1,dark);g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<70;i++){g.strokeStyle=Math.random()<.5?light+'55':dark+'55';g.lineWidth=1+Math.random()*3;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*20,y+(Math.random()-.5)*8);g.stroke()}},false);
+const psx=m=>{m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec2 res=vec2(170.,128.);vec4 q=gl_Position;q.xy=floor(q.xy/q.w*res+.5)/res*q.w;gl_Position=q;}')};return m};
+const ditherTex=(c1,c2)=>cvTex(16,16,(g)=>{for(let x=0;x<16;x++)for(let y=0;y<16;y++){g.fillStyle=((x+y)%2&&((x*7+y*3)%5<2))?c2:c1;g.fillRect(x,y,1,1)}});
+STY.push(
+ {name:'PS1 Retro',desc:'late-90s console look: few polygons, wobbly snapped vertices, tiny pixel textures',build(){const o={hipY:.86,torY:.04,headY:.7,shX:.3,shY:.62,uaL:.32,laL:.3,hipX:.12,thL:.42,shL:.4},B=rigBase(o);
+   const T=(a,b)=>psx(new TH.MeshLambertMaterial({map:ditherTex(a,b)})),skin=T('#c89070','#a87050'),jack=T('#6a5a3a','#4a3a24'),pants=T('#3a4a5a','#2a3440'),boot=T('#2a2018','#1a1410'),hair=T('#2a1a10','#3a2a18');
+   const face=psx(new TH.MeshLambertMaterial({map:cvTex(16,16,g=>{g.fillStyle='#c89070';g.fillRect(0,0,16,16);g.fillStyle='#2a1a10';g.fillRect(0,0,16,4);g.fillStyle='#fff';g.fillRect(3,7,3,2);g.fillRect(10,7,3,2);g.fillStyle='#204';g.fillRect(4,7,2,2);g.fillRect(11,7,2,2);g.fillStyle='#804030';g.fillRect(6,12,4,1)})}));
+   const cy=(r1,r2,h)=>new TH.CylinderGeometry(r1,r2,h,5);
+   add(B.tor,cy(.27,.2,.62),jack,0,.32,0).scale.z=.65;add(B.hips,cy(.22,.24,.22),pants,0,-.02,0).scale.z=.7;
+   add(B.head,new TH.BoxGeometry(.3,.34,.3),[skin,skin,hair,skin,face,hair],0,.18,0);add(B.head,new TH.BoxGeometry(.33,.1,.33),hair,0,.36,-.01);
+   for(const s of ['r','l']){add(B[s+'U'],cy(.08,.07,.32),jack,0,-.15,0);add(B[s+'L'],cy(.07,.055,.3),skin,0,-.14,0);add(B[s+'H'],new TH.BoxGeometry(.11,.11,.11),skin,0,-.05,0);
+    add(B[s+'T'],cy(.11,.09,.42),pants,0,-.2,0);add(B[s+'K'],cy(.09,.07,.4),pants,0,-.2,0);add(B[s+'F'],new TH.BoxGeometry(.14,.1,.28),boot,0,-.04,.05)}
+   const w=J(B.rH,0,-.06,0),bl=psx(new TH.MeshLambertMaterial({color:0xb0b8c0}));add(w,new TH.BoxGeometry(.05,.05,.22),boot,0,0,0);add(w,new TH.BoxGeometry(.28,.05,.05),T('#a08030','#806020'),0,0,.12);add(w,new TH.BoxGeometry(.08,.02,.75),bl,0,0,.52);
+   B.w=w;B.tip=[0,0,.9];B.base=[0,0,.2];return B}},
+ {name:'Hand-painted MMO',desc:'huge shoulders and hands, painted gradient textures, chunky heroic fantasy',build(){const o={hipY:.74,torY:.04,headY:.76,shX:.4,shY:.6,uaL:.3,laL:.28,hipX:.14,thL:.36,shL:.34},B=rigBase(o);
+   const Pm=(b,d,l)=>new TH.MeshToonMaterial({map:paint(b,d,l),gradientMap:ramp}),plate=Pm('#3a8a6a','#1a4a3a','#9af0c0'),gold=Pm('#d8a040','#7a4a10','#fff0a0'),leath=Pm('#7a4a2a','#3a2010','#c08a5a'),skin=Pm('#d89a70','#8a5a40','#ffd0b0'),fur=Pm('#e8e0d0','#8a8070','#ffffff');
+   add(B.tor,taper(.6,.64,.4,1.35,.8),plate,0,.34,0);add(B.tor,new TH.BoxGeometry(.66,.1,.44),gold,0,.07,0);add(B.tor,new TH.SphereGeometry(.12,8,6),gold,0,.38,.21).scale.z=.4;add(B.hips,taper(.5,.26,.34,1,1.1),leath,0,-.04,0);
+   add(B.tor,new TH.TorusGeometry(.26,.08,6,12),fur,0,.66,0).rotation.x=Math.PI/2;
+   add(B.head,new TH.SphereGeometry(.17,12,10),skin,0,.16,.0);add(B.head,new TH.SphereGeometry(.185,12,8,0,Math.PI*2,0,1.5),plate,0,.2,-.01);for(const x of [-1,1]){add(B.head,new TH.ConeGeometry(.05,.26,6),gold,x*.17,.32,0).rotation.z=-x*.7;add(B.head,new TH.BoxGeometry(.04,.025,.02),new TH.MeshBasicMaterial({color:0x101010}),x*.06,.17,.16)}
+   add(B.head,new TH.BoxGeometry(.16,.12,.08),Pm('#8a4a20','#4a2010','#c07040'),0,.04,.12);
+   for(const s of ['r','l']){const sx=s==='r'?-1:1;const pd=add(B[s+'U'],new TH.SphereGeometry(.24,10,8,0,Math.PI*2,0,1.7),plate,sx*.06,.04,0);pd.scale.set(1.1,.85,1);for(let i=0;i<3;i++)add(B[s+'U'],new TH.ConeGeometry(.05,.2,5),gold,sx*(.1+i*.05),.2-i*.02,(i-1)*.1).rotation.z=sx*-.5;
+    add(B[s+'U'],taper(.18,.3,.18,1,.9),leath,0,-.16,0);add(B[s+'L'],taper(.22,.3,.22,.8,1.25),plate,0,-.15,0);add(B[s+'H'],new TH.BoxGeometry(.22,.18,.22),gold,0,-.07,0);
+    add(B[s+'T'],taper(.24,.36,.24,1.1,.9),leath,0,-.17,0);add(B[s+'K'],taper(.24,.34,.26,.9,1.2),plate,0,-.17,0);add(B[s+'F'],new TH.BoxGeometry(.28,.14,.38),gold,0,-.04,.06)}
+   const w=J(B.rH,0,-.08,0);add(w,new TH.CylinderGeometry(.04,.04,.4,6),leath,0,0,.0).rotation.x=Math.PI/2;add(w,new TH.BoxGeometry(.06,.5,.34),Pm('#c0d8f0','#405a80','#ffffff'),0,0,.32);add(w,new TH.ConeGeometry(.08,.3,4),gold,0,0,.62).rotation.x=Math.PI/2;
+   B.w=w;B.tip=[0,.2,.4];B.base=[0,-.2,.3];return B}},
+ {name:'Anime Cel',desc:'big expressive eyes, two-tone cel shading, bright spiky hair',build(){const o={hipY:.68,torY:.04,headY:.6,shX:.24,shY:.5,uaL:.25,laL:.23,hipX:.1,thL:.33,shL:.33},B=rigBase(o);
+   const r2=new TH.DataTexture(new Uint8Array([120,120,120,255,255,255,255,255]),2,1,TH.RGBAFormat);r2.minFilter=r2.magFilter=TH.NearestFilter;r2.needsUpdate=true;const T=c=>new TH.MeshToonMaterial({color:c,gradientMap:r2});
+   const skin=T(0xffe0cc),top=T(0xf4f4f8),scarf=T(0xe02840),skirt=T(0x2a3a7a),hair=T(0x3ac8e8),boot=T(0x3a2a3a);
+   add(B.tor,new TH.CapsuleGeometry(.16,.24,6,12),top,0,.25,0).scale.z=.75;add(B.tor,new TH.TorusGeometry(.12,.05,8,14),scarf,0,.47,0).rotation.x=Math.PI/2;{const t=add(B.tor,new TH.BoxGeometry(.08,.3,.03),scarf,.08,.3,-.13);t.rotation.z=.2}
+   add(B.hips,new TH.CylinderGeometry(.16,.24,.24,10),skirt,0,-.04,0);
+   const eye=cvTex(64,64,g=>{g.fillStyle='#ffe0cc';g.fillRect(0,0,64,64);for(const x of [16,48]){g.fillStyle='#fff';g.beginPath();g.ellipse(x,36,9,12,0,0,7);g.fill();g.fillStyle='#2a6ad8';g.beginPath();g.ellipse(x,38,7,10,0,0,7);g.fill();g.fillStyle='#102040';g.beginPath();g.ellipse(x,39,4,6,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(x-5,31,4,4);g.fillStyle='#201018';g.fillRect(x-10,23,20,3)}g.fillStyle='#c05060';g.fillRect(30,54,5,2)},false);
+   const hd=add(B.head,new TH.SphereGeometry(.2,24,18),skin,0,.2,0);const fc=add(B.head,new TH.SphereGeometry(.201,24,18,Math.PI*.3,Math.PI*.4,Math.PI*.3,Math.PI*.42),new TH.MeshBasicMaterial({map:eye,transparent:false}),0,.2,0);fc.rotation.y=0;
+   add(B.head,new TH.SphereGeometry(.215,16,12,0,Math.PI*2,0,1.45),hair,0,.23,-.01);for(let i=0;i<9;i++){const a=(i/8-.5)*2.6,c=add(B.head,new TH.ConeGeometry(.06,.26,5),hair,Math.sin(a)*.16,.36-Math.abs(a)*.04,Math.cos(a)*.06-.06);c.rotation.set(-.6+Math.abs(a)*.2,0,-a*.55)}
+   for(let i=0;i<3;i++){const c=add(B.head,new TH.ConeGeometry(.05,.18,4),hair,(i-1)*.08,.33,.15);c.rotation.set(2.3,0,(i-1)*.3)}
+   for(const s of ['r','l']){add(B[s+'U'],new TH.CapsuleGeometry(.055,.17,4,8),top,0,-.11,0);add(B[s+'L'],new TH.CapsuleGeometry(.045,.17,4,8),skin,0,-.11,0);add(B[s+'H'],new TH.SphereGeometry(.055,10,8),skin,0,-.04,0);
+    add(B[s+'T'],new TH.CapsuleGeometry(.065,.22,4,8),skin,0,-.15,0);add(B[s+'K'],new TH.CapsuleGeometry(.062,.24,4,8),boot,0,-.16,0);add(B[s+'F'],new TH.BoxGeometry(.11,.08,.2),boot,0,-.03,.04)}
+   B.w=sword(B.rH,T(0xe8f4ff),T(0xffd040),boot,.62);{const m2=OLM.clone();m2.uniforms.w.value=.012;outline(B.root,m2)}B.tip=[0,0,.95];B.base=[0,0,.2];return B}},
+ {name:'Pixel Sprite 3D',desc:'3D model rendered to a tiny pixel sprite in a 3D world (HD-2D / Dead Cells technique)',sprite:1,build(){const B=STY[1].build();B.root.traverse(m=>m.layers.set(1));
+   const rt=new TH.WebGLRenderTarget(56,72,{magFilter:TH.NearestFilter,minFilter:TH.NearestFilter});const pl=new TH.Mesh(new TH.PlaneGeometry(1.9,2.45),new TH.MeshBasicMaterial({map:rt.texture,transparent:true,alphaTest:.5,side:TH.DoubleSide}));
+   pl.castShadow=true;pl.customDepthMaterial=new TH.MeshDepthMaterial({map:rt.texture,alphaTest:.5,depthPacking:TH.RGBADepthPacking});scene.add(pl);
+   const oc=new TH.OrthographicCamera(-.95,.95,1.225,-1.225,.1,30);oc.layers.set(1);B.sprite={rt,pl,oc};return B}},
+ {name:'Stylized Hero',desc:'smooth heroic proportions, glossy materials, gradient hair (modern battle-royale look)',build(){const o={hipY:.95,torY:.06,headY:.72,shX:.3,shY:.6,uaL:.31,laL:.29,hipX:.12,thL:.45,shL:.44},B=rigBase(o);
+   const Pm=(c,o2={})=>new TH.MeshPhysicalMaterial(Object.assign({color:c,roughness:.45,clearcoat:.3,sheen:.4},o2)),skin=Pm(0xc8865a,{roughness:.55}),jak=Pm(0xf0a020),dark=Pm(0x2a3040),pants=Pm(0x40506a),wht=Pm(0xf0f0f0);
+   const hairT=cvTex(4,64,(g)=>{const gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#ff4aa0');gr.addColorStop(1,'#6a2ad8');g.fillStyle=gr;g.fillRect(0,0,4,64)},false);
+   add(B.tor,new TH.CapsuleGeometry(.2,.32,8,16),jak,0,.34,0).scale.set(1.15,1,.75);add(B.tor,new TH.BoxGeometry(.3,.06,.05),dark,0,.4,.15);add(B.hips,new TH.CapsuleGeometry(.17,.08,6,12),pants,0,0,0).scale.set(1.1,1,.8);
+   add(B.head,new TH.SphereGeometry(.17,24,18),skin,0,.18,0).scale.set(.95,1.1,1);const hr=new TH.MeshPhysicalMaterial({map:hairT,roughness:.35,clearcoat:.6});
+   add(B.head,new TH.SphereGeometry(.18,20,14,0,Math.PI*2,0,1.55),hr,0,.23,-.02).scale.set(1,1.1,1.05);for(let i=0;i<5;i++){const c=add(B.head,new TH.CapsuleGeometry(.055,.16,4,8),hr,(i-2)*.06,.36,.05);c.rotation.set(.9,0,(i-2)*-.25)}
+   for(const x of [-1,1]){add(B.head,new TH.SphereGeometry(.032,12,8),wht,x*.06,.2,.15);add(B.head,new TH.SphereGeometry(.018,10,8),Pm(0x2a1a10,{roughness:.1}),x*.06,.2,.177);add(B.head,new TH.CapsuleGeometry(.009,.045,3,6),dark,x*.06,.25,.162).rotation.z=Math.PI/2+x*.2}
+   add(B.head,new TH.CapsuleGeometry(.009,.05,3,6),Pm(0x8a3a3a),0,.11,.168).rotation.z=Math.PI/2;add(B.head,new TH.SphereGeometry(.025,8,6),skin,0,.16,.17);
+   for(const s of ['r','l']){add(B[s+'U'],new TH.CapsuleGeometry(.075,.2,6,12),jak,0,-.15,0);add(B[s+'L'],new TH.CapsuleGeometry(.06,.2,6,12),skin,0,-.14,0);add(B[s+'H'],new TH.SphereGeometry(.07,12,10),dark,0,-.05,0);
+    add(B[s+'T'],new TH.CapsuleGeometry(.09,.3,6,12),pants,0,-.22,0);add(B[s+'K'],new TH.CapsuleGeometry(.075,.3,6,12),pants,0,-.22,0);add(B[s+'F'],new TH.CapsuleGeometry(.075,.16,6,12),wht,0,-.05,.07).rotation.x=Math.PI/2}
+   B.w=sword(B.rH,new TH.MeshPhysicalMaterial({color:0x60e0ff,emissive:0x2090c0,roughness:.2,clearcoat:1}),goldM(),dark,.8);B.tip=[0,0,1.1];B.base=[0,0,.2];return B}},
+ {name:'Dark ARPG',desc:'grim hooded rogue, dark worn leather and iron, glowing eyes and red rim light',build(){const o={hipY:.92,torY:.05,headY:.7,shX:.28,shY:.6,uaL:.31,laL:.29,hipX:.11,thL:.44,shL:.43},B=rigBase(o);
+   const S2=(c,o2={})=>new TH.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o2)),cloak=S2(0x2a2428),leath=S2(0x3a2a20),iron=S2(0x4a4c54,{metalness:.9,roughness:.45}),dk=S2(0x141214);
+   add(B.tor,taper(.44,.64,.28,1.15,.85),leath,0,.32,0);add(B.tor,new TH.BoxGeometry(.46,.06,.3),iron,0,.12,0);add(B.hips,taper(.4,.24,.26,1,1.1),dk,0,-.03,0);
+   for(const x of [-1,1])add(B.tor,new TH.BoxGeometry(.06,.6,.3),iron,x*.02,.34,0).rotation.z=x*.5;
+   const hood=add(B.head,new TH.ConeGeometry(.24,.5,7,1,true),cloak,0,.26,-.03);hood.material.side=TH.DoubleSide;add(B.head,new TH.SphereGeometry(.2,10,8),cloak,0,.18,-.05);add(B.head,new TH.SphereGeometry(.15,10,8),dk,0,.16,.04);
+   for(const x of [-1,1]){add(B.head,new TH.BoxGeometry(.04,.015,.02),new TH.MeshBasicMaterial({color:0xff3020}),x*.05,.18,.18);const gl=new TH.Sprite(new TH.SpriteMaterial({color:0xff3020,transparent:true,opacity:.6,blending:TH.AdditiveBlending,depthWrite:false}));gl.scale.set(.09,.05,1);gl.position.set(x*.05,.18,.2);B.head.add(gl)}
+   const cape=[];{let par=J(B.tor,0,.62,-.15);for(let i=0;i<6;i++){const seg=J(par,0,i?-.17:0,0);add(seg,new TH.BoxGeometry(.5+i*.05,.17,.03),cloak,0,-.085,0);cape.push(seg);par=seg}}B.cape=cape;
+   for(const s of ['r','l']){add(B[s+'U'],taper(.15,.32,.15,1,.9),leath,0,-.14,0);add(B[s+'U'],new TH.BoxGeometry(.22,.12,.2),iron,0,0,0);add(B[s+'L'],taper(.14,.3,.14,1,.8),iron,0,-.14,0);add(B[s+'H'],new TH.BoxGeometry(.11,.11,.11),dk,0,-.05,0);
+    add(B[s+'T'],taper(.18,.44,.19,1.1,.9),dk,0,-.21,0);add(B[s+'K'],taper(.15,.43,.16,1,.85),leath,0,-.21,0);add(B[s+'F'],new TH.BoxGeometry(.14,.1,.28),dk,0,-.04,.05)}
+   const w=J(B.rH,0,-.06,0);add(w,new TH.BoxGeometry(.05,.05,.22),leath,0,0,0);add(w,new TH.BoxGeometry(.22,.05,.05),iron,0,0,.12);add(w,taper(.08,.03,.7,1,1),S2(0x8a8e98,{metalness:1,roughness:.3}),0,0,.5);
+   const lr=new TH.PointLight(0xff3a20,1.2,3);lr.position.set(0,1.6,-.6);B.root.add(lr);
+   B.w=w;B.tip=[0,0,.86];B.base=[0,0,.2];return B}});
 /* ---------- animation ---------- */
 const REST={tor:[0,0,0],head:[0,0,0],rU:[0,0,.08],rL:[-.25,0,0],rH:[0,0,0],lU:[0,0,-.08],lL:[-.25,0,0],lH:[0,0,0],crouch:0,lunge:0,ry:0,rz:0,spin:0,roll:0,sq:1,lean:0};
 const P=o=>Object.assign({},REST,o);
@@ -135,11 +203,12 @@ const EASE={in:t=>t*t*t,out:t=>1-(1-t)**3,lin:t=>t,io:t=>t*t*(3-2*t)};
 const lerp=(a,b,t)=>a+(b-a)*t;
 function mix(A,B,t){const o={};for(const k in REST){const a=A[k],b=B[k];o[k]=Array.isArray(a)?[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)]:lerp(a,b,t)}return o}
 function sampleA(A,t){const K=A.keys;let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],k=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));return mix(a[1],b[1],(EASE[b[2]]||EASE.io)(k))}
+scene.traverse(o=>{if(o.isLight)o.layers.enable(1)});
 /* ---------- heroes ---------- */
 const FACE0=1.05,HX=i=>((i%4)-1.5)*3.4,HZ=i=>-Math.floor(i/4)*4.4;
 const HEROES=STY.map((st,i)=>{const B=st.build();scene.add(B.root);B.root.traverse(m=>{if(m.isMesh)m.castShadow=true});
  const dm=mkDummy();scene.add(dm.g);return {st,B,x:HX(i),z:HZ(i),face:FACE0,spd:0,ph:0,tt:Math.random()*5,act:null,q:null,dm,trail:mkTrail(i)}});
-function mkDummy(){const g=new TH.Group(),m=new TH.MeshToonMaterial({color:0x9a7448,gradientMap:ramp}),p=new TH.Group();g.add(p);
+function mkDummy(){const g=new TH.Group(),m=new TH.MeshLambertMaterial({color:0x4a2e16}),p=new TH.Group();g.add(p);
  add(g,new TH.CylinderGeometry(.06,.06,1.2,6),new TH.MeshStandardMaterial({color:0x6a4a2a,roughness:.9}),0,.6,0);add(p,new TH.BoxGeometry(.5,.6,.3),m,0,1.1,0);add(p,new TH.BoxGeometry(.34,.34,.34),m,0,1.6,0);add(p,new TH.BoxGeometry(.9,.12,.12),m,0,1.25,0);
  const tg=add(p,new TH.CircleGeometry(.12,16),new TH.MeshBasicMaterial({color:0xc03030}),0,1.15,.155);return {g,p,vx:0,vz:0,ax:0,az:0,flash:0,mats:[m]}}
 function mkTrail(i){const N=14,g=new TH.BufferGeometry(),pos=new Float32Array(N*6),col=new Float32Array(N*6);g.setAttribute('position',new TH.BufferAttribute(pos,3));g.setAttribute('color',new TH.BufferAttribute(col,3));const idx=[];for(let k=0;k<N-1;k++){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(idx);
@@ -152,7 +221,7 @@ function shock(x,z){const m=new TH.Mesh(new TH.RingGeometry(.4,.55,32),new TH.Me
 function updFx(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;const k=f.t/f.life;if(k>=1){scene.remove(f.m);FX.splice(i,1);continue}
  if(f.ring){const s=1+k*6;f.m.scale.set(s,s,s);f.m.material.opacity=1-k}else{f.v.y-=12*dt;f.m.position.addScaledVector(f.v,dt);if(f.m.position.y<.05){f.m.position.y=.05;f.v.y*=-.3}f.m.rotation.x+=dt*8;if(f.m.material.opacity!==undefined)f.m.material.opacity=1-k}}}
 /* ---------- state + input ---------- */
-const S={sel:-1,yaw:-.15,pitch:.42,dist:15,shake:0,stop:0,slow:1,frozen:false};
+const S={sel:-1,yaw:-.15,pitch:.5,dist:22,shake:0,stop:0,slow:1,frozen:false};
 const keys={};let stick=[0,0];
 addEventListener('keydown',e=>{keys[e.code]=1;const m={KeyJ:'atk',Space:'atk',KeyK:'spin',KeyL:'roll',KeyI:'jump'}[e.code];if(m){press(m);e.preventDefault()}});addEventListener('keyup',e=>keys[e.code]=0);
 const targets=()=>S.sel<0?HEROES:[HEROES[S.sel]];
@@ -205,9 +274,12 @@ function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/
 let lt=performance.now();
 function frame(now){const rdt=Math.min(.05,(now-lt)/1000);lt=now;let dt=rdt*S.slow;if(S.stop>0){S.stop-=rdt;dt*=.04}if(S.frozen)dt=0;
  HEROES.forEach((h,i)=>{h.B.root.visible=S.sel<0||S.sel===i;h.trail.m.visible=h.B.root.visible;stepHero(h,dt,i)});updFx(dt);
- S.shake=Math.max(0,S.shake-rdt*1.6);const sk=S.shake*S.shake*2,f=S.sel<0?{x:0,z:-2.2}:HEROES[S.sel],tx=f.x,tz=f.z,ty=1.0,cp=Math.cos(S.pitch),dist=S.sel<0?S.dist:S.dist*.62;
+ S.shake=Math.max(0,S.shake-rdt*1.6);const sk=S.shake*S.shake*2,f=S.sel<0?{x:0,z:-(Math.ceil(STY.length/4)-1)*2.2}:HEROES[S.sel],tx=f.x,tz=f.z,ty=1.0,cp=Math.cos(S.pitch),dist=S.sel<0?S.dist:S.dist*.62;
  cam.position.set(tx+Math.sin(S.yaw)*cp*dist+(Math.random()-.5)*sk,ty+Math.sin(S.pitch)*dist+(Math.random()-.5)*sk,tz+Math.cos(S.yaw)*cp*dist);cam.lookAt(tx,ty,tz);
- sun.position.set(tx+5,9,tz+4);sun.target.position.set(tx,0,tz);R.render(scene,cam);if(!S.noLoop)requestAnimationFrame(frame)}
+ sun.position.set(tx+5,9,tz+4);sun.target.position.set(tx,0,tz);
+ for(const h of HEROES){const sp=h.B.sprite;if(!sp)continue;sp.pl.visible=h.B.root.visible;if(!sp.pl.visible)continue;const c=new TH.Vector3(h.x,1.15,h.z),d=cam.position.clone().sub(c).setY(0).normalize();sp.pl.position.set(h.x,1.22,h.z);sp.pl.lookAt(cam.position.x,1.22,cam.position.z);
+  sp.oc.position.copy(c).addScaledVector(d,8).setY(1.15+2.2);sp.oc.lookAt(c.x,c.y,c.z);const bg=scene.background,fg=scene.fog;scene.background=null;scene.fog=null;R.setRenderTarget(sp.rt);R.setClearColor(0,0);R.clear();R.render(scene,sp.oc);R.setRenderTarget(null);scene.background=bg;scene.fog=fg}
+ R.render(scene,cam);if(!S.noLoop)requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* ---------- UI ---------- */
 const $=id=>document.getElementById(id);

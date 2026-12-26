@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.48 - Style lab: 6 common game art styles
+- Character style lab now has 14 styles. New: PS1 Retro (few polygons, snapped wobbly vertices, tiny dithered textures), Hand-painted MMO (huge pauldrons and hands, painted gradient textures), Anime Cel (big eyes, two-tone shading, thin ink outline), Pixel Sprite 3D (3D model rendered live to a tiny pixel sprite that still casts a shadow in the 3D world), Stylized Hero (smooth glossy heroic shapes, gradient hair, glowing blade), Dark ARPG (hooded rogue, worn leather and iron, glowing eyes, red rim light, cloak).
+- All share the combo, spin, roll and jump moves. Lab only.
 ## 0.6.47 - Style lab: 8 character styles
 - `dist/model-lab-blocky.html` now has 8 styles in a grid: Voxel, Chunky, Block Knight, plus new Bean (one glossy capsule body), Micro-Voxel (hundreds of tiny cubes), Clay (soft matte round shapes), Toon Outline (cel shading with ink outlines) and Faceted (flat-shaded low-poly gems). All share the same moves (combo, spin, roll, jump). Lab only.
 ## 0.6.46 - Old targeting back, blocky style lab
