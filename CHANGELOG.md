@@ -1,4 +1,8 @@
 # Changelog
+## 0.6.46 - Old targeting back, blocky style lab
+- Auto-targeting for melee and magic is back as it was before 0.6.45.
+- Melee swing speed is back to the original 0.55 s (Swiftness still speeds it up); the per-weapon slowdown from 0.6.33 is removed.
+- New `dist/model-lab-blocky.html` (source `client3d/lab/blocky.js`): three blocky hero styles side by side (Voxel cubes with pixel face, Chunky rounded chibi with shiny steel, Block Knight tapered low-poly plate with cape) and a new animation set: 3-hit combo with wind-ups and follow-through, jump smash with shockwave, spin attack, dodge roll, jump, plus smear trails, hit-stop, squash and stretch, camera shake and training dummies that wobble when hit. Lab only, not in the game yet.
 ## 0.6.45 - Creator fixes, no auto-targeting
 - Changing the look no longer flashes the old blocky model: your current hero stays on screen until the new hair/body is ready. Your choice now jumps to the front of the build queue, and all hair styles are pre-built in the background when the creator opens.
 - The creator preview never shows the helmet, so you can see the hair. New "Show helmet" toggle in the creator hides the helmet in game too (synced online).

@@ -276,18 +276,16 @@ const actorsList=()=>[...bots,...guards,...npcs,...netRem()];
 let wardT=0;
 function wardMsg(){if(clock>wardT){wardT=clock+1.5;toast('🛡️ The town ward forbids fighting monsters here','#9cf')}}
 /* melee swing time: base 1.1s (2x slower than before), scaled by weapon type + damage so a dagger is quicker than a Titan Axe */
-function meleeCd(){const id=String(eqId('w')||''),w=ITEMS[id],atk=w?(w.atk||0):0;let b=1;
- if(!w)b=.8;else if(/^dagger/.test(id))b=.7;else if(/^sword/.test(id))b=.95;else if(/^spear|^anc_spear/.test(id))b=1.05;else if(/^mace/.test(id))b=1.2;else if(/^great/.test(id))b=1.5;else if(/axe/.test(id))b=1.25;else if(w.mag)b=1.1;
- return 1.1*(b+atk*.008)/(1+Math.min(.6,G().aspd/100))}
+function meleeCd(){return .55/(1+Math.min(.6,G().aspd/100))}
 function playerAttack(){if(P.dead||P.cd>0)return;if(inFireZone(P.x,P.y)){P.chase=null;P.cd=.4;toast('🔥 Peace by the campfire: no fighting while the wood burns','#ffb84a');return}let t=null;
  if(P.chase&&!P.chase.dead&&Math.hypot(AX(P.chase)-P.x,AY(P.chase)-P.y)<1.9)t=P.chase;
- if(!t)t=frontEnemy(1.7);
+ if(!t)t=nearestEnemy(1.7);
  if(t&&ESPEC[t.t]&&!ESPEC[t.t].pass&&safeAt(P.x,P.y)){P.chase=null;wardMsg();return}
- if(!t){let bd=1.7;for(const a of actorsList()){if(a.dead||(!stance&&!isCrim(a))||!inFront(AX(a),AY(a),1.7))continue;const d=Math.hypot(AX(a)-P.x,AY(a)-P.y);if(d<bd){bd=d;t=a}}}
+ if(!t){let bd=1.7;for(const a of actorsList()){if(a.dead||(!stance&&!isCrim(a)))continue;const d=Math.hypot(AX(a)-P.x,AY(a)-P.y);if(d<bd){bd=d;t=a}}}
  if(t&&!ESPEC[t.t]&&(inFireZone(P.x,P.y)||inFireZone(AX(t),AY(t)))){P.chase=null;toast('🔥 No fighting by the fire','#ffb84a');return}
  stopAct();
  if(!t){P.cd=meleeCd();P.swing=.25;netAct('swing');sfx('miss');return}
- const tx=AX(t),ty=AY(t);P.cd=meleeCd();P.swing=.25;netAct('swing');
+ const tx=AX(t),ty=AY(t),dx=tx-P.x,dy=ty-P.y;P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:1):(dy>0?0:3);P.cd=meleeCd();P.swing=.25;netAct('swing');
  const hit=Math.random()<clamp(.78+lv('melee')*.01,.78,.97);
  if(!hit){fl(tx,ty-.7,'Miss','#aaa');sfx('miss');if(!t.act)gainXp('melee',1);return}
  const crit=Math.random()<.08+lv('agility')*.002+G().crit/100;let d=(1+lv('melee')*.55+(W_().atk||0))*rnd(.8,1.2);if(crit)d*=2;d=Math.max(1,Math.round(d));
@@ -314,7 +312,8 @@ function spellHit0(p,e0){const sp=SPELLS[p.sp],col=spCol(sp),hit=new Set([e0]);i
  if(sp.aoe)spellAoe(p,hit);
  if(sp.chain){let from=e0;for(let k=0;k<sp.chain;k++){let best=null,bd=5.5;for(const e of E){if(e.dead||hit.has(e))continue;const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e}}if(!best)break;
   fxs.push({k:'line',x:from.x,y:from.y-.4,x2:best.x,y2:best.y-.4,life:.3,max:.3,c:col});const d2=Math.round(p.dmg*.7);hurtEnemy(best,d2);fl(best.x,best.y-.7,d2,col);applyFx(best,sp,d2);hit.add(best);gainXp('magic',2);from=best}}}
-function castBolt(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(safeAt(P.x,P.y))return wardMsg();if(inFireZone(P.x,P.y))return toast('🔥 Peace by the campfire: no attack magic while the wood burns','#ffb84a');const tier=spellTier(),sp=SPELLS[tier],cost=4+tier*2;if(P.dead||CD.bolt>0)return;if(tier===10&&!P.dev&&chkCd>0)return toast('🐔 Curse recharging: '+Math.ceil(chkCd)+'s','#6af');if(P.mp<cost)return toast('Not enough mana','#6af');const t=frontEnemy(8+tier*.3);const fv=faceV();let vx=fv[0],vy=fv[1];
+function castBolt(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(safeAt(P.x,P.y))return wardMsg();if(inFireZone(P.x,P.y))return toast('🔥 Peace by the campfire: no attack magic while the wood burns','#ffb84a');const tier=spellTier(),sp=SPELLS[tier],cost=4+tier*2;if(P.dead||CD.bolt>0)return;if(tier===10&&!P.dev&&chkCd>0)return toast('🐔 Curse recharging: '+Math.ceil(chkCd)+'s','#6af');if(P.mp<cost)return toast('Not enough mana','#6af');const t=nearestEnemy(8+tier*.3);let a=DIR[P.dir],vx=a[0],vy=a[1];
+ if(t){const d=Math.hypot(t.x-P.x,t.y-P.y);vx=(t.x-P.x)/d;vy=(t.y-P.y)/d;P.dir=Math.abs(vx)>Math.abs(vy)?(vx>0?2:1):(vy>0?0:3)}
  if(!P.dev&&lv('magic')<spReq(tier))return toast(sp.n+' needs Magic '+spReq(tier),'#6af');if(fizzle(spReq(tier))){P.mp-=Math.ceil(cost/2);CDM.bolt=.7;CD.bolt=.7;return}if(tier===10)chkCd=120;P.mp-=cost;CDM.bolt=(.9+tier*.04)/(1+Math.min(.5,lv('magic')*.005)+Math.min(.6,G().cast/100));CD.bolt=CDM.bolt;P.swing=.25;netAct('bolt',tier);if(typeof spImpact==='function')spImpact(tier,P.x,P.y-.3,.35);proj.push({x:P.x,y:P.y-.3,vx:vx*(sp.spd||9),vy:vy*(sp.spd||9),dmg:Math.round((3+lv('magic')*.9+(W_().mag||0))*rnd(.9,1.15)*(sp.dm||1)),life:1.1*9/(sp.spd||9)+.1,own:'p',sp:tier,sz:3+tier*.5});if(t)gainXp('magic',2+tier);sfx('bolt')}
 function castMend(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(CD.mend>0||P.dead)return;if(lv('magic')<5)return toast('Mend unlocks at Magic 5','#6af');const tier=spellTier(),cost=8+tier;if(P.mp<cost)return toast('Not enough mana','#6af');if(P.hp>=maxHp())return;
  P.mp-=cost;CD.mend=2/(1+Math.min(.6,G().cast/100));const h=Math.round(10+lv('magic')*1.5),col=spCol(SPELLS[tier]);P.hp=Math.min(maxHp(),P.hp+h);if(tier>=2)P.hot={left:5,per:2+tier*.9};gainXp('magic',8);gainXp('vitality',3);fl(P.x,P.y-.8,'+'+h,'#6f6');burst(P.x,P.y-.4,col,12+tier*3);fxs.push({k:'ring',x:P.x,y:P.y,r:1.2+tier*.15,life:.5,max:.5,c:col});sfx('heal')}
