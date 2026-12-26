@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.47 - Style lab: 8 character styles
+- `dist/model-lab-blocky.html` now has 8 styles in a grid: Voxel, Chunky, Block Knight, plus new Bean (one glossy capsule body), Micro-Voxel (hundreds of tiny cubes), Clay (soft matte round shapes), Toon Outline (cel shading with ink outlines) and Faceted (flat-shaded low-poly gems). All share the same moves (combo, spin, roll, jump). Lab only.
 ## 0.6.46 - Old targeting back, blocky style lab
 - Auto-targeting for melee and magic is back as it was before 0.6.45.
 - Melee swing speed is back to the original 0.55 s (Swiftness still speeds it up); the per-weapon slowdown from 0.6.33 is removed.
