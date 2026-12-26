@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Model Lab - Hand-painted MMO</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#27303f;font-family:system-ui,sans-serif;color:#e8dcc0;touch-action:none;user-select:none}#c{position:fixed;inset:0;width:100%;height:100%}
+#top{position:fixed;top:8px;left:0;right:0;text-align:center;pointer-events:none}#top b{color:#ffb84a;letter-spacing:2px}#stdesc{font-size:12px;opacity:.8;margin-top:4px}
+#styles{position:fixed;top:52px;flex-direction:column;align-items:center;left:0;right:0;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.bt{border:2px solid #ffb84a88;background:#161b28cc;color:#ffd9a0;border-radius:12px;font-size:14px;padding:8px 11px;touch-action:manipulation}.bt.on{background:#ff8a2a;color:#220}
+#acts{position:fixed;right:12px;bottom:24px;display:grid;grid-template-columns:auto auto;gap:8px}#bA{grid-column:span 2;height:70px;font-size:26px;background:#a02818cc}
+#js{position:fixed;left:22px;bottom:30px;width:120px;height:120px;border-radius:50%;background:#161b28aa;border:2px solid #ffb84a66}#kn{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#ffb84acc;pointer-events:none}
+#help{position:fixed;left:10px;top:160px;font-size:11px;opacity:.65;line-height:1.5;pointer-events:none}</style></head><body>
+<canvas id="c"></canvas><div id="top"><b>MODEL LAB · HAND-PAINTED MMO</b><div id="stdesc"></div></div>
+<div id="styles"></div>
+<div id="help">Attack: J / Space (tap again to chain; each class has its own moves)<br>Spin: K · Dodge roll: L · Jump: I<br>Pick a style to walk: WASD / stick, Shift = run<br>Drag = rotate camera · wheel = zoom</div>
+<div id="acts"><button class="bt" id="bSpin">🌀 Spin</button><button class="bt" id="bRoll">🤸 Roll</button><button class="bt" id="bJump">⤴️ Jump</button><button class="bt" id="bSlow">🐢 Slow-mo</button><button class="bt" id="bA">⚔️ Combo</button></div>
+<div id="js"><div id="kn"></div></div><script>/*BUNDLE*/</script></body></html>

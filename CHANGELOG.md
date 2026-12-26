@@ -1,4 +1,10 @@
 # Changelog
+## 0.6.49 - Hand-painted MMO lab
+- New `dist/model-lab-painted.html` (source `client3d/lab/painted.js`) focused on the hand-painted MMO style.
+- Painted look: every material gets a procedurally painted texture (light-to-dark gradient, brush strokes; separate metal, leather, fur, wood, hair and skin styles), a painted-light shader that keeps shadows colourful, a warm rim light and pulsing enchant glow. Painted faces with eyes, brows, nose and mouth per race.
+- 8 class heroes: Warrior (greatsword), Paladin (hammer + shield, full helm with plume), Mage (glowing staff, circlet, robe), Rogue (hood, mask, twin daggers), Orc Berserker (fur, war paint, double axe), Elf Ranger (bow, ponytail, pack), Dwarf Defender (braided beard, horned helm, hammer + shield), Valkyrie (braid, spiked pauldrons, sword).
+- Armour tiers T1 Recruit, T2 Mercenary, T3 Knight, T4 Champion (gilded, spiked, glowing) and T5 Legendary (runic plate with aura).
+- Class moves: two-handed cleaves, staff spell with flying orb, bow draw and arrow, twin-dagger stabs and cross slash, plus the sword combo, spin, roll and jump; star-burst hit effects coloured by the weapon's glow. Lab only.
 ## 0.6.48 - Style lab: 6 common game art styles
 - Character style lab now has 14 styles. New: PS1 Retro (few polygons, snapped wobbly vertices, tiny dithered textures), Hand-painted MMO (huge pauldrons and hands, painted gradient textures), Anime Cel (big eyes, two-tone shading, thin ink outline), Pixel Sprite 3D (3D model rendered live to a tiny pixel sprite that still casts a shadow in the 3D world), Stylized Hero (smooth glossy heroic shapes, gradient hair, glowing blade), Dark ARPG (hooded rogue, worn leather and iron, glowing eyes, red rim light, cloak).
 - All share the combo, spin, roll and jump moves. Lab only.
