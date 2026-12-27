@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.51 - Painted lab: hammer orientation
+- Hammer heads turned 90 degrees to stand upright across the haft (striking faces front and back), matching the blades and axes; the swing trail follows the new head.
 ## 0.6.50 - Painted lab: weapon orientation
 - Swords, greatswords and daggers are turned 90 degrees so the blade stands edge-up (flat side facing sideways) instead of lying flat; cross-guards turned to match.
 - Double-axe heads now stand vertical along the haft.

@@ -84,8 +84,8 @@ function weapon(B,kind,o={}){const glow=o.glow,bl=pm(o.blade||'steel','metal',{g
  if(kind==='axe2'){add(W,new TH.CylinderGeometry(.045,.05,1.5,8),pm('wood','wood'),0,0,.35).rotation.x=Math.PI/2;
   for(const s of [1,-1]){const sh=new TH.Shape();sh.moveTo(0,.08);sh.quadraticCurveTo(.25,.2,.42,.38);sh.quadraticCurveTo(.5,0,.42,-.38);sh.quadraticCurveTo(.25,-.2,0,-.08);const g=new TH.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:true,bevelSize:.015,bevelThickness:.015,bevelSegments:1});g.translate(0,0,-.025);g.rotateX(Math.PI/2);g.rotateZ(Math.PI/2);if(s<0)g.scale(1,-1,1);add(W,g,bl,0,s*.03,.95)}
   add(W,new TH.CylinderGeometry(.07,.07,.2,8),gd,0,0,.95).rotation.x=Math.PI/2;add(W,new TH.ConeGeometry(.05,.2,6),gd,0,0,1.15).rotation.x=Math.PI/2;tip=[0,.4,.95];base=[0,.05,.95];gl([0,0,.95],1.2)}
- if(kind==='hammer'){add(W,new TH.CylinderGeometry(.04,.04,1.0,8),pm('wood','wood'),0,0,.3).rotation.x=Math.PI/2;add(W,RB(.26,.26,.42,.05),pm(o.blade||'steel','metal',{glow}),0,0,.82).rotation.y=Math.PI/2;
-  for(const s of [-1,1])add(W,RB(.3,.3,.06,.02),gd,s*.23,0,.82).rotation.y=Math.PI/2;add(W,new TH.SphereGeometry(.07,8,6),gd,0,0,-.2);tip=[0,.15,.82];base=[0,-.15,.82];gl([0,0,.82],1.1)}
+ if(kind==='hammer'){add(W,new TH.CylinderGeometry(.04,.04,1.0,8),pm('wood','wood'),0,0,.3).rotation.x=Math.PI/2;add(W,RB(.26,.44,.26,.05),pm(o.blade||'steel','metal',{glow}),0,0,.82);
+  for(const s of [-1,1])add(W,RB(.3,.06,.3,.02),gd,0,s*.24,.82);add(W,new TH.SphereGeometry(.07,8,6),gd,0,0,-.2);tip=[0,.26,.82];base=[0,-.26,.82];gl([0,0,.82],1.1)}
  if(kind==='staff'){add(W,new TH.CylinderGeometry(.035,.045,1.7,8),pm('wood','wood'),0,0,.25).rotation.x=Math.PI/2;const hd=J(W,0,0,1.15);
   for(let i=0;i<4;i++){const a=i/4*6.28,c=add(hd,new TH.ConeGeometry(.04,.28,5),gd,Math.cos(a)*.08,Math.sin(a)*.08,.08);c.rotation.set(Math.PI/2-Math.sin(a)*.5,0,0);c.rotation.y=Math.cos(a)*.5}
   const orb=add(hd,new TH.IcosahedronGeometry(.11,1),new TH.MeshBasicMaterial({color:glow||0x60c0ff}),0,0,.16);pulse.push(orb);const sp=glowSprite(glow||0x60c0ff,.8);sp.position.set(0,0,.16);hd.add(sp);pulse.push(sp);tip=[0,0,1.33];base=[0,0,1.1]}
