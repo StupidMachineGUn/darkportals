@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {genBody,genHead,mkRig,geoFrom,cacheGet,cachePut} from './sculpt.js';
 import SCW_SRC from './sculpt.worker.str.js';
+import {heroLook,makeHero,disposeHero,adopt,stepGameHero} from './hero3d.js';
 /* Dark Portals 3D renderer (optional). Reads the game's state (map, objs, buildings, E, P ...) and draws it with code-made graphics.
    Slice 1: ground, props, buildings, player body, ~25 mobs (other types fall back to their 2D sprite as a billboard), overlay labels. */
 const G=window.G3;
@@ -431,8 +432,6 @@ function mkSculpt(lk){const K=scKeys(lk),F=(lk.sex|0)===1,rg=mkRig(lk.sex|0,fals
  B.hand=new TH.Group();B.hand.position.set(0,-.07,.02);rg.ARM[1].hd.add(B.hand);
  if(lk.cape){const c=new TH.Mesh(new TH.BoxGeometry(.46,.78,.03),M({color:hexOf(lk.cape,'#5a2a1c'),side:TH.DoubleSide}));c.position.set(0,.3,-.2);c.rotation.x=.12;c.castShadow=true;rg.spine.add(c)}
  return {g:grp,root:rg.root,B,s:1,hy:1.08,sculpt:1}}
-function mkHeroActor(look){const h=(!look.lite&&scReady(look))?mkSculpt(look):mkHuman(look);const s=new TH.Group();s.add(h.g);return {g:s,h,wk:null}}
-function playerLook(){const et=eqTint(),al=armLv(eqId('a')),ap=(P&&P.app)||{};return {lite:qLv===0,sex:ap.sx|0,hs:ap.hs!=null?ap.hs:5,skin:ap.sk||'#d9a47e',hair:ap.hc||'#3a2a1a',beard:!!ap.bd,shirt:et.ta?shade(et.ta,.7):'#d8d0c4',pants:'#a89a7c',armc:ARMC[al]||'#8d98a4',arm:al,helm:(ap.nh||G.ccs)?0:eqTier('h'),boots:eqTier('b'),cape:'#5a2a1c'}}
 function setWeapon(a,wid,wt,en){const kind=artWeap(wid);const k=kind+'|'+wt+'|'+wid+'|'+(en?encCol(en):0);if(a.wk===k)return;a.wk=k;if(a.wm){a.h.B.hand.remove(a.wm)}if(kind==='none'){a.wm=null;return}a.wm=wModel(kind,wt,wid,en);a.h.B.hand.add(a.wm);a.kind=kind}
 /* far mobs: one instanced mesh of tinted capsules */
 let MK=null,mkN=0;const mkCol=new Map(),_m4=new TH.Matrix4(),_sc=new TH.Vector3(),_q0=new TH.Quaternion();
@@ -549,6 +548,12 @@ function ldTick(dt){if(!ld)return false;if(ld.ph===2)return false;const rn=perfo
   if(ld.fr>40&&((jobs.length===0&&chunks.size>0&&ld.t>3.2&&!(SCQ.length||SCP.size))||ld.t>40)){ld.ph=1;ld.t=0;document.getElementById('ld3b').style.width='100%'}return true}
  if(ld.ph===1){if(ld.t>.5){ld.d.style.pointerEvents='none';ld.d.style.opacity='0';ld.ph=2;const d=ld.d;setTimeout(()=>d.remove(),2600)}return true}
  return false}
+let ME=null,fpsEl=null,fpsN=0,fpsT=0;
+function fpsTick(now){let on=false;try{on=localStorage.getItem('dp.fps')==='1'}catch(e){}
+ if(!on){if(fpsEl){fpsEl.remove();fpsEl=null}return}
+ if(!fpsEl){fpsEl=document.createElement('div');fpsEl.id='fps3';fpsEl.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 36px);transform:translateX(-50%);z-index:40;pointer-events:none;background:#000a;color:#9f9;font:12px monospace;padding:2px 8px;border-radius:8px;white-space:nowrap';document.body.appendChild(fpsEl);fpsN=0;fpsT=now}
+ fpsN++;if(now-fpsT>=1000){fpsEl.textContent=Math.round(fpsN*1000/(now-fpsT))+' fps · '+QS[qLv].n+' · '+R.info.render.calls+' draws';fpsN=0;fpsT=now}}
+G.fpsOn=()=>{try{return localStorage.getItem('dp.fps')==='1'}catch(e){return false}};G.setFps=v=>{try{localStorage.setItem('dp.fps',v?'1':'0')}catch(e){}if(!v&&fpsEl){fpsEl.remove();fpsEl=null}};
 function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/1000||.016);G.lt=now;G.fr=(G.fr|0)+1;if(!ld)ldStart();ldTick(dt);scTick();
  if(!ready)return;
  /* auto quality from the real frame time */
@@ -562,10 +567,12 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  sun.position.set(cam.x-9,14,cam.y+6);sun.target.position.set(cam.x,0,cam.y);
  R.shadowMap.autoUpdate=false;sun.shadow.camera.left=-14*q.sight;sun.shadow.camera.right=14*q.sight;sun.shadow.camera.top=14*q.sight;sun.shadow.camera.bottom=-14*q.sight;sun.shadow.camera.updateProjectionMatrix();if(!(G.fr&1))R.shadowMap.needsUpdate=true;
  uPl.value.set(P.x,0,P.y);
- /* player */
- if(P&&!P.inside){const lk=playerLook(),ks=lk.shirt.replace(/[0-9a-f]{2}/gi,h=>parseInt(h,16)>>5)+lk.armc+lk.arm+lk.helm+lk.boots+lk.sex+lk.hs+lk.skin+lk.hair+lk.beard+(!lk.lite&&scReady(lk)?'S':'');let A=ACT.get(P),ky=0;if(A&&A.ks!==ks&&!(A.h.sculpt&&!lk.lite&&!scReady(lk))){ky=A.yaw;scene.remove(A.g);disposeActor(A);ACT.delete(P);A=null}if(!A){A=addActor(P,()=>mkHeroActor(lk));A.ks=ks;A.px=P.x;A.py=P.y;A.yaw=ky}A.seen=T0;
-  A.g.position.set(P.x,0,P.y);const sw=P.swing>0?1-P.swing/.25:0;A.turn=9;faceUpdate(A,P,dt,P.swing>0?P:null);if(P.swing>0){const v=DIR[P.dir|0];A.yaw=Math.atan2(v[0],v[1]);A.g.rotation.y=A.yaw}
-  setWeapon(A,eqId('w'),wTier(eqE('w')),(eqE('w')||{}).ench);poseHuman(A.h,t,A.mv,sw,A.kind);weaponFx(A,t);A.g.rotation.z=P.dead?1.4:0}
+ /* player: the hand-painted hero */
+ if(P&&!P.inside){const lk=heroLook(qLv===0),key=JSON.stringify(lk);
+  if(!ME||ME.key!==key){const old=ME;ME=makeHero(scene,lk);if(old){adopt(ME,old);disposeHero(old)}}
+  ME.space.visible=true;if(ME.trail)ME.trail.m.visible=true;stepGameHero(ME,now);
+  if(ME.wm)weaponFx({wm:ME.wm},t)}
+ else if(ME){ME.space.visible=false;if(ME.trail)ME.trail.m.visible=false}
  const near=(o)=>{const dx=o.x-cam.x,dy=o.y-cam.y;return dx*dx+dy*dy<sg2};
  const human2=(o,col,extra={})=>{const ox=extra.ox||0,oy=extra.oy||0;if(extra.pl){const kk=[extra.sex,extra.hs,extra.hair,extra.skin,col,extra.arm,extra.helm,extra.boots,extra.beard,qLv>0].join()+(qLv>0&&scReady({sex:extra.sex|0,hs:extra.hs|0,arm:extra.arm|0,helm:extra.helm|0,boots:extra.boots|0,beard:extra.beard})?'S':''),a0=ACT.get(o);if(a0&&a0.plk!==kk&&!(a0.h.sculpt&&!kk.endsWith('S'))){scene.remove(a0.g);disposeActor(a0);ACT.delete(o)}extra._k=kk}const sdv=(()=>{const n=String(o.name||o.id||col||'');let h=7;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))|0;return Math.abs(h)})();const a=addActor(o,()=>{const pl=extra.pl,plk=pl?{sex:extra.sex|0,hs:extra.hs!=null?extra.hs:0,hair:extra.hair||'#3a2a1a',skin:extra.skin,shirt:col,pants:'#a89a7c',arm:extra.arm|0,armc:extra.armc,helm:extra.helm|0,boots:extra.boots|0,beard:extra.beard}:null;if(pl&&qLv>0&&scReady(plk)){const h=mkSculpt(plk);const s=new TH.Group();s.add(h.g);return {g:s,h,wk:null}}const h=mkHuman({seed:sdv,sex:extra.sex|0,hs:pl?extra.hs:undefined,lite:qLv===0,beard:!pl&&sdv%7===0,hat:pl?'':['','','cap','hood','straw','wizard'][sdv%6],apron:(!pl&&sdv%5===0)?'#e8e0d0':null,shirt:col,pants:'#3a3226',hair:extra.hair||'#3a2a1a',arm:extra.arm||0,skin:extra.skin});const s=new TH.Group();s.add(h.g);return {g:s,h,wk:null}});if(extra._k)a.plk=extra._k;a.g.position.set(o.x+ox,0,o.y+oy);a.turn=5;faceUpdate(a,o,dt,o);if(extra.wid)setWeapon(a,extra.wid,extra.wt||0,extra.en);poseHuman(a.h,t+(o.ph||0),a.mv,o.sw>0?1-o.sw/.25:(o.swing>0?1-o.swing/.25:0),a.kind);weaponFx(a,t);return a};
  for(const n of npcs)if(!n.dead&&near(n))human2(n,n.col||'#6a5a3a',{wid:n.sw>0?'sword0':null,ox:.5,oy:.9});
@@ -586,7 +593,7 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  for(const [o,e] of objM){for(const m of e.an){if(m.userData.fl!==undefined){const k=1+Math.sin(t*14+m.userData.fl*2)*.14+Math.random()*.08;m.scale.set(1/k*.9+.1,k,1/k*.9+.1);m.rotation.y+=dt*3}if(m.userData.pulse)m.material.opacity=.45+.2*Math.sin(t*4)}}
  nightUpdate();
  updHaz(t);updDrops(t);drawSpells(dt,t);lightPass();
- R.render(scene,cam3)}
+ R.render(scene,cam3);fpsTick(now)}
 /* ------------ labels / screen projection ------------ */
 const _p=new TH.Vector3();
 function projH(x,y,h){_p.set(x,h||0,y).project(cam3);return [(_p.x*.5+.5)*cv.width,(-_p.y*.5+.5)*cv.height]}
@@ -604,7 +611,8 @@ G.hOf=e=>{const d=MOB[e.t];if(!d||e.chk>0||e.cx)return 2.2;const k=d[0],sc=(d[1]
  if(on&&sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}G.q=q}
 G.setQ=(v)=>{qSel=v;try{localStorage.setItem('dp.g3q',v)}catch(e){}qLv=v==='auto'?2:Math.max(0,['low','med','high'].indexOf(v));qCap=2;qT=performance.now();chunkRebuildAll();applyQ()};
 G.qName=()=>qSel==='auto'?'Auto ('+QS[qLv].n+')':QS[qLv].n;G.qSel=()=>qSel;
-G.cc=(on)=>{G.ccs=on?{a:.4}:null;if(on&&qLv>0){const ap=(P&&P.app)||{};for(const sx of [ap.sx|0,1-(ap.sx|0)])for(let h=0;h<9;h++)for(const bd of sx?[0]:[0,1]){scReq('h|'+sx+'|'+h+'|'+bd)}for(const sx of [0,1])scReq('b|'+sx+'|'+ARM_STYLE(armLv(eqId('a')))+'|'+(eqTier('b')>=3?1:0))}return 0};G.dbg=()=>({ks:ACT.get(P)&&ACT.get(P).ks,pl:JSON.stringify(playerLook()),yaw:ACT.get(P)?ACT.get(P).yaw:null,swing:P.swing,bt:[...chunks.values()].map(c=>c.batch?c.batch.list.length:(c.nob?"n":"-")).join(","),ch:chunks.size,kids:scene.children.length,cam:cam3.position.toArray(),sr:sightR,q:qLv,fog:[scene.fog.near,scene.fog.far],far:cam3.far,hemi:hemi.intensity,exp:R.toneMappingExposure});
+G.cc=(on)=>{G.ccs=on?{a:.4}:null;return 0};G.dbg=()=>({ks:ME&&ME.key,pl:JSON.stringify(playerLook()),yaw:ME?ME.face:null,swing:P.swing,bt:[...chunks.values()].map(c=>c.batch?c.batch.list.length:(c.nob?"n":"-")).join(","),ch:chunks.size,kids:scene.children.length,cam:cam3.position.toArray(),sr:sightR,q:qLv,fog:[scene.fog.near,scene.fog.far],far:cam3.far,hemi:hemi.intensity,exp:R.toneMappingExposure});
+G.hero=()=>ME;G.info=()=>({calls:R.info.render.calls,tris:R.info.render.triangles,q:QS[qLv].n});
 G.lights=()=>({hemi,sun,scene,R,LP});
 G.lineup=(list,x,y)=>{G._lu&&G._lu.forEach(g=>scene.remove(g));G._lu=list.map((o,i)=>{const h=mkHuman(o);h.g.position.set(x+(i%4)*1.7,0,y+Math.floor(i/4)*2.4);h.g.rotation.y=.5;scene.add(h.g);const fa={h};if(o.wid){setWeapon(fa,o.wid,o.wt||0,o.en);G._lf=G._lf||[];G._lf.push(fa)}poseHuman(h,0,false,0,fa.kind||'');return h.g})};
 G.lineupFx=t=>{(G._lf||[]).forEach(a=>weaponFx(a,t))};

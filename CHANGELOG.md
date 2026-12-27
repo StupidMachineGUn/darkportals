@@ -1,4 +1,11 @@
 # Changelog
+## 0.6.54 - Hand-painted hero in the game (graphics stage 1)
+- Your own hero now uses the hand-painted MMO look from the lab: creator look, armour (5 looks, coloured by armour), helmet, boots, weapon model and glow (tier, enchant, element).
+- New motion: guard stances, three-swing combos timed to the swing speed (also while running), casting and healing with the free hand, jump, death fall, run, cloth cape.
+- Kit and animation moved to `client3d/painted_kit.js`, shared with the lab. Parts are merged per material.
+- Low quality: lighter model, no cape, trail or glows.
+- FPS counter switch in the options.
+- Other players, NPCs and mobs are unchanged (later stages).
 ## 0.6.53 - Handover for the graphics conversion
 - Added `CLAUDE.md`, `docs/HANDOFF.md` (goal, decisions, code map, 6-stage plan) and `tools/shots/` (screenshot and stress-test tools). No game changes.
 ## 0.6.52 - Painted lab: sculpted bodies, cloth capes, new animation system
