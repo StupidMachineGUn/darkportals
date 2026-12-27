@@ -1,4 +1,8 @@
 # Changelog
+## 0.6.50 - Painted lab: weapon orientation
+- Swords, greatswords and daggers are turned 90 degrees so the blade stands edge-up (flat side facing sideways) instead of lying flat; cross-guards turned to match.
+- Double-axe heads now stand vertical along the haft.
+- Bow re-built 90 degrees turned: held upright in the bow hand with the string toward the archer when drawn; arrows leave from the grip.
 ## 0.6.49 - Hand-painted MMO lab
 - New `dist/model-lab-painted.html` (source `client3d/lab/painted.js`) focused on the hand-painted MMO style.
 - Painted look: every material gets a procedurally painted texture (light-to-dark gradient, brush strokes; separate metal, leather, fur, wood, hair and skin styles), a painted-light shader that keeps shadows colourful, a warm rim light and pulsing enchant glow. Painted faces with eyes, brows, nose and mouth per race.
