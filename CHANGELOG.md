@@ -1,4 +1,12 @@
 # Changelog
+## 0.6.52 - Painted lab: sculpted bodies, cloth capes, new animation system
+- Bodies: boxes replaced by smooth lofted shapes (chest, waist, muscled limbs, boots), necks, real fingers and thumbs, gorgets, larger heads; calmer brush-stroke textures and deeper steel.
+- Capes are simulated cloth (gravity, wind, body and floor collision) with painted gold trim; robes, tabards and tassets follow the legs.
+- Animation: each weapon style has its own guard stance; swings are driven by the weapon path and arms are solved with IK, so both hands stay on greatswords and axes. Torso wind-up direction corrected. Moves cross-fade, hips lead the hands.
+- Feet are planted with real steps when standing or attacking, and follow a speed-matched gait when walking or running. Leaning into turns, starts and stops; breathing, weight shifts, glances, blinking and attack shouts.
+- Bow: reach for an arrow, nock, draw to the chin with a bending string, release. Bow is upright at rest. Third shot is a slower, fuller draw. Mage has three spells; the dodge roll turns around the body centre.
+- Heroes stop at the training dummy instead of walking through it. Phone layout: scrolling name bar, 2-column Compare, full stick push runs.
+- Lab only.
 ## 0.6.51 - Painted lab: hammer orientation
 - Hammer heads turned 90 degrees to stand upright across the haft (striking faces front and back), matching the blades and axes; the swing trail follows the new head.
 ## 0.6.50 - Painted lab: weapon orientation
