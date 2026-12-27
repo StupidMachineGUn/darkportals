@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.53 - Handover for the graphics conversion
+- Added `CLAUDE.md`, `docs/HANDOFF.md` (goal, decisions, code map, 6-stage plan) and `tools/shots/` (screenshot and stress-test tools). No game changes.
 ## 0.6.52 - Painted lab: sculpted bodies, cloth capes, new animation system
 - Bodies: boxes replaced by smooth lofted shapes (chest, waist, muscled limbs, boots), necks, real fingers and thumbs, gorgets, larger heads; calmer brush-stroke textures and deeper steel.
 - Capes are simulated cloth (gravity, wind, body and floor collision) with painted gold trim; robes, tabards and tassets follow the legs.

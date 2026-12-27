@@ -1,0 +1,4 @@
+(()=>{const out=[];const mv=['atk','atk','atk','spin','roll','jump'];LAB.HEROES.forEach((h,i)=>{LAB.S.group=h.st.group;LAB.setSel(i);let bad=0,foot=0,cape=0,t0=performance.now();
+for(let f=0;f<1500;f++){if(Math.random()<.06)LAB.press(mv[Math.random()*6|0]);if(f%40===0)for(const k of ['KeyW','KeyA','KeyD','KeyS','ShiftLeft'])LAB.keys[k]=Math.random()<.4?1:0;LAB.step(1/60,1);
+const e=h.B.rH.matrixWorld.elements;if(!isFinite(e[12]+e[13]+h.hy+h.ft.l.x))bad++;foot=Math.max(foot,h.hy);if(h.cape){for(let k=0;k<h.cape.p.length;k+=3){const d=Math.hypot(h.cape.p[k]-h.x,h.cape.p[k+2]-h.z);if(!(d<6))bad++;else cape=Math.max(cape,d)}}}
+out.push(h.st.name+' bad='+bad+' maxhip='+foot.toFixed(2)+' cape='+cape.toFixed(2)+' ms/step='+((performance.now()-t0)/1500).toFixed(2))});for(const k in LAB.keys)LAB.keys[k]=0;console.error(out.join('\n').slice(0,290));console.error(out.slice(4).join('\n').slice(0,295));console.error(out.slice(8).join('\n'))})()

@@ -1,0 +1,56 @@
+# Handover: convert the whole game to the hand-painted MMO look
+
+## Goal
+The style is chosen: **hand-painted MMO**, as in `client3d/lab/painted.js` (page: `dist/model-lab-painted.html`). Bring all in-game 3D graphics to that level. No more style labs unless the owner asks.
+
+## State (v0.6.52 code)
+- Game 3D (`client3d/g3.js`) still uses the OLD look: toon materials, players from `sculpt.js` (sculpted bodies, Web Worker, IndexedDB cache), simple mobs.
+- The painted lab is finished and separate. Nothing from it is in the game yet.
+- 2D mode must keep working (3D is on by default, `localStorage dp.g3`). Low quality needs light models.
+- Real-phone frame rate has never been measured.
+
+## Decisions already made by the owner
+- Auto-targeting stays ON for melee and magic. Melee swing stays 0.55 s for every weapon (Swiftness shortens it).
+- 3D on by default, Auto quality starts at High and steps down on slow devices.
+- Weapons: blades, axe and hammer heads stand edge-up; bow held upright.
+- Creator look (`P.app`: sx sex, hs hair style, hc hair colour, sk skin, bd beard, nh hide helmet) must keep working and is synced online.
+- Loading screen with joke mobs, then fade in from black, stays.
+
+## Code map
+`client/`: a.html shell, b.js world gen (ALSO runs on the server; RNG order matters, only append), art.js 2D sprites, c.js player/combat/items, d.js draw, e.js input, f.js mobs/loop, n.js network, x.js panels + creator, all concatenated by build.sh.
+`client3d/g3.js` (search for the `/* ---` headers):
+- ground chunks `makeChunk`, grass `makeGrass`; props `mkTree/mkRock/mkBush/mkChest/mkGate/mkFire/mkAnvil`, batched per chunk by `buildBatch`
+- buildings `mkBuilding`, street lamps `mkLamp`, night `nightMats/nightUpdate`
+- characters `mkHuman`, `poseHuman`, player `playerLook` -> `mkHeroActor`, others `human2`, weapons `wModel/setWeapon/weaponFx`
+- mobs: `MOB` table type -> [builder, colours], builders in `MB`: h human, q quadruped, b blob, bat, g golem, gh ghost, sp spider, in insect, bd bird, fm farm, dr drake, vt trap. Unlisted types fall back to 2D billboards (`billFor`).
+- `lighting`, `lightPass` (pool of 4 point lights), hazards `mkHaz/updHaz`, drops `updDrops`, spells `drawSpells`, `frame()`
+- gear: `eqId(slot)`, `eqTier(slot)`, `eqE('w').ench/.rar`, `wTier`, `artWeap(id)`, `armLv`, `ARM_STYLE`
+`client3d/lab/painted.js`:
+- `ptex/PM/pm` painted textures + material (self light, rim, glow); palette `C`
+- `lo` lofted super-ellipse, `sb` rounded limb, `chestR/shell` torso + armour shell, `lathe`
+- `weapon(B,kind,o)`, `hero(cfg)`, `RACE`, classes via `add2`, armour tiers in `T` (T1..T5)
+- animation: `ST` guard stances, `MOV` move sets per style (melee, two, staff, bow, dual), `slash1/slash2/smash/spinA/shot`; poses give the weapon position + direction in torso space, `armIK/legIK` solve limbs, `sampleW` staggers hips/torso/hands, `stepCape` cloth, `stepHero` ties it together
+- signs: the hero faces +z and his RIGHT side is -x; positive torso yaw brings the right shoulder forward, so right-hand wind-ups use negative yaw
+
+## Stage plan (each one a playable release, owner tests on his phone before the next)
+1. **Shared kit + own hero.** Move kit and animation into `client3d/painted_kit.js`, imported by both the lab and g3.js. Own hero uses it: creator look, equipped armour tier -> T1..T5 look, weapon kind/tier/enchant glow, stances, attacks timed to the 0.55 s swing, casting, death, run. Drop root motion and the dummy; the game owns position. Merge parts per joint and material to cut draw calls. Add an FPS readout to the 3D options so the owner can report phone speed.
+2. **Other players, NPCs, guards, bots.** Same kit; cloth capes only for near heroes; simple version at distance.
+3. **Mobs and bosses** by body type, using the `MB` families, with wind-up + strike moves driven by `e.cd`/`e.sw`.
+4. **World:** ground, trees, rocks, houses, lamps, villages.
+5. **Dungeons, hazards, spells, loot, lighting.**
+6. **Phone speed and polish.** Remove `sculpt.js` if nothing uses it.
+Known rough spots: hair looks helmet-like, full helms are boxy.
+
+## Test tools (`tools/shots/`, need python playwright + chromium)
+- `python3 lab.py "[('JS','out.png'),...]" [WxH]` steps the painted lab with its clock stopped (`LAB.setSel(i)`, `LAB.start(LAB.HEROES[i],'t1')`, `LAB.step(1/60,n)`).
+- `sh strip.sh IDX MOVE "frames" YAW out.png` frame strip of a move; `sh run.sh IDX 0|1 out.png` walk/run cycle; `sh sheet.sh A B out.png FRAMES` idle + attack sheet; `soak.js` random-input stress test, run through lab.py.
+- `python3 game.py "JS" out.png` starts the real game offline, waits for loading, runs JS, takes a screenshot (`G3.scLine`, `G3.solo`, `G3.lineup`, `G3.dbg()` help; day `clock=330`, night `clock=120`).
+- Shadow type must stay `PCFShadowMap` (PCFSoft turned characters black on the owner's phone).
+- Outbound push/deploy may not be possible from the sandbox: deliver `git bundle create X HEAD main --tags` plus `dist/index.html` renamed `darkportals-singleplayer-vX.html`.
+
+## Saving tokens
+One contact sheet per stage instead of many screenshots; read only the functions being changed; collect the owner's feedback into one pass per stage; new chat per stage if the current one is long, updating this file first.
+
+## Other backlog (after graphics)
+- Outlaw village, already specified: far from main towns in a dangerous biome, no guards, serves red-flagged players (today `openNpc` in client/e.js refuses them), bank + shops, goblin/orc keepers, prices x2, PvP rules unchanged. Append at the END of world gen so saved worlds do not shift.
+- Server authority part II, venom mana cost, PvP spell behaviour, SSH hardening, `PROXY_HOPS` if Cloudflare, auction withdrawal, "Entering (area)" text, minimap markers, 3D portals (unverified), online mob attack signal.
