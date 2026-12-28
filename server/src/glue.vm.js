@@ -6,7 +6,7 @@ const _mk = mkEnemy; mkEnemy = function (t, x, y) { const e = _mk(t, x, y); e.id
 gainXp = function () {}; toast = function () {}; fl = function () {}; burst = function () {};
 chat = function (html) { SRV.glob.push({ t: 'sys', m: String(html).replace(/<[^>]*>/g, '') }) };
 bigMsg = function (t, c) { SRV.glob.push({ t: 'big', m: t, c }) };
-const RESP = e => e.temp ? 1e9 : e.t === 'wizard' ? 1e9 : e.dun ? ri(240, 360) : (e.t === 'wyrm' || e.t === 'rooster') ? 1e9 : ri(45, 70) * (e.el ? 4 : 1);
+const RESP = e => e.temp ? 1e9 : e.t === 'wizard' ? 1e9 : e.dun ? ri(480, 720) : (e.t === 'wyrm' || e.t === 'rooster') ? 1e9 : ri(90, 140) * (e.el ? 4 : 1);
 killEnemy = function (e) {
   if (e.dead) return;
   e.dead = clock + RESP(e);
@@ -28,9 +28,9 @@ portalTick = function (dt) {
   if (!PT.open) { if (clock >= PT.reopen) reopenPortals(); return }
   const pls = [...SRV.players.values()].filter(q => q.ready);
   for (const p of PTS) {
-    p.t -= dt; if (p.t > 0) continue; p.t = rnd(7, 11);
+    p.t -= dt; if (p.t > 0) continue; p.t = rnd(14, 22);
     if (!pls.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 70)) continue;
-    let live = 0; for (const e of E) if (e.pt === p.id && !e.dead) live++; if (live >= 6) continue;
+    let live = 0; for (const e of E) if (e.pt === p.id && !e.dead) live++; if (live >= 3) continue;
     const d = Math.hypot(p.x - CX, p.y - CY), t = pickMob(d, map[idx(p.x, p.y + 1)], p.x, p.y + 1);
     if (!t || !ESPEC[t] || ESPEC[t].pass) continue;
     const x = p.x + .5 + rnd(-1.5, 1.5), y = p.y + 1.6 + rnd(0, 1.5);

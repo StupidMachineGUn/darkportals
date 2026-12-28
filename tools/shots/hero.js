@@ -15,7 +15,7 @@ W.T={
  gear(g){for(const k in gear)delete gear[k];Object.assign(gear,g)},
  reset(){if(H){disposeHero(H);H=null}Object.assign(P,{x:10,y:10,dir:0,dead:0});work=null;HEV.n++;HEV.k='';sync();T.step(40)},
  ev(k,dur,x,y){HEV.n++;HEV.k=k;HEV.dur=dur;HEV.x=x;HEV.y=y},
- step(n,vx=0,vy=0){for(let i=0;i<n;i++){now+=1000/60;P.x+=vx/60;P.y+=vy/60;if(P.dead)P.dead=Math.max(.01,P.dead-1/60);sync();stepGameHero(H,now)}},
+ step(n,vx=0,vy=0){for(let i=0;i<n;i++){now+=1000/60;P.x+=vx/60;P.y+=vy/60;if(P.dead)P.dead=Math.max(.01,P.dead-1/60);sync();stepGameHero(H,{x:P.x,y:P.y,dir:P.dir,dead:P.dead,n:HEV.n,ev:HEV,work:HEV.work()},now)}},
  cell(i,cols,rows,yaw=.5,dist=6.2){const w=innerWidth/cols,h=innerHeight/rows,x=(i%cols)*w,y=innerHeight-h-Math.floor(i/cols)*h;cam.aspect=w/h;cam.updateProjectionMatrix();
   cam.position.set(P.x+Math.sin(yaw)*dist,dist*.45+1,P.y+Math.cos(yaw)*dist);cam.lookAt(P.x,.95,P.y);sun.position.set(P.x-3,6,P.y+4);sun.target.position.set(P.x,0,P.y);
   R.setViewport(x,y,w,h);R.setScissor(x,y,w,h);R.setScissorTest(true);R.render(scene,cam)},

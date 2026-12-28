@@ -484,6 +484,7 @@ function ldTick(dt){if(!ld)return false;if(ld.ph===2)return false;const rn=perfo
   if(ld.fr>40&&((jobs.length===0&&chunks.size>0&&ld.t>3.2&&!(SCQ.length||SCP.size))||ld.t>40)){ld.ph=1;ld.t=0;document.getElementById('ld3b').style.width='100%'}return true}
  if(ld.ph===1){if(ld.t>.5){ld.d.style.pointerEvents='none';ld.d.style.opacity='0';ld.ph=2;const d=ld.d;setTimeout(()=>d.remove(),2600)}return true}
  return false}
+const HENS=new WeakMap(),henFor=(who,p)=>{let h=HENS.get(who);if(!h)HENS.set(who,h={t:'chicken',hen:1,sc:1.25,ph:0,st:0,sw:0,flash:0});h.x=p.x;h.y=p.y;h.dir=p.dir|0;h._d=0;return h};
 let MOBS=null,CROWD=null,gtLast=0,ME=null,fpsEl=null,fpsN=0,fpsT=0;
 function fpsTick(now){let on=false;try{on=localStorage.getItem('dp.fps')==='1'}catch(e){}
  if(!on){if(fpsEl){fpsEl.remove();fpsEl=null}return}
@@ -504,7 +505,8 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  R.shadowMap.autoUpdate=false;sun.shadow.camera.left=-14*q.sight;sun.shadow.camera.right=14*q.sight;sun.shadow.camera.top=14*q.sight;sun.shadow.camera.bottom=-14*q.sight;sun.shadow.camera.updateProjectionMatrix();if(!(G.fr&1))R.shadowMap.needsUpdate=true;
  uPl.value.set(P.x,0,P.y);
  /* player: the hand-painted hero */
- if(P&&!P.inside){const lk=heroLook(qLv===0),key=JSON.stringify(lk);
+ const iAmHen=!!P&&!P.dead&&chickenForm();
+ if(P&&!P.inside&&!iAmHen){const lk=heroLook(qLv===0),key=JSON.stringify(lk);
   if(!ME||ME.key!==key){const old=ME;ME=makeHero(scene,lk);if(old){adopt(ME,old);disposeHero(old)}}
   ME.space.visible=true;if(ME.trail)ME.trail.m.visible=true;stepGameHero(ME,{x:P.x,y:P.y,dir:P.dir,dead:P.dead,n:HEV.n,ev:HEV,work:HEV.work()},now);
   if(ME.wm)weaponFx({wm:ME.wm},t)}
@@ -514,13 +516,16 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  const who=[],seen=(o,x,y,sig,make,ex)=>{const dx=x-cam.x,dy=y-cam.y;if(dx*dx+dy*dy<sg2)who.push(Object.assign({o,x,y,sig,make,dir:o.dir|0,dead:o.dead?1:0,sw:Math.max(0,o.sw||o.swing||0),d2:(x-P.x)*(x-P.x)+(y-P.y)*(y-P.y)},ex))};
  for(const gd of guards)seen(gd,gd.x,gd.y,gd.gob?'gg'+(gd.hx|0):'g'+(gd.hx*7+gd.hy|0),()=>guardLook(gd));
  for(const b of bots)seen(b,b.x,b.y,'b'+b.name,()=>botLook(b),{aim:b.target?[b.target.x,b.target.y]:null});
- for(const o of NET.others.values())seen(o,o.x,o.y,'o'+JSON.stringify(o.lk||0),()=>netLk(o),{dead:o.bd?1:0,sw:Math.max(0,o.swing||0),cast:o.actK==='bolt',work:o.ac==='mine'||o.ac==='chop'?{kind:o.ac}:null});
+ for(const o of NET.others.values())if(!o.ch||o.bd)seen(o,o.x,o.y,'o'+JSON.stringify(o.lk||0),()=>netLk(o),{dead:o.bd?1:0,sw:Math.max(0,o.swing||0),cast:o.actK==='bolt',work:o.ac==='mine'||o.ac==='chop'?{kind:o.ac}:null});
  CROWD.update(who,now,qLv,wm=>weaponFx({wm},t));
  /* mobs: nearest N as full 3D, the rest as billboards or far markers */
  const nr=[];for(const e of E){if(e.dead)continue;const dx=e.x-cam.x,dy=e.y-cam.y,d2=dx*dx+dy*dy;if(d2>sg2)continue;e._d=d2;nr.push(e)}nr.sort((a,b)=>a._d-b._d);mkN=0;let nB=0;
  /* monsters: the nearest as painted models, any not built yet as billboards or far markers */
- if(!MOBS)MOBS=makeMobs(scene);const drawn=MOBS.update(nr,{q:qLv,max:q.mobs,near:[0,5,10][qLv],budget:3,px:P.x,py:P.y,dt,t,now,fr:G.fr,DIR});
- for(const e of nr){if(drawn.has(e))continue;const def=MOB[e.t],chick=e.chk>0||e.cx;
+ if(!MOBS)MOBS=makeMobs(scene);
+ /* players turned into chickens are drawn as chickens */
+ const hens=[];if(iAmHen&&!P.inside)hens.push(henFor(P,P));for(const o of NET.others.values())if(o.ch&&!o.bd)hens.push(henFor(o,o));if(hens.length)nr.unshift(...hens);
+ const drawn=MOBS.update(nr,{q:qLv,max:q.mobs,near:[0,5,10][qLv],budget:3,px:P.x,py:P.y,dt,t,now,fr:G.fr,DIR,gore:P.gore!==false,gibc:typeof GIBC!=='undefined'?GIBC:null});
+ for(const e of nr){if(drawn.has(e))continue;if(e.hen)continue;const def=MOB[e.t],chick=e.chk>0||e.cx;
   if(nB<q.bills){nB++;let a=ACT.get(e);if(!a){const b=billFor(e),m=billMesh(b.sz),s=new TH.Group();s.add(m);a=addActor(e,()=>({g:s,m,shared:true,pk:null}))}a.seen=T0;const b=billFor(e);if(a.m.material!==b.mat)a.m.material=b.mat;a.m.rotation.y=Math.PI/4-G.yaw;a.g.position.set(e.x,0,e.y)}
   else markFar(e)}
  for(const [o,a] of ACT)if(a.seen!==T0)release(o,a);
@@ -543,7 +548,7 @@ G.init=()=>{if(ready)return;
  fxSetup();spellSetup();ready=true;G.resize();applyQ()};
 G.resize=()=>{if(!ready)return;R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio||1,QS[qLv].pr));cam3.aspect=innerWidth/innerHeight;cam3.fov=innerWidth<innerHeight?42:30;cam3.updateProjectionMatrix()};
 G.setOn=(on)=>{if(on&&!ready)G.init();if(on&&!G.on&&ld&&ld.ph===2)ld=null;G.on=!!on&&ready;if(cv3)cv3.style.display=G.on?'block':'none';if(vg3)vg3.style.display=G.on?'block':'none';try{localStorage.setItem('dp.g3',G.on?'1':'0')}catch(e){}document.getElementById('c').style.background=G.on?'transparent':'';G.resize()};
-G.hOf=e=>MOB[e.t]&&!(e.chk>0||e.cx)?mobHeight(e):2.2;function applyQ(){if(!ready)return;const q=QS[qLv];R.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));R.setSize(innerWidth,innerHeight);const on=q.shadow>0;if(R.shadowMap.enabled!==on){R.shadowMap.enabled=on;scene.traverse(o=>{if(o.material){const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)}})}
+G.hOf=e=>e.chk>0||e.cx?1:MOB[e.t]?mobHeight(e):2.2;function applyQ(){if(!ready)return;const q=QS[qLv];R.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));R.setSize(innerWidth,innerHeight);const on=q.shadow>0;if(R.shadowMap.enabled!==on){R.shadowMap.enabled=on;scene.traverse(o=>{if(o.material){const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)}})}
  if(on&&sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}G.q=q}
 G.setQ=(v)=>{qSel=v;try{localStorage.setItem('dp.g3q',v)}catch(e){}qLv=v==='auto'?2:Math.max(0,['low','med','high'].indexOf(v));qCap=2;qT=performance.now();chunkRebuildAll();applyQ()};
 G.qName=()=>qSel==='auto'?'Auto ('+QS[qLv].n+')':QS[qLv].n;G.qSel=()=>qSel;

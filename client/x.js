@@ -95,7 +95,7 @@ function useGate(o){if(o.dg)return useBigGate(o);if(!o.exit){if(clock>gateArm){g
 function tele(x,y){NET.tpT=1;stopAct();P.x=x;P.y=y;P.path=null;P.chase=null;cam.x=x;cam.y=y;burst(x,y-.4,'#b46aff',26,5);fxs.push({k:'ring',x,y,r:2,life:.6,max:.6,c:'#b46aff'});sfx('lvl')}
 function dunMob(t,x,y,dep){const e=mkEnemy(t,x,y);e.el='elite';e.dun=1;e.mhp=e.hp=Math.round(ESPEC[t].hp*(3.2+dep*.5));e.dm=1.4+dep*.12;e.xm=4;e.sc=1.2;return e}
 function spawnDungeon(){const R=DR(),T4=[['skeleton','ogre'],['wraith','golem'],['troll','golem','ogre'],['demon','troll']];
- for(let i=1;i<=4;i++){const [rx,ry,rw,rh]=R[i];let n=0,tr=0;while(n<3&&tr++<200){const cx=rx+ri(2,rw-3),cy=ry+ri(2,rh-3);if(solid[idx(cx,cy)])continue;const t=pick(T4[i-1]);for(let m=0;m<3;m++){const x=cx+(m-1)*.9,y=cy+(m%2)*.7;if(solid[idx(Math.floor(x),Math.floor(y))])continue;E.push(dunMob(t,x+.5,y+.5,i))}n++}}
+ for(let i=1;i<=4;i++){const [rx,ry,rw,rh]=R[i];let n=0,tr=0;while(n<3&&tr++<200){const cx=rx+ri(2,rw-3),cy=ry+ri(2,rh-3);if(solid[idx(cx,cy)])continue;const t=pick(T4[i-1]);for(let m=0;m<(n%2?1:2);m++){const x=cx+(m-1)*.9,y=cy+(m%2)*.7;if(solid[idx(Math.floor(x),Math.floor(y))])continue;E.push(dunMob(t,x+.5,y+.5,i))}n++}}
  const [bx,by,bw,bh]=R[5],w=mkEnemy('wizard',bx+bw-4+.5,by+bh/2+.5);w.el='lord';w.dun=1;w.sc=1.6;w.hx=w.x;w.hy=w.y;E.push(w);
  for(const [dx,dy] of [[-4,-5],[-4,5]]){const e=dunMob('demon',w.x+dx,w.y+dy,5);E.push(e)}
  spawnBigDungeons()}
@@ -197,8 +197,8 @@ function spawnPortals(){const X0=DUN.x0-8,X1=DUN.x0+DUN.w+8,Y0=DUN.y0-8,Y1=DUN.y
   if(Math.hypot(x-CX,y-CY)<TOWN_R+38||VIL.some(v=>Math.hypot(x-v.x,y-v.y)<VIL_R+30)||PTS.some(p=>Math.hypot(x-p.x,y-p.y)<34))continue;
   if(!reach[idx(x,y+1)]||solid[idx(x,y+1)])continue;solid[k]=1;PTS.push({id:PTS.length,x,y,t:rnd(2,8)})}}
 function portalTick(dt){if(NET.sim)return;if(!PT.open){if(clock>=PT.reopen)reopenPortals();return}
- for(const p of PTS){p.t-=dt;if(p.t>0)continue;p.t=rnd(7,11);if(Math.hypot(P.x-p.x,P.y-p.y)>70)continue;
-  let live=0;for(const e of E)if(e.pt===p.id&&!e.dead)live++;if(live>=6)continue;
+ for(const p of PTS){p.t-=dt;if(p.t>0)continue;p.t=rnd(14,22);if(Math.hypot(P.x-p.x,P.y-p.y)>70)continue;
+  let live=0;for(const e of E)if(e.pt===p.id&&!e.dead)live++;if(live>=3)continue;
   const d=Math.hypot(p.x-CX,p.y-CY),t=pickMob(d,map[idx(p.x,p.y+1)],p.x,p.y+1);if(!t||!ESPEC[t]||ESPEC[t].pass)continue;
   const x=p.x+.5+rnd(-1.5,1.5),y=p.y+1.6+rnd(0,1.5);if(solid[idx(Math.floor(x),Math.floor(y))])continue;
   const m=mkEnemy(t,x,y);m.pt=p.id;m.temp=1;E.push(m);burst(x,y-.4,'#b46aff',10,3);fxs.push({k:'ring',x,y,r:1.4,life:.5,max:.5,c:'#b46aff'})}
@@ -274,10 +274,10 @@ function useBigGate(o){const d=DG.find(q=>q.id===o.dg);if(!d)return;
  tele(d.start.cx+.5,d.start.cy+.5);sys('☠️ You enter '+d.name+'…','#c9f')}
 function bigMob(t,x,y,dep,boss){const e=mkEnemy(t,x,y);e.dun=1;if(boss){e.el='boss';e.mb=1;e.mhp=e.hp=Math.round(ESPEC[t].hp*boss);e.dm=2+dep*.1;e.xm=15;e.sc=1.6}else{e.el='elite';e.mhp=e.hp=Math.round(ESPEC[t].hp*(2.2+dep*.45));e.dm=1.2+dep*.1;e.xm=4;e.sc=1.15}return e}
 function spawnBigDungeons(){for(const d of DG){const dep0=d.tier*1.4;let rn=0;
-  for(const rm of d.rooms){if(rm===d.start)continue;rn++;if(rm===d.boss||d.minis.includes(rm))continue;const grp=ri(2,3+(d.tier>>1)),t=pick(d.mobs);for(let m=0;m<grp;m++){const x=rm.x+ri(2,rm.w-3)+.5,y=rm.y+ri(2,rm.h-3)+.5;if(solid[idx(Math.floor(x),Math.floor(y))])continue;E.push(bigMob(t,x,y,dep0+rm.d*.12))}}
+  for(const rm of d.rooms){if(rm===d.start)continue;rn++;if(rm===d.boss||d.minis.includes(rm))continue;const grp=Math.floor(ri(2,3+(d.tier>>1))/2+Math.random()),t=pick(d.mobs);for(let m=0;m<grp;m++){const x=rm.x+ri(2,rm.w-3)+.5,y=rm.y+ri(2,rm.h-3)+.5;if(solid[idx(Math.floor(x),Math.floor(y))])continue;E.push(bigMob(t,x,y,dep0+rm.d*.12))}}
   d.minis.forEach((rm,i)=>{const [t,nm]=d.mini[i],e=bigMob(t,rm.cx+.5,rm.cy+.5,dep0+rm.d*.12,5+d.tier*2);e.nm=nm;e.hx=e.x;e.hy=e.y;e.mbI=i;e.dgid=d.id;E.push(e)});
   {const [t,nm]=d.mini[2],rm=d.boss,e=bigMob(t,rm.cx+.5,rm.cy+.5,dep0+rm.d*.12,12+d.tier*4);if(d.citadel){e.mhp=e.hp=DRAGON_HP;e.dragon=1;e.dm=1;e.xm=60}e.nm=nm;e.hx=e.x;e.hy=e.y;e.mbI=2;e.dgid=d.id;e.sc=2;E.push(e);
-   for(const [dx,dy] of [[-3,-3],[3,-3],[-3,3],[3,3]]){const m=bigMob(pick(d.mobs),rm.cx+dx+.5,rm.cy+dy+.5,dep0+rm.d*.12);E.push(m)}}}}
+   for(const [dx,dy] of [[-3,-3],[3,3]]){const m=bigMob(pick(d.mobs),rm.cx+dx+.5,rm.cy+dy+.5,dep0+rm.d*.12);E.push(m)}}}}
 function mbLoot(e){const d=DG.find(q=>q.id===e.dgid)||{tier:2},tr=d.tier,fin=e.mbI===2;
  const g=ri(300,700)*(tr+(fin?2:0));P.gold+=g;fl(e.x,e.y-1.2,'+'+g+'g','#ffd36b');
  for(let i=0;i<(fin?3:1)+tr;i++){if(Math.random()<.6)addItem('gem');else addItem('essence',ri(2,4))}if(tr>=2)addItem('scale',ri(1,2+(fin?3:0)));

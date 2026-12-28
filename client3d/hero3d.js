@@ -5,30 +5,30 @@ export const SCALE=.92;
 const HAIR_STYLE=['short','long','bald','pony','mohawk','spiky','bun','braid','bob'];
 export const shades=(hex,d=.5,l=.4)=>{const c=new TH.Color(hex),h=x=>'#'+x.getHexString();return [h(c),h(c.clone().multiplyScalar(d)),h(c.clone().lerp(new TH.Color(0xffffff),l))]};
 /* armour colour by armour level 0..8 (cloth, copper, iron, steel, wyrm, titan, mithril, dragon, celestial) */
-const METAL=[null,['#b87040','#5a2c14','#f0b080'],['#6c727e','#2a2e36','#b0bac6'],'steel',['#4a8a5a','#163820','#b0f0b8'],'dgold',['#8ab0e0','#2c4470','#eaf6ff'],['#a83430','#400a0c','#ff9070'],['#e8e0c8','#8a7440','#ffffff']];
-const BOOT=['leather','dleather','iron','steel',['#4a8a5a','#163820','#b0f0b8'],'dgold',['#8ab0e0','#2c4470','#eaf6ff'],['#a83430','#400a0c','#ff9070'],['#e8e0c8','#8a7440','#ffffff']];
+const METAL=[null,'copper','iron','steel','wyrm','titan','mithril','dragon','celest'];
+const BOOT=['leather','copper','iron','steel','wyrm','titan','mithril','dragon','celest'];
 /* weapon id -> model, blade colour, built-in glow */
-const WEAP={sword0:['sword','iron'],sword1:['sword',['#c87848','#603018','#ffc090']],sword2:['sword',['#8a929e','#30343c','#d0d8e0']],sword3:['sword','steel'],sword4:['sword','steel',0x70a0ff],sword5:['sword',['#8ab0e0','#2c4470','#eaf6ff'],0x80c0ff],sword6:['sword',['#b04838','#481008','#ffb080'],0xff5030],sword7:['sword','gold',0xffe070],
- dagger1:['dagger','steel'],axe1:['axe','iron'],axe2:['axe2','steel'],axe3:['axe2','dgold',0xff9030],mace1:['mace','iron'],spear1:['spear','steel'],great1:['great','steel'],
- staff:['staff',null,0xffb040],staff1:['staff',null,0xffb040],staff2:['staff',null,0xff6a2a],staff3:['staff',null,0x70c8ff],staff4:['staff',null,0x70c8ff],staff5:['staff',null,0x80e050],staff6:['staff',null,0x80e050],
- anc_staff:['staff',null,0xb070ff],anc_axe:['axe2',['#6a5a80','#201430','#d0b0ff'],0xff7030],anc_spear:['spear',['#6a5a80','#201430','#d0b0ff'],0xb070ff]};
+const WEAP={sword0:['sword','rusty'],sword1:['sword','copper'],sword2:['sword','iron'],sword3:['sword','steel'],sword4:['sword','steel',0x40e0ff],sword5:['sword','mithril',0x80c0ff],sword6:['sword','fang',0xff5030],sword7:['sword','celest',0xffe070],
+ dagger1:['dagger','steel'],axe1:['axe','iron'],axe2:['axe2','steel'],axe3:['axe2','titan',0xff9030],mace1:['mace','iron'],spear1:['spear','steel'],great1:['great','steel'],
+ staff:['staff',null,0xffb040,'wood'],staff1:['staff',null,0xffb040,'wood'],staff2:['staff',null,0xff6a2a,['#7a2a1a','#2a0a06','#c8603a']],staff3:['staff',null,0xc060ff,['#2a3a8a','#0c1038','#7a90e0']],staff4:['staff',null,0x70c8ff,['#a8d0e8','#4a7090','#ffffff']],staff5:['staff',null,0x9040ff,['#2c2036','#0a0610','#6a5080']],staff6:['staff',null,0xffe070,'celest'],
+ anc_staff:['staff',null,0xb070ff,'ancient'],anc_axe:['axe2','ancient',0xff7030],anc_spear:['spear','ancient',0xb070ff]};
 const TIERGLOW=[0,0,0x8ab8ff,0xffd870,0xe8a8ff];
 const FX={0xff6a2a:'fire',0x70c8ff:'frost',0x80e050:'venom'};
 function weaponOf(lk){if(!lk.weap)return null;const d=WEAP[lk.weap]||[/^staff/.test(lk.weap)?'staff':'sword','steel'];
- const glow=lk.ec||TIERGLOW[lk.wt]||d[2]||0;return {kind:d[0],blade:d[1]||'steel',glow,fx:lk.ec?'ench':FX[d[2]]||(d[0]==='staff'?'arc':lk.wt>=3?'ench':null)}}
+ const glow=lk.ec||TIERGLOW[lk.wt]||d[2]||0;return {kind:d[0],blade:d[1]||'steel',wood:d[3],glow,fx:lk.ec?'ench':FX[d[2]]||(d[0]==='staff'?'arc':lk.wt>=3?'ench':null)}}
 function cfgOf(lk){if(lk.cfg)return {c:JSON.parse(JSON.stringify(lk.cfg)),w:weaponOf(lk)};const a=lk.arm,female=lk.sx===1,w=weaponOf(lk);
  const tier=a<=0?1:a===1?2:a<=3?3:a<=6?4:5,metal=METAL[a]||'steel',tint=lk.tint?shades(lk.tint,.3,.45):null,cloth=tint||['white','red','blue','blue','green','red','blue','black','white'][Math.max(0,a)];
  const c={race:female?'humanF':'human',skin:'own',skinC:shades(lk.sk,.62,.45),hair:shades(lk.hc,.45,.3),hstyle:HAIR_STYLE[lk.hs]||'short',beard:!female&&lk.bd?shades(lk.hc,.45,.3):null,
   face:{f:female?1:0,brow:shades(lk.hc,.45)[1],iris:'#3a6ab0'},chest:[cloth,'cloth'],pants:['leather','leather'],boots:['dleather','leather'],trim:tier>=4?'gold':tier===3?'gold':'leather'};
  if(tier===1){c.chest=[tint||'white','cloth']}
- if(tier===2)Object.assign(c,{chest:['leather','leather'],pauld:{c:metal,k:'metal',r:.18},pants:['dleather','leather'],cape:tint||'leather',tassets:null});
+ if(tier===2)Object.assign(c,{chest:['leather','leather'],plate:metal,pauld:{c:metal,k:'metal',r:.18},pants:['dleather','leather'],cape:tint||'leather',tassets:null});
  if(tier>=3)Object.assign(c,{plate:metal,tassets:metal,pauld:{c:metal,r:tier===3?.23:tier===4?.27:.3,layers:tier===3?1+(a>2):tier===4?2:3},gaunt:metal,greaves:metal,cape:tint||(tier===3?'blue':tier===4?'red':a===7?'black':'white')});
  if(tier===3&&a>=3)c.tabard=tint||'blue';
  if(tier>=4){c.pauld.spikes=a===7?'black':metal;c.pauld.spikes2=tier===4?4:5;if(a>=5)c.tabard=tint||(a===6?'blue':'red')}
  if(a===6)c.pglow=0x60a0ff;if(a===7)c.pglow=0xff5020;if(a===8){c.pglow=0xffe080;c.aura=0xffe8a0;c.pauld.gem=0xfff0b0;delete c.tabard}
  if(lk.boots>=2){c.greaves=BOOT[lk.boots]}else if(lk.boots>=0)c.boots=[BOOT[lk.boots],'leather'];
  const h=lk.helm;if(h>=0){c.helm=h<2?'cap':h<4?'open':h===6?'horned':'full';c.helmC=BOOT[h];if(h>=7){c.plume=h===7?'red':'white';c.eyeGlow=h===7?0xff7030:0xffe080}}
- if(w){c.weapon=w.kind;c.wopt={blade:w.blade,glow:w.glow||undefined,guard:lk.weap==='sword0'?'iron':'gold',gem:'red'}}
+ if(w){c.weapon=w.kind;c.wopt={blade:w.blade,glow:w.glow||undefined,guard:{sword0:'rusty',sword1:'copper',sword2:'iron',sword3:'steel',axe1:'iron',mace1:'iron',dagger1:'iron',spear1:'iron'}[lk.weap]||'gold',wood:w.wood,gem:'red'}}
  else c.weapon='none';
  c.moves=movesOf(w);
  return {c,w}}

@@ -3,7 +3,11 @@
 ## Goal
 The style is chosen: **hand-painted MMO**, as in `client3d/lab/painted.js` (page: `dist/model-lab-painted.html`). Bring all in-game 3D graphics to that level. No more style labs unless the owner asks.
 
-## State (v0.6.56)
+## State (v0.6.57)
+- Deaths: `client3d/painted_death.js`, started from `makeMobs` when a drawn monster is dead with hp<=0 or `killed`.
+- Weapon/armour finishes: the 4th value of a colour in `painted_kit.js` picks texture and shine.
+- Spawn numbers are halved and respawns doubled in `client/c.js`, `client/x.js` and `server/src/glue.vm.js`; keep client and server in step.
+- Not tested: online play, real phone frame rate.
 - Stage 3 is DONE: monsters are in `client3d/painted_mobs.js` (`MOB` table, families, `makeMobs` pool: 3 builds per frame, billboard until built). Human-shaped ones are kit heroes (`humanCfg`). Wind-up uses `e.cd` (offline/sim); online monsters swing when `e.sw` arrives. A new monster type needs a `MOB` entry or it stays a 2D billboard.
 - Stages 1 and 2 are DONE (awaiting the owner's phone test). Own hero: `client3d/hero3d.js` (`makeHero`, `stepGameHero(h,state,now)`) on `client3d/painted_kit.js`. Everyone else: `client3d/crowd.js` (looks for bots, guards, online players; near/far detail, one model build per frame, small pool). Debug: `G3.crowd().size()`, `G3.info()`.
 - There are no outdoor townsfolk: the `npcs` array is never filled; shopkeepers are `inNpcs`, drawn by the 2D interiors.

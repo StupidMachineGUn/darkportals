@@ -1,4 +1,11 @@
 # Changelog
+
+## v0.6.57
+- Half as many monsters and animals in the world, dungeons and portals; respawn takes twice as long. Bosses, mini-bosses, summons, bots and guards are unchanged.
+- 3D death animation: slain monsters come apart at the joints (slimes splat), with blood, bone or feather chunks and ground stains. Gore off: they just crumple.
+- Weapons, armour, helmets and boots show their material: rusted, copper, iron, steel, wyrm scale, titan gold, mithril (blue shine), dragon scale, celestial. Staffs and ancient weapons are tinted by type.
+- Single-headed axe head turned around.
+- Chicken Curse: cursed monsters now show as chickens in 3D (was a dark blob), and chicken-form players look like chickens too.
 ## 0.6.56 - Hand-painted monsters and bosses (graphics stage 3)
 - All monsters and animals have new hand-painted 3D models, including those that were still flat pictures in 3D (mushroom folk, fire ants, scorpions, lizardmen, wisps, deer, camels, dragons, yetis, drakes and others).
 - Human-shaped monsters use the hero kit and its moves. Beasts wind up before a blow and strike when it lands, and flash when hit.

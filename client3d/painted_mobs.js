@@ -3,6 +3,7 @@
 import * as TH from 'three';
 import {KIT,add,J,pm,lo,basic,glowSprite,batchHero} from './painted_kit.js';
 import {makeHero,disposeHero,stepGameHero,shades} from './hero3d.js';
+import {makeDeaths} from './painted_death.js';
 /* ---------- little helpers ---------- */
 const P=(c,k,o)=>pm(shades('#'+new TH.Color(c).getHexString(),k==='fur'?.72:.42,k==='fur'?.16:.38),k||'skin',o);/* fur strokes need close shades or they turn to speckle */
 const G=c=>basic(c);
@@ -181,17 +182,22 @@ export function mobHeight(e){const [f,o]=MOB[e.t];return (TALL[f]+(o.k==='deer'|
 export function makeMobs(scene){const ACT=new Map(),POOL=new Map(),flashM=new TH.MeshLambertMaterial({color:0xffe8d8,emissive:0x806858});let frame=0,pooled=0;
  function build(e,def,full){const [fam,o]=def,sc=(o.s||1)*(e.sc||1);KIT.lite=!full;let a;
   if(fam==='h'){const hr=makeHero(scene,{cfg:humanCfg(o),weap:null,sc,lite:full?0:1});if(o.bulk)hr.B.root.scale.set(o.bulk,1,o.bulk);a={hero:hr,g:hr.space,sc,n:0,prev:0,wound:false}}
-  else{const r=FAM[fam](o),g=new TH.Group(),space=new TH.Group();space.scale.setScalar(sc);g.add(space);space.add(r.root);const B={root:r.root,pulse:[]};r.root.traverse(m=>{if(m.isSprite)m.userData.keep=1});batchHero(B,space);scene.add(g);a={g,space,pose:r.pose,skel:B.skel,fly:fam==='bat'||!!o.fly,h:1.2*sc}}
+  else{const r=FAM[fam](o),g=new TH.Group(),space=new TH.Group();space.scale.setScalar(sc);g.add(space);space.add(r.root);const B={root:r.root,pulse:[]};r.root.traverse(m=>{if(m.isSprite)m.userData.keep=1});batchHero(B,space);scene.add(g);a={g,space,root:r.root,pose:r.pose,skel:B.skel,fly:fam==='bat'||!!o.fly,h:1.2*sc}}
   /* one roomy bounding sphere per monster, so off-screen ones cost nothing */
   a.bs=new TH.Sphere(new TH.Vector3(0,1,0),3);a.meshes=[];a.g.traverse(m=>{if(m.isSkinnedMesh){m.boundingSphere=a.bs;m.frustumCulled=true}if(m.isMesh){a.meshes.push(m);m.userData.m0=m.material;if(!full)m.castShadow=false}});a.fl=false;return a}
  function dispose(a){if(a.hero)disposeHero(a.hero);else{scene.remove(a.g);a.g.traverse(m=>{if(m.isMesh)m.geometry.dispose();else if(m.isSprite)m.material.dispose()});a.skel.dispose()}}
  function stash(a){a.g.visible=false;if(a.fl){a.fl=false;for(const q of a.meshes)q.material=q.userData.m0}let p=POOL.get(a.key);if(!p)POOL.set(a.key,p=[]);if(p.length<6&&pooled<30){p.push(a);pooled++}else dispose(a)}
  function revive(a,e){a.g.visible=true;if(a.hero){const hr=a.hero;hr.wx=hr.last=hr.seen=hr.jt=null;hr.act=hr.q=null;hr.spd=0;hr.dead=undefined}a.n=0;a.prev=0;a.wound=false}
+ const deaths=makeDeaths(scene,dispose);
+ function die(a,e,o){ACT.delete(e);if(a.fl){a.fl=false;for(const q of a.meshes)q.material=q.userData.m0}deaths.kill(a,e,o)}
  /* list: enemies nearest first. Returns the set of those drawn here. */
  function update(list,o){frame++;let budget=o.budget||3,drawn=0;const done=new Set();
-  for(const e of list){if(drawn>=o.max)break;const def=MOB[e.t];if(!def||e.chk>0||e.cx)continue;
-   const full=o.q>0&&(!!e.mb||e.t==='wyrm'||e.t==='dragon'||e.t==='wizard'||drawn<o.near),key=e.t+'|'+(e.sc||1)+'|'+(full?1:0);let a=ACT.get(e);
-   if(!a||a.key!==key){let b=null;const p=POOL.get(key);if(p&&p.length){b=p.pop();pooled--;revive(b,e)}else if(budget>0){budget--;b=build(e,def,full);b.key=key}
+  /* killed since the last frame: the model is handed over to be taken apart, never pooled */
+  for(const [e,a] of ACT)if(e.dead&&(e.hp<=0||e.killed))die(a,e,o);deaths.step(o.dt);
+  for(const e of list){if(drawn>=o.max)break;/* the Chicken Curse turns any monster into a chicken */
+   const hexed=e.chk>0||e.cx,t=hexed?'chicken':e.t,def=MOB[t];if(!def)continue;
+   const full=o.q>0&&(!!e.mb||e.t==='wyrm'||e.t==='dragon'||e.t==='wizard'||drawn<o.near),key=t+'|'+(hexed?1:e.sc||1)+'|'+(full?1:0);let a=ACT.get(e);
+   if(!a||a.key!==key){let b=null;const p=POOL.get(key);if(p&&p.length){b=p.pop();pooled--;revive(b,e)}else if(budget>0){budget--;b=build(hexed?{sc:1}:e,def,full);b.key=key}
     if(b){if(a){stash(a)}b.px=e.x;b.py=e.y;b.yaw=a?a.yaw:null;ACT.set(e,a=b)}}
    if(!a)continue;drawn++;done.add(e);a.seen=frame;
    const near=e._d<196,sw=e.sw>0?e.sw:0,strike=sw?Math.sin(Math.PI*Math.min(1,1-sw/.25)):0,inReach=e.st===1&&Math.hypot(o.px-e.x,o.py-e.y)<1.3,wu=(inReach&&e.cd>0&&e.cd<.35)?1-e.cd/.35:0;
@@ -211,4 +217,4 @@ export function makeMobs(scene){const ACT=new Map(),POOL=new Map(),flashM=new TH
    const fl=e.flash>0;if(fl!==a.fl){a.fl=fl;for(const q of a.meshes)q.material=fl&&!q.userData.dyn?flashM:q.userData.m0}}
   for(const [e,a] of ACT)if(a.seen!==frame){stash(a);ACT.delete(e)}
   return done}
- return {update,get:e=>ACT.get(e),size:()=>({live:ACT.size,pool:pooled})}}
+ return {update,get:e=>ACT.get(e),size:()=>({live:ACT.size,pool:pooled,dying:deaths.size()})}}
