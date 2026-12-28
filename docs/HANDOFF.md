@@ -3,7 +3,8 @@
 ## Goal
 The style is chosen: **hand-painted MMO**, as in `client3d/lab/painted.js` (page: `dist/model-lab-painted.html`). Bring all in-game 3D graphics to that level. No more style labs unless the owner asks.
 
-## State (v0.6.59)
+## State (v0.6.60)
+- Loading screen: `client3d/loadslime.js` (own small renderer, disposed afterwards), driven by `ldTick` in `g3.js`. Test page: `client3d/lab/loader.js` -> `dist/loading-test.html`.
 - Weapon glow strength: `POWER` in `client3d/hero3d.js` (plus rarity/enchant), drawn in `weapon()` in `painted_kit.js`.
 - Sounds `ouch`, `cling`, `fart` are synthesised in `client/c.js`.
 - Auction price form: `askPrice` in `client/x.js`, used by `x.js` (offline) and `p.js` (online).

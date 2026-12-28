@@ -55,7 +55,7 @@ function quad(o){const k=QUAD[o.k]||{},ch=k.chunk||1,lg=k.leg||1,f=P(o.c1,o.k===
   neck.rotation.x=w*.55-s*.45+sn(t*1.7)*.04;head.rotation.x=-w*.35+s*.15;head.rotation.y=mv||w||s?0:sn(t*.7)*.3;jaw.rotation.x=w*.5+(s>.4?.1:s*1.4)+(mv?.08:0);
   tail.rotation.y=sn(t*(mv?9:2.5))*.35;tail.rotation.x=-w*.3;if(wings)for(let i=0;i<2;i++){const sg=i?1:-1;wings[i].rotation.z=sg*(sn(t*(mv?7:2.2))*.3+.25+w*.6-s*.7);wings[i].rotation.y=sg*.45}}}}
 /* ---------- slimes ---------- */
-function blob(o){const root=new TH.Group(),sc=1,m=P(o.c1,'skin',{transparent:true,self:.36});m.opacity=.84;m.depthWrite=true;const b=J(root);
+export function blob(o){const root=new TH.Group(),sc=1,m=P(o.c1,'skin',{transparent:true,self:.36});m.opacity=.84;m.depthWrite=true;const b=J(root);
  const R=[[0,.02],[.01,.5],[.09,.66],[.24,.68],[.42,.6],[.6,.45],[.74,.28],[.82,.12],[.85,.005]];add(b,lo(R.map(r=>[r[0],r[1],r[1]]),2,KIT.lite?14:24),m);
  ball(b,.17,P(o.c1,'skin',{self:.55}),0,.26,-.08);for(const s of [-1,1]){ball(b,.085,G(0xffffff),s*.19,.46,.53,1,1.15,.7);ball(b,.045,G(0x181018),s*.18,.45,.59,1,1.2,.7)}
  const mouth=ball(b,.09,P('#40101c'),0,.27,.62,1.3,.45,.5);ball(b,.07,G(0xffffff),-.26,.62,.33,1,.6,.5);

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.6.60
+- New loading screen: the game's slime is pumped up as the world loads and bursts when it is ready, then fades into the game. Replaces the joke screen.
+
 ## v0.6.59
 - Weapon glow grows with level, rarity and enchantment: plain low gear stays dull; strong ones get halos, light along the blade and circling sparks.
 - Staff orbs grow and brighten with level.

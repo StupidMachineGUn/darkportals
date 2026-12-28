@@ -7,3 +7,5 @@ npx esbuild lab/blocky.js --bundle --minify --format=iife --outfile=/tmp/bl.js -
 b=open('/tmp/bl.js').read().replace('</script>','<\\\\/script>');h=open('lab/blocky.html').read().replace('/*BUNDLE*/',b);open('../dist/model-lab-blocky.html','w').write(h)"
 npx esbuild lab/painted.js --bundle --minify --format=iife --outfile=/tmp/pt.js --log-level=warning && python3 -c "
 b=open('/tmp/pt.js').read().replace('</script>','<\\\\/script>');h=open('lab/painted.html').read().replace('/*BUNDLE*/',b);open('../dist/model-lab-painted.html','w').write(h)"
+npx esbuild lab/loader.js --bundle --minify --format=iife --outfile=/tmp/ld.js --log-level=warning && python3 -c "
+b=open('/tmp/ld.js').read().replace('</script>','<\\\\/script>');h=open('lab/loader.html').read().replace('/*BUNDLE*/',b);open('../dist/loading-test.html','w').write(h)"

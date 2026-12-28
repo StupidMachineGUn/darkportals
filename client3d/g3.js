@@ -1,4 +1,5 @@
 import * as TH from 'three';
+import {makeLoadScreen} from './loadslime.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {genBody,genHead,mkRig,geoFrom,cacheGet,cachePut} from './sculpt.js';
@@ -471,19 +472,21 @@ function drawFx(){let n=0;for(const p of proj){if(n>=PJ.length)break;const m=PJ[
  let r=0;for(const f of fxs){if(f.k!=='ring'||r>=RG.length)continue;const a=f.life/f.max,m=RG[r++];m.visible=true;m.position.set(f.x,.2,f.y);m.scale.setScalar(Math.max(.1,f.r*(1-a*.6)));m.material.color.set(f.c);m.material.opacity=a*.8}for(let i=r;i<RG.length;i++)RG[i].visible=false;
  let k=0;for(const p of parts){if(k>=160)break;_m4.makeTranslation(p.x,.4+(p.life||0)*.3,p.y);PS.setMatrixAt(k,_m4);PS.setColorAt(k,ccol(p.c));k++}PS.count=k;if(k){PS.instanceMatrix.needsUpdate=true;if(PS.instanceColor)PS.instanceColor.needsUpdate=true}}
 const _v=new TH.Vector3();
-/* ---- loading screen: funny mobs + jokes, then the world fades in from black ---- */
-const LD_J=["Teaching chickens to respect personal space…","Polishing the Ember Wyrm's scales (it hates this)…","Asking goblins to stop stealing the lamp posts…","Counting every blade of grass. Twice.","Convincing the zombie to try decaf…","Sharpening swords. Dulling the jokes.","Bribing the guards with extra bread…","Re-hiding the treasure where the bats can't find it…","Inflating the cows…","Warning: skeletons have no sense of humour, only humerus.","Lighting the street lamps one candle at a time…","Telling the spiders it's just a game…","Pulling the sheep over the wool…","Dusting off the dungeon (the dust fights back)…","Waking the dragon. Gently. With snacks.","Loading 3D… please keep your arms and legs inside the screen."];
-const LD_M=[['🐔','BAWK! (translation: give me your corn)'],['🐑','Baa. Plotting something.'],['💀','Just bone-ing up on the map.'],['👻','Boo! …too early?'],['🕷️','Eight legs, zero chill.'],['🐷','Oink. Bacon is a lifestyle.'],['🐄','Moo-ving things around…'],['🧌','Me smash loading bar!'],['🦇','Hanging around until it\'s ready.'],['🐗','Boar-ed already?'],['👹','Orcs are not a-maize-d by this wait.'],['🐲','Just a little more fire…']];
+/* ---- loading screen: a slime pumped full of air; it bursts when the world is built, which then fades in ---- */
 let ld=null;
-function ldStart(){if(ld||!document.body)return;const d=document.createElement('div');d.id='ld3';d.style.cssText='position:fixed;inset:0;z-index:50;background:#05070a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e8dcc0;font-family:system-ui,sans-serif;text-align:center;padding:20px;pointer-events:all;touch-action:none;transition:opacity 2.4s ease-in';
- const m=LD_M[(Math.random()*LD_M.length)|0];d.innerHTML='<style>@keyframes ld3h{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-22px) rotate(6deg)}}</style><div style="font-size:19px;letter-spacing:3px;color:#ffb84a;margin-bottom:14px;text-shadow:0 0 12px #ff8a2a">DARK PORTALS</div><div id="ld3m" style="font-size:72px;animation:ld3h .7s ease-in-out infinite">'+m[0]+'</div><div id="ld3q" style="font-size:14px;min-height:20px;margin:8px 0 18px;color:#bcd">'+m[1]+'</div><div style="width:min(300px,70vw);height:8px;border-radius:5px;background:#1c2430;overflow:hidden"><div id="ld3b" style="height:100%;width:3%;background:linear-gradient(90deg,#ff8a2a,#ffd36b);transition:width .3s"></div></div><div id="ld3j" style="font-size:13px;margin-top:16px;min-height:36px;max-width:340px;color:#9aa8b8">'+LD_J[(Math.random()*LD_J.length)|0]+'</div><div style="font-size:11px;margin-top:10px;color:#667">3D graphics · Highest quality (auto-lowers on slow devices)</div>';
- document.body.appendChild(d);ld={d,t:0,mx:1,ph:0,jt:0,fr:0,cm:0};try{R.compile(scene,cam3)}catch(e){}}
-function ldTick(dt){if(!ld)return false;if(ld.ph===2)return false;const rn=performance.now();dt=Math.min(1,(rn-(ld.l||rn))/1000);ld.l=rn;ld.t+=dt;ld.fr++;ld.mx=Math.max(ld.mx,jobs.length+1);ld.jt+=dt;
- if(ld.jt>1.6){ld.jt=0;document.getElementById('ld3j').textContent=LD_J[(Math.random()*LD_J.length)|0];const m=LD_M[(Math.random()*LD_M.length)|0];document.getElementById('ld3m').textContent=m[0];document.getElementById('ld3q').textContent=m[1]}
- if(ld.ph===0){const p=Math.min(.97,Math.max(ld.t/6,1-jobs.length/ld.mx));document.getElementById('ld3b').style.width=Math.round(p*100)+'%';
-  if(ld.fr>40&&((jobs.length===0&&chunks.size>0&&ld.t>3.2&&!(SCQ.length||SCP.size))||ld.t>40)){ld.ph=1;ld.t=0;document.getElementById('ld3b').style.width='100%'}return true}
- if(ld.ph===1){if(ld.t>.5){ld.d.style.pointerEvents='none';ld.d.style.opacity='0';ld.ph=2;const d=ld.d;setTimeout(()=>d.remove(),2600)}return true}
- return false}
+function ldStart(){if(ld||!document.body)return;const d=document.createElement('div');d.id='ld3';d.style.cssText='position:fixed;inset:0;z-index:95;background:radial-gradient(circle at 50% 55%,#182430,#05070a 70%);color:#e8dcc0;font-family:system-ui,sans-serif;pointer-events:all;touch-action:none;transition:opacity 1.1s ease-in';
+ document.body.appendChild(d);ld={d,t:0,mx:1,ph:0,fr:0,L:null};
+ try{ld.L=makeLoadScreen({root:d,audio:()=>typeof AC!=='undefined'?AC:null,vol:()=>(typeof muted!=='undefined'&&muted)||typeof VOL==='undefined'?0:VOL.sfx})}catch(e){d.textContent='Loading…'}
+ try{R.compile(scene,cam3)}catch(e){}}
+function ldEnd(){ld.ph=2;const d=ld.d,L=ld.L;d.style.pointerEvents='none';d.style.opacity='0';setTimeout(()=>{if(L)L.dispose();d.remove()},1200)}
+function ldTick(dt){if(!ld)return;const L=ld.L;if(ld.ph===2){if(L&&ld.d.isConnected)try{L.tick(dt)}catch(e){}return}
+ const rn=performance.now();dt=Math.min(.1,(rn-(ld.l||rn))/1000);ld.l=rn;ld.t+=dt;ld.fr++;ld.mx=Math.max(ld.mx,jobs.length+1);
+ if(ld.ph===0){/* real progress from the build queue, held back a little so the pumping can be seen */
+  if(L)L.set(Math.min(.97,Math.max(ld.t/9,Math.min(ld.t/3.5,1-jobs.length/ld.mx))));
+  if(ld.fr>40&&((jobs.length===0&&chunks.size>0&&ld.t>3.2&&!(SCQ.length||SCP.size))||ld.t>40)){ld.ph=1;ld.t=0;if(L)L.set(1)}}
+ if(L)try{L.tick(dt)}catch(e){ld.L=null;ldEnd();return}
+ /* wait for the burst to be seen, but never hang on it */
+ if(ld.ph===1&&(!L||L.state.since>.9||ld.t>6))ldEnd()}
 const HENS=new WeakMap(),henFor=(who,p)=>{let h=HENS.get(who);if(!h)HENS.set(who,h={t:'chicken',hen:1,sc:1.25,ph:0,st:0,sw:0,flash:0});h.x=p.x;h.y=p.y;h.dir=p.dir|0;h._d=0;return h};
 let MOBS=null,CROWD=null,gtLast=0,ME=null,fpsEl=null,fpsN=0,fpsT=0;
 function fpsTick(now){let on=false;try{on=localStorage.getItem('dp.fps')==='1'}catch(e){}
