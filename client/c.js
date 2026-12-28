@@ -13,10 +13,18 @@ let AC,muted=false;
 const VOL={sfx:1,mus:1};try{const a=localStorage.getItem('dp.vs'),b=localStorage.getItem('dp.vm');if(a!=null)VOL.sfx=+a;if(b!=null)VOL.mus=+b}catch(e){}
 function setVol(k,v){v=Math.max(0,Math.min(1,v/100));VOL[k]=v;try{localStorage.setItem(k==='sfx'?'dp.vs':'dp.vm',v)}catch(e){}if(k==='mus'&&typeof MG!=='undefined'&&MG&&AC)MG.gain.setTargetAtTime(v,AC.currentTime,.05)}
 function tone(f,d,ty='square',v=.06,delay=0,f2){if(muted||VOL.sfx<=0)return;v*=VOL.sfx;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
-const SFX={hit:()=>tone(180,.1,'square',.08,0,60),miss:()=>tone(500,.07,'triangle',.04,0,300),crit:()=>{tone(300,.12,'sawtooth',.08,0,80);tone(900,.1,'square',.04,.03)},
+/* a cute little "haa / huu / hoo": a buzzy voice through two vowel filters */
+const VOWELS=[[850,1300],[380,820],[520,900]];let ouchT=0;
+function ouch(base=430){if(muted||VOL.sfx<=0||performance.now()-ouchT<140)return;ouchT=performance.now();try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+.07,d=.2,f=base*(.9+Math.random()*.25),v=VOWELS[Math.floor(Math.random()*3)],o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.18,t+.05);o.frequency.exponentialRampToValueAtTime(f*.72,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3*VOL.sfx,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);for(const q of v){const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=q;b.Q.value=5;o.connect(b);b.connect(g)}g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const cling=()=>{tone(2650,.09,'sine',.05);tone(3970,.13,'sine',.028);tone(5300,.05,'triangle',.015)};
+/* the death noise: a low rattling raspberry with a squeak at the end */
+function fart(){if(muted||VOL.sfx<=0)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,d=.85,o=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),am=AC.createGain(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(125,t);o.frequency.linearRampToValueAtTime(82,t+.25);o.frequency.linearRampToValueAtTime(105,t+.45);o.frequency.exponentialRampToValueAtTime(52,t+d);l.type='square';l.frequency.setValueAtTime(34,t);l.frequency.linearRampToValueAtTime(17,t+d);lg.gain.value=.45;am.gain.value=.55;l.connect(lg).connect(am.gain);lp.type='lowpass';lp.frequency.value=620;lp.Q.value=4;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22*VOL.sfx,t+.04);g.gain.setValueAtTime(.2*VOL.sfx,t+.6);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(am).connect(lp).connect(g).connect(AC.destination);o.start(t);l.start(t);o.stop(t+d);l.stop(t+d);tone(230,.13,'sawtooth',.035,d+.03,390)}catch(e){}}
+const SFX={hit:p=>{cling();ouch(p)},fart,miss:()=>tone(500,.07,'triangle',.04,0,300),crit:p=>{cling();tone(1980,.16,'sine',.045,.02);tone(300,.1,'sawtooth',.05,0,80);ouch(p&&p*1.15)},
  lvl:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.1)),pick:()=>tone(880,.08,'triangle',.05,0,1320),chop:()=>tone(120,.06,'square',.06,0,80),
  splash:()=>tone(700,.15,'sine',.04,0,200),bolt:()=>tone(900,.18,'sawtooth',.04,0,200),hurt:()=>tone(150,.2,'sawtooth',.08,0,50),heal:()=>{tone(660,.15,'sine',.05);tone(880,.2,'sine',.05,.1)},bawk:()=>{tone(520,.07,'square',.04,0,780);tone(430,.1,'square',.04,.08,300)},baa:()=>{tone(330,.32,'sawtooth',.035,0,290);tone(335,.32,'square',.015,0,285);tone(300,.16,'sawtooth',.03,.3,250)},boss:()=>[110,98,82].forEach((f,i)=>tone(f,.5,'sawtooth',.09,i*.35))};
-const sfx=k=>SFX[k]&&SFX[k]();
+const sfx=(k,a)=>SFX[k]&&SFX[k](a);
+/* big things grunt low, small ones squeak */
+const ouchPitch=e=>{const h=(e&&(e.mhp||e.hp))||50;return h>1200?230:h>300?330:h>60?430:540};
 /* ---------- player ---------- */
 let UID=1000;const uid=()=>++UID;
 const newPlayer=name=>{const s0={id:'sword0',n:1,u:uid()},a0={id:'arm0',n:1,u:uid()};return{name,x:CX+.5,y:CY+1.5,hp:30,mp:15,st:30,xp:Object.fromEntries(SK.map(s=>[s[0],0])),inv:[{id:'bread',n:3},s0,a0],gold:25,eq:{w:s0.u,a:a0.u,h:null,b:null},q:{},done:{},kills:0,play:0,dir:0}};
@@ -143,7 +151,7 @@ function killActor(A,V){const vf=flagOf(V);const pa=x=>x===P||x.isBot;if(pa(A)&&
  else if(vf==='orange'){V.flag=null;V.fT=0}
  else if(!A.guard){setFlag(A,'red',Infinity);A.vic=(A.vic||0)+1;if(A!==P)sys(`🔴 ${nm(A)} murdered ${nm(V)} and is now wanted!`,'#ff6a6a')}
  if(A===P&&V!==P){if(V.guard)dropGear('guard',true);else if(V.npc)dropGear('npc',false)}
- if(V!==P){V.flag=null;V.fT=0;V.vic=0;V.dead=clock+(V.npc?60:25);burst(AX(V),AY(V)-.4,'#f55',14);if(A===P){P.kills++;P.pvpK=(P.pvpK|0)+1}}}
+ if(V!==P){if(V.isBot&&Math.hypot(AX(V)-P.x,AY(V)-P.y)<12)sfx('fart');V.flag=null;V.fT=0;V.vic=0;V.dead=clock+(V.npc?60:25);burst(AX(V),AY(V)-.4,'#f55',14);if(A===P){P.kills++;P.pvpK=(P.pvpK|0)+1}}}
 function steer(e,tx,ty,sp,dt){const dx=tx-e.x,dy=ty-e.y,m=Math.hypot(dx,dy)||1,vx=dx/m*sp*dt,vy=dy/m*sp*dt,ox=e.x,oy=e.y;moveEnt(e,vx,vy);
  if(Math.abs(e.x-ox)+Math.abs(e.y-oy)<sp*dt*.3){e.sd=e.sd||(Math.random()<.5?1:-1);moveEnt(e,-vy*e.sd*1.3,vx*e.sd*1.3)}else if(Math.random()<.02)e.sd=0;
  e.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:1):(dy>0?0:3)}
@@ -266,7 +274,7 @@ function killEnemy(e){if(!FLOORLOOT)return killEnemy0(e);const before=new Map(P.
 let FLOORLOOT=true;
 function playerHit(d,by){if(P.dead||P.inside||shopSt||P.god||inFireZone(P.x,P.y))return;const df=A_().def||0;let dmg=Math.max(Math.ceil(d*.12),Math.round(d*(1-df/(df+60))-Math.min(lv('defense')*.12,d*.2)+rnd(-1,1)));if(P.shield&&P.shield.v>0){const ab=Math.min(P.shield.v,dmg);P.shield.v-=ab;dmg-=ab;fl(P.x,P.y-.8,'🛡️'+ab,'#6af');if(dmg<=0){sfx('hit');return}}
  P.hp-=dmg;P.hurt=5;fl(P.x,P.y-.8,'-'+dmg,'#f55');sfx('hurt');gainXp('defense',2+dmg);gainXp('vitality',1+dmg*.6);burst(P.x,P.y-.4,'#d33',5);
- if(P.hp<=0){if(by&&by.remote){netDeathDrop();netDied(by,null)}else{netDeathDrop();if(by&&by.act)killActor(by,P)}P.flag=null;P.fT=0;P.vic=0;P.dead=2.2;P.deaths=(P.deaths|0)+1;netSaveSoon();if(by&&by.act)P.pvpD=(P.pvpD|0)+1;if(!(by&&by.isBot)){P.gold=Math.floor(P.gold*.9);sys('💀 You were knocked out and lost 10% gold.','#f66')}P.path=null;stopAct();P.chase=null}}
+ if(P.hp<=0){sfx('fart');if(by&&by.remote){netDeathDrop();netDied(by,null)}else{netDeathDrop();if(by&&by.act)killActor(by,P)}P.flag=null;P.fT=0;P.vic=0;P.dead=2.2;P.deaths=(P.deaths|0)+1;netSaveSoon();if(by&&by.act)P.pvpD=(P.pvpD|0)+1;if(!(by&&by.isBot)){P.gold=Math.floor(P.gold*.9);sys('💀 You were knocked out and lost 10% gold.','#f66')}P.path=null;stopAct();P.chase=null}}
 function faceV(){const l=Math.hypot(P.fx||0,P.fy||0);if(l>.1)return [P.fx/l,P.fy/l];const a=DIR[P.dir]||[0,1];return [a[0],a[1]]}
 /* no auto-targeting: melee only hits what is in front of you */
 function inFront(x,y,r){const dx=x-P.x,dy=y-P.y,d=Math.hypot(dx,dy);if(d>r)return false;if(d<.45)return true;const f=faceV();return (dx*f[0]+dy*f[1])/d>.35}
@@ -292,8 +300,8 @@ function playerAttack(){if(P.dead||P.cd>0)return;if(inFireZone(P.x,P.y)){P.chase
  const hit=Math.random()<clamp(.78+lv('melee')*.01,.78,.97);
  if(!hit){fl(tx,ty-.7,'Miss','#aaa');sfx('miss');if(!t.act)gainXp('melee',1);return}
  const crit=Math.random()<.08+lv('agility')*.002+G().crit/100;let d=(1+lv('melee')*.55+(W_().atk||0))*rnd(.8,1.2);if(crit)d*=2;d=Math.max(1,Math.round(d));
- if(t.act){actorHit(P,t,d);fl(tx,ty-.7,(crit?'💥':'')+d,crit?'#ffb62e':'#fff');sfx(crit?'crit':'hit');burst(tx,ty-.4,'#fff',4);if(isCrim(t))gainXp('melee',1);return}
- meleeT=clock;hurtEnemy(t,d);ancHit(t,d);fl(tx,ty-.7,(crit?'💥':'')+d,crit?'#ffb62e':'#fff');sfx(crit?'crit':'hit');gainXp('melee',2+d*.5);burst(tx,ty-.4,'#fff',4);
+ if(t.act){actorHit(P,t,d);fl(tx,ty-.7,(crit?'💥':'')+d,crit?'#ffb62e':'#fff');sfx(crit?'crit':'hit',430);burst(tx,ty-.4,'#fff',4);if(isCrim(t))gainXp('melee',1);return}
+ meleeT=clock;hurtEnemy(t,d);ancHit(t,d);fl(tx,ty-.7,(crit?'💥':'')+d,crit?'#ffb62e':'#fff');sfx(crit?'crit':'hit',ouchPitch(t));gainXp('melee',2+d*.5);burst(tx,ty-.4,'#fff',4);
  for(const o of E){if(o===t||o.dead||ESPEC[o.t].pass)continue;if(Math.hypot(o.x-P.x,o.y-P.y)<1.8||Math.hypot(o.x-tx,o.y-ty)<1.4){const d2=Math.max(1,Math.round(d*.75));hurtEnemy(o,d2);fl(o.x,o.y-.7,d2,'#fff');burst(o.x,o.y-.4,'#fff',3);gainXp('melee',1)}}}
 const CD={bolt:0,mend:0,eat:0,fire:0,hpot:0,mpot:0,jump:0},CDM={bolt:.9};
 const DOTC={burn:'#ff8a2a',poison:'#7be24a',slow:'#8fe8ff'},fxs=[];
@@ -311,7 +319,7 @@ function applyFx(e,sp,dmg){if(e.dead)return;if(sp.stun){e.stn=Math.max(e.stn||0,
 function spellAoe(p,hit){const sp=SPELLS[p.sp],col=spCol(sp);fxs.push({k:'ring',x:p.x,y:p.y,r:sp.aoe,life:.45,max:.45,c:col});burst(p.x,p.y,col,24,5);let n=0;
  for(const e of E){if(e.dead||hit.has(e))continue;if(Math.hypot(e.x-p.x,e.y-p.y)<=sp.aoe){const d2=Math.round(p.dmg*.6);hurtEnemy(e,d2);fl(e.x,e.y-.7,d2,col);applyFx(e,sp,d2);hit.add(e);n++}}if(n)gainXp('magic',2*n);sfx('hit')}
 function spellHit(p,e0){skNow='magic';try{spellHit0(p,e0)}finally{skNow='melee'}}
-function spellHit0(p,e0){const sp=SPELLS[p.sp],col=spCol(sp),hit=new Set([e0]);if(typeof spImpact==='function')spImpact(p.sp,p.x,p.y,sp.aoe?1.2:.8);if(sp.chk){if(CHK_IMM.includes(e0.t)){fl(e0.x,e0.y-.7,'immune','#fff');return}applyFx(e0,sp,1);fl(e0.x,e0.y-.7,'🐔 Bawk!',col);burst(p.x,p.y,col,16);sfx('hit');gainXp('magic',6);return}hurtEnemy(e0,p.dmg);ancHit(e0,p.dmg);fl(e0.x,e0.y-.7,p.dmg,col);applyFx(e0,sp,p.dmg);gainXp('magic',4);burst(p.x,p.y,col,10);sfx('hit');
+function spellHit0(p,e0){const sp=SPELLS[p.sp],col=spCol(sp),hit=new Set([e0]);if(typeof spImpact==='function')spImpact(p.sp,p.x,p.y,sp.aoe?1.2:.8);if(sp.chk){if(CHK_IMM.includes(e0.t)){fl(e0.x,e0.y-.7,'immune','#fff');return}applyFx(e0,sp,1);fl(e0.x,e0.y-.7,'🐔 Bawk!',col);burst(p.x,p.y,col,16);sfx('bawk');gainXp('magic',6);return}hurtEnemy(e0,p.dmg);ancHit(e0,p.dmg);fl(e0.x,e0.y-.7,p.dmg,col);applyFx(e0,sp,p.dmg);gainXp('magic',4);burst(p.x,p.y,col,10);sfx('hit',ouchPitch(e0));
  if(sp.aoe)spellAoe(p,hit);
  if(sp.chain){let from=e0;for(let k=0;k<sp.chain;k++){let best=null,bd=5.5;for(const e of E){if(e.dead||hit.has(e))continue;const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e}}if(!best)break;
   fxs.push({k:'line',x:from.x,y:from.y-.4,x2:best.x,y2:best.y-.4,life:.3,max:.3,c:col});const d2=Math.round(p.dmg*.7);hurtEnemy(best,d2);fl(best.x,best.y-.7,d2,col);applyFx(best,sp,d2);hit.add(best);gainXp('magic',2);from=best}}}

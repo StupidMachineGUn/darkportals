@@ -3,7 +3,9 @@
 ## Goal
 The style is chosen: **hand-painted MMO**, as in `client3d/lab/painted.js` (page: `dist/model-lab-painted.html`). Bring all in-game 3D graphics to that level. No more style labs unless the owner asks.
 
-## State (v0.6.57)
+## State (v0.6.58)
+- Sounds `ouch`, `cling`, `fart` are synthesised in `client/c.js`.
+- Auction price form: `askPrice` in `client/x.js`, used by `x.js` (offline) and `p.js` (online).
 - Deaths: `client3d/painted_death.js`, started from `makeMobs` when a drawn monster is dead with hp<=0 or `killed`.
 - Weapon/armour finishes: the 4th value of a colour in `painted_kit.js` picks texture and shine.
 - Spawn numbers are halved and respawns doubled in `client/c.js`, `client/x.js` and `server/src/glue.vm.js`; keep client and server in step.

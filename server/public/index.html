@@ -34,6 +34,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;d
 #ping{position:fixed;left:8px;bottom:calc(4px + env(safe-area-inset-bottom));font:bold 11px monospace;color:#ff3b3b;text-shadow:0 0 3px #000,0 0 2px #000;pointer-events:none;z-index:9;display:none}
 #panel h3{margin:0 0 8px;color:var(--gd)}
 .row{display:flex;align-items:center;gap:8px;margin:5px 0}
+#pask{position:fixed;inset:0;z-index:60;background:#000b;display:flex;justify-content:center;align-items:flex-start;padding:9vh 12px 0}#pask .box{width:min(340px,100%);background:#241a10;border:2px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px}#pask label{display:flex;flex-direction:column;gap:3px}#pask input{font-size:18px;height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--bd);background:#000a;color:#fff;user-select:text;-webkit-user-select:text;touch-action:manipulation}#pask .err{color:#f88;min-height:16px}#pask .row{justify-content:flex-end}#pask .btn{padding:0 18px;font-size:15px;height:40px;cursor:pointer}
 .row .nm{width:92px}.row .lv{width:26px;text-align:right;color:var(--gd)}
 .row .b{flex:1;height:8px;background:#000a;border-radius:4px;overflow:hidden}.row .b i{display:block;height:100%;background:linear-gradient(90deg,#c9962a,#a85a1e)}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -130,7 +131,7 @@ body.art .bf{border:2px solid #2c1a0c;border-radius:4px;background:#e3cc98cc}
 <div id="story"><canvas id="stc" width="192" height="108"></canvas><div id="stt"></div><div id="stb"><div class="btn" id="stSkip">Skip</div><div class="btn" id="stNext">Next ▶</div></div></div>
 <div id="toast"></div>
 <div id="title"><canvas id="wcv"></canvas>
-<div id="wtop"><h1 id="ttl">🌀 DARK PORTALS</h1><div id="walpha">ALPHA v0.6.57</div><div style="opacity:.8;max-width:320px;margin-top:8px;font-size:14px">A tiny MMO that grows with you</div></div>
+<div id="wtop"><h1 id="ttl">🌀 DARK PORTALS</h1><div id="walpha">ALPHA v0.6.58</div><div style="opacity:.8;max-width:320px;margin-top:8px;font-size:14px">A tiny MMO that grows with you</div></div>
 <div id="wst">Checking server…</div>
 <div id="wbot">
 <div id="wmain" class="wv"><div class="btn" id="wbOn">Play online</div><div class="btn" id="wbOff" style="background:#1b1536">Play offline (single player)</div></div>
@@ -525,10 +526,18 @@ let AC,muted=false;
 const VOL={sfx:1,mus:1};try{const a=localStorage.getItem('dp.vs'),b=localStorage.getItem('dp.vm');if(a!=null)VOL.sfx=+a;if(b!=null)VOL.mus=+b}catch(e){}
 function setVol(k,v){v=Math.max(0,Math.min(1,v/100));VOL[k]=v;try{localStorage.setItem(k==='sfx'?'dp.vs':'dp.vm',v)}catch(e){}if(k==='mus'&&typeof MG!=='undefined'&&MG&&AC)MG.gain.setTargetAtTime(v,AC.currentTime,.05)}
 function tone(f,d,ty='square',v=.06,delay=0,f2){if(muted||VOL.sfx<=0)return;v*=VOL.sfx;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
-const SFX={hit:()=>tone(180,.1,'square',.08,0,60),miss:()=>tone(500,.07,'triangle',.04,0,300),crit:()=>{tone(300,.12,'sawtooth',.08,0,80);tone(900,.1,'square',.04,.03)},
+/* a cute little "haa / huu / hoo": a buzzy voice through two vowel filters */
+const VOWELS=[[850,1300],[380,820],[520,900]];let ouchT=0;
+function ouch(base=430){if(muted||VOL.sfx<=0||performance.now()-ouchT<140)return;ouchT=performance.now();try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+.07,d=.2,f=base*(.9+Math.random()*.25),v=VOWELS[Math.floor(Math.random()*3)],o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.18,t+.05);o.frequency.exponentialRampToValueAtTime(f*.72,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3*VOL.sfx,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);for(const q of v){const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=q;b.Q.value=5;o.connect(b);b.connect(g)}g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const cling=()=>{tone(2650,.09,'sine',.05);tone(3970,.13,'sine',.028);tone(5300,.05,'triangle',.015)};
+/* the death noise: a low rattling raspberry with a squeak at the end */
+function fart(){if(muted||VOL.sfx<=0)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,d=.85,o=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),am=AC.createGain(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(125,t);o.frequency.linearRampToValueAtTime(82,t+.25);o.frequency.linearRampToValueAtTime(105,t+.45);o.frequency.exponentialRampToValueAtTime(52,t+d);l.type='square';l.frequency.setValueAtTime(34,t);l.frequency.linearRampToValueAtTime(17,t+d);lg.gain.value=.45;am.gain.value=.55;l.connect(lg).connect(am.gain);lp.type='lowpass';lp.frequency.value=620;lp.Q.value=4;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22*VOL.sfx,t+.04);g.gain.setValueAtTime(.2*VOL.sfx,t+.6);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(am).connect(lp).connect(g).connect(AC.destination);o.start(t);l.start(t);o.stop(t+d);l.stop(t+d);tone(230,.13,'sawtooth',.035,d+.03,390)}catch(e){}}
+const SFX={hit:p=>{cling();ouch(p)},fart,miss:()=>tone(500,.07,'triangle',.04,0,300),crit:p=>{cling();tone(1980,.16,'sine',.045,.02);tone(300,.1,'sawtooth',.05,0,80);ouch(p&&p*1.15)},
  lvl:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.1)),pick:()=>tone(880,.08,'triangle',.05,0,1320),chop:()=>tone(120,.06,'square',.06,0,80),
  splash:()=>tone(700,.15,'sine',.04,0,200),bolt:()=>tone(900,.18,'sawtooth',.04,0,200),hurt:()=>tone(150,.2,'sawtooth',.08,0,50),heal:()=>{tone(660,.15,'sine',.05);tone(880,.2,'sine',.05,.1)},bawk:()=>{tone(520,.07,'square',.04,0,780);tone(430,.1,'square',.04,.08,300)},baa:()=>{tone(330,.32,'sawtooth',.035,0,290);tone(335,.32,'square',.015,0,285);tone(300,.16,'sawtooth',.03,.3,250)},boss:()=>[110,98,82].forEach((f,i)=>tone(f,.5,'sawtooth',.09,i*.35))};
-const sfx=k=>SFX[k]&&SFX[k]();
+const sfx=(k,a)=>SFX[k]&&SFX[k](a);
+/* big things grunt low, small ones squeak */
+const ouchPitch=e=>{const h=(e&&(e.mhp||e.hp))||50;return h>1200?230:h>300?330:h>60?430:540};
 /* ---------- player ---------- */
 let UID=1000;const uid=()=>++UID;
 const newPlayer=name=>{const s0={id:'sword0',n:1,u:uid()},a0={id:'arm0',n:1,u:uid()};return{name,x:CX+.5,y:CY+1.5,hp:30,mp:15,st:30,xp:Object.fromEntries(SK.map(s=>[s[0],0])),inv:[{id:'bread',n:3},s0,a0],gold:25,eq:{w:s0.u,a:a0.u,h:null,b:null},q:{},done:{},kills:0,play:0,dir:0}};
@@ -655,7 +664,7 @@ function killActor(A,V){const vf=flagOf(V);const pa=x=>x===P||x.isBot;if(pa(A)&&
  else if(vf==='orange'){V.flag=null;V.fT=0}
  else if(!A.guard){setFlag(A,'red',Infinity);A.vic=(A.vic||0)+1;if(A!==P)sys(`🔴 ${nm(A)} murdered ${nm(V)} and is now wanted!`,'#ff6a6a')}
  if(A===P&&V!==P){if(V.guard)dropGear('guard',true);else if(V.npc)dropGear('npc',false)}
- if(V!==P){V.flag=null;V.fT=0;V.vic=0;V.dead=clock+(V.npc?60:25);burst(AX(V),AY(V)-.4,'#f55',14);if(A===P){P.kills++;P.pvpK=(P.pvpK|0)+1}}}
+ if(V!==P){if(V.isBot&&Math.hypot(AX(V)-P.x,AY(V)-P.y)<12)sfx('fart');V.flag=null;V.fT=0;V.vic=0;V.dead=clock+(V.npc?60:25);burst(AX(V),AY(V)-.4,'#f55',14);if(A===P){P.kills++;P.pvpK=(P.pvpK|0)+1}}}
 function steer(e,tx,ty,sp,dt){const dx=tx-e.x,dy=ty-e.y,m=Math.hypot(dx,dy)||1,vx=dx/m*sp*dt,vy=dy/m*sp*dt,ox=e.x,oy=e.y;moveEnt(e,vx,vy);
  if(Math.abs(e.x-ox)+Math.abs(e.y-oy)<sp*dt*.3){e.sd=e.sd||(Math.random()<.5?1:-1);moveEnt(e,-vy*e.sd*1.3,vx*e.sd*1.3)}else if(Math.random()<.02)e.sd=0;
  e.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:1):(dy>0?0:3)}
@@ -778,7 +787,7 @@ function killEnemy(e){if(!FLOORLOOT)return killEnemy0(e);const before=new Map(P.
 let FLOORLOOT=true;
 function playerHit(d,by){if(P.dead||P.inside||shopSt||P.god||inFireZone(P.x,P.y))return;const df=A_().def||0;let dmg=Math.max(Math.ceil(d*.12),Math.round(d*(1-df/(df+60))-Math.min(lv('defense')*.12,d*.2)+rnd(-1,1)));if(P.shield&&P.shield.v>0){const ab=Math.min(P.shield.v,dmg);P.shield.v-=ab;dmg-=ab;fl(P.x,P.y-.8,'🛡️'+ab,'#6af');if(dmg<=0){sfx('hit');return}}
  P.hp-=dmg;P.hurt=5;fl(P.x,P.y-.8,'-'+dmg,'#f55');sfx('hurt');gainXp('defense',2+dmg);gainXp('vitality',1+dmg*.6);burst(P.x,P.y-.4,'#d33',5);
- if(P.hp<=0){if(by&&by.remote){netDeathDrop();netDied(by,null)}else{netDeathDrop();if(by&&by.act)killActor(by,P)}P.flag=null;P.fT=0;P.vic=0;P.dead=2.2;P.deaths=(P.deaths|0)+1;netSaveSoon();if(by&&by.act)P.pvpD=(P.pvpD|0)+1;if(!(by&&by.isBot)){P.gold=Math.floor(P.gold*.9);sys('💀 You were knocked out and lost 10% gold.','#f66')}P.path=null;stopAct();P.chase=null}}
+ if(P.hp<=0){sfx('fart');if(by&&by.remote){netDeathDrop();netDied(by,null)}else{netDeathDrop();if(by&&by.act)killActor(by,P)}P.flag=null;P.fT=0;P.vic=0;P.dead=2.2;P.deaths=(P.deaths|0)+1;netSaveSoon();if(by&&by.act)P.pvpD=(P.pvpD|0)+1;if(!(by&&by.isBot)){P.gold=Math.floor(P.gold*.9);sys('💀 You were knocked out and lost 10% gold.','#f66')}P.path=null;stopAct();P.chase=null}}
 function faceV(){const l=Math.hypot(P.fx||0,P.fy||0);if(l>.1)return [P.fx/l,P.fy/l];const a=DIR[P.dir]||[0,1];return [a[0],a[1]]}
 /* no auto-targeting: melee only hits what is in front of you */
 function inFront(x,y,r){const dx=x-P.x,dy=y-P.y,d=Math.hypot(dx,dy);if(d>r)return false;if(d<.45)return true;const f=faceV();return (dx*f[0]+dy*f[1])/d>.35}
@@ -804,8 +813,8 @@ function playerAttack(){if(P.dead||P.cd>0)return;if(inFireZone(P.x,P.y)){P.chase
  const hit=Math.random()<clamp(.78+lv('melee')*.01,.78,.97);
  if(!hit){fl(tx,ty-.7,'Miss','#aaa');sfx('miss');if(!t.act)gainXp('melee',1);return}
  const crit=Math.random()<.08+lv('agility')*.002+G().crit/100;let d=(1+lv('melee')*.55+(W_().atk||0))*rnd(.8,1.2);if(crit)d*=2;d=Math.max(1,Math.round(d));
- if(t.act){actorHit(P,t,d);fl(tx,ty-.7,(crit?'💥':'')+d,crit?'#ffb62e':'#fff');sfx(crit?'crit':'hit');burst(tx,ty-.4,'#fff',4);if(isCrim(t))gainXp('melee',1);return}
- meleeT=clock;hurtEnemy(t,d);ancHit(t,d);fl(tx,ty-.7,(crit?'💥':'')+d,crit?'#ffb62e':'#fff');sfx(crit?'crit':'hit');gainXp('melee',2+d*.5);burst(tx,ty-.4,'#fff',4);
+ if(t.act){actorHit(P,t,d);fl(tx,ty-.7,(crit?'💥':'')+d,crit?'#ffb62e':'#fff');sfx(crit?'crit':'hit',430);burst(tx,ty-.4,'#fff',4);if(isCrim(t))gainXp('melee',1);return}
+ meleeT=clock;hurtEnemy(t,d);ancHit(t,d);fl(tx,ty-.7,(crit?'💥':'')+d,crit?'#ffb62e':'#fff');sfx(crit?'crit':'hit',ouchPitch(t));gainXp('melee',2+d*.5);burst(tx,ty-.4,'#fff',4);
  for(const o of E){if(o===t||o.dead||ESPEC[o.t].pass)continue;if(Math.hypot(o.x-P.x,o.y-P.y)<1.8||Math.hypot(o.x-tx,o.y-ty)<1.4){const d2=Math.max(1,Math.round(d*.75));hurtEnemy(o,d2);fl(o.x,o.y-.7,d2,'#fff');burst(o.x,o.y-.4,'#fff',3);gainXp('melee',1)}}}
 const CD={bolt:0,mend:0,eat:0,fire:0,hpot:0,mpot:0,jump:0},CDM={bolt:.9};
 const DOTC={burn:'#ff8a2a',poison:'#7be24a',slow:'#8fe8ff'},fxs=[];
@@ -823,7 +832,7 @@ function applyFx(e,sp,dmg){if(e.dead)return;if(sp.stun){e.stn=Math.max(e.stn||0,
 function spellAoe(p,hit){const sp=SPELLS[p.sp],col=spCol(sp);fxs.push({k:'ring',x:p.x,y:p.y,r:sp.aoe,life:.45,max:.45,c:col});burst(p.x,p.y,col,24,5);let n=0;
  for(const e of E){if(e.dead||hit.has(e))continue;if(Math.hypot(e.x-p.x,e.y-p.y)<=sp.aoe){const d2=Math.round(p.dmg*.6);hurtEnemy(e,d2);fl(e.x,e.y-.7,d2,col);applyFx(e,sp,d2);hit.add(e);n++}}if(n)gainXp('magic',2*n);sfx('hit')}
 function spellHit(p,e0){skNow='magic';try{spellHit0(p,e0)}finally{skNow='melee'}}
-function spellHit0(p,e0){const sp=SPELLS[p.sp],col=spCol(sp),hit=new Set([e0]);if(typeof spImpact==='function')spImpact(p.sp,p.x,p.y,sp.aoe?1.2:.8);if(sp.chk){if(CHK_IMM.includes(e0.t)){fl(e0.x,e0.y-.7,'immune','#fff');return}applyFx(e0,sp,1);fl(e0.x,e0.y-.7,'🐔 Bawk!',col);burst(p.x,p.y,col,16);sfx('hit');gainXp('magic',6);return}hurtEnemy(e0,p.dmg);ancHit(e0,p.dmg);fl(e0.x,e0.y-.7,p.dmg,col);applyFx(e0,sp,p.dmg);gainXp('magic',4);burst(p.x,p.y,col,10);sfx('hit');
+function spellHit0(p,e0){const sp=SPELLS[p.sp],col=spCol(sp),hit=new Set([e0]);if(typeof spImpact==='function')spImpact(p.sp,p.x,p.y,sp.aoe?1.2:.8);if(sp.chk){if(CHK_IMM.includes(e0.t)){fl(e0.x,e0.y-.7,'immune','#fff');return}applyFx(e0,sp,1);fl(e0.x,e0.y-.7,'🐔 Bawk!',col);burst(p.x,p.y,col,16);sfx('bawk');gainXp('magic',6);return}hurtEnemy(e0,p.dmg);ancHit(e0,p.dmg);fl(e0.x,e0.y-.7,p.dmg,col);applyFx(e0,sp,p.dmg);gainXp('magic',4);burst(p.x,p.y,col,10);sfx('hit',ouchPitch(e0));
  if(sp.aoe)spellAoe(p,hit);
  if(sp.chain){let from=e0;for(let k=0;k<sp.chain;k++){let best=null,bd=5.5;for(const e of E){if(e.dead||hit.has(e))continue;const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e}}if(!best)break;
   fxs.push({k:'line',x:from.x,y:from.y-.4,x2:best.x,y2:best.y-.4,life:.3,max:.3,c:col});const d2=Math.round(p.dmg*.7);hurtEnemy(best,d2);fl(best.x,best.y-.7,d2,col);applyFx(best,sp,d2);hit.add(best);gainXp('magic',2);from=best}}}
@@ -1438,8 +1447,7 @@ $('#stNext').addEventListener('pointerdown',storyNext);$('#stSkip').addEventList
 const _showStory=showStory;showStory=function(){_showStory();requestAnimationFrame(storyLoop)};
 /* ---------- bank · trade house · dungeon ---------- */
 const AUCPOOL=(()=>{const s=new Set(ENDGAME);for(const k in GEAR_DROPS)for(const id of GEAR_DROPS[k][1])s.add(id);return [...s]})();
-let thTab='auc',TR=null,listMul=1,gateArm=0;
-const LMUL=[.7,1,1.4,2];
+let thTab='auc',TR=null,gateArm=0;
 function xInit(){P.bank=P.bank||{gold:0,items:[]};P.sales=P.sales||[];aucGen()}
 const xrow=(s,act,v,label,extra='')=>`<div class="row"><span style="font-size:22px">${ITEMS[s.id].e}</span><div style="flex:1;color:${RARC[s.rar|0]}">${nameOf(s)}${s.ench?' ✨':''}${s.n>1?' ×'+s.n:''}<div class="tip">${ITEMS[s.id].slot?statLine(s):''}${extra}</div></div>${label?bt(act,v,label):''}</div>`;
 const tleft=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m+'m'};
@@ -1450,6 +1458,16 @@ function bankHtml(){const b=P.bank;let h=hdr('🏦 Hearthmoor Bank')+`<div class
  h+=`<h3 style="margin-top:8px">Vault ${b.items.length}/60</h3>`;if(!b.items.length)h+='<div class="tip">Empty. Store items from your backpack below.</div>';b.items.forEach((s,i)=>h+=xrow(s,'bwd',i,'Take'));
  h+='<h3 style="margin-top:8px">Backpack</h3>';P.inv.forEach((s,i)=>{if(!isEq(s))h+=xrow(s,'bdep',i,'Store')});return h}
 /* auction */
+const MAXBID=1e7,MAXBUY=1e8;
+/* price form: lives outside the panel so a market refresh cannot wipe what is being typed */
+function askPrice(s,done){const old=$('#pask');if(old)old.remove();const val=Math.max(1,Math.round(valOf(s)*(s.n||1))),d=document.createElement('div');d.id='pask';
+ d.innerHTML=`<div class="box"><b style="color:${RARC[s.rar|0]}">${ITEMS[s.id].e} ${nameOf(s)}${s.n>1?' ×'+s.n:''}</b><div class="tip">Shop value ${val}g. Price is for the whole stack. 5% fee on sale.</div><label>Starting bid (gold)<input id="pst" inputmode="numeric" maxlength="9" value="${val}"></label><label>Buy-now price (empty = bids only)<input id="pbn" inputmode="numeric" maxlength="9" value="${val*2}"></label><div class="err"></div><div class="row"><div class="btn" id="pno">Cancel</div><div class="btn" id="pok">List it</div></div></div>`;
+ document.body.appendChild(d);const st=d.querySelector('#pst'),bn=d.querySelector('#pbn'),err=m=>d.querySelector('.err').textContent=m,num=v=>/^\d+$/.test(v.trim())?+v.trim():NaN;
+ const ok=()=>{const a=num(st.value),b=bn.value.trim()?num(bn.value):0;
+  if(!(a>=1&&a<=MAXBID))return err('Starting bid: 1 to '+MAXBID+' gold');if(!(b===0||(b>=a&&b<=MAXBUY)))return err('Buy-now must be at least the starting bid');
+  d.remove();done(a,b);renderPanel()};
+ d.querySelector('#pok').onclick=ok;d.oninput=()=>err('');d.querySelector('#pno').onclick=()=>d.remove();
+ for(const t of ['keydown','keyup','keypress'])d.addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.key==='Enter')ok();if(t==='keydown'&&e.key==='Escape')d.remove()});}
 function aucNew(){const id=pick(AUCPOOL),it={id,n:1,u:uid()};rollGear(it,'mob',Math.random()<.5);if(Math.random()<.25&&it.rar<1)it.rar=1;const val=valOf(it),st=Math.max(2,Math.round(val*rnd(.7,1.1)));return{it,seller:pick(BN),cur:st,bidder:null,buy:Math.round(val*rnd(1.7,2.5)),exp:Date.now()+ri(4,25)*60000,max:Math.round(val*rnd(.9,1.9)),hold:0}}
 function aucGen(){P.auc=P.auc||[];while(P.auc.length<9)P.auc.push(aucNew())}
 const nextBid=l=>l.bidder?l.cur+Math.max(1,Math.round(l.cur*.06)):l.cur;
@@ -1459,14 +1477,17 @@ function aucStep(){const now=Date.now();aucGen();
   if(Math.random()<.035&&nextBid(l)<=l.max){const was=l.bidder;if(was==='you'){P.gold+=l.hold;sys(`📉 Outbid on ${nameOf(l.it)} – ${l.hold}g refunded.`,'#fc6');l.hold=0}l.cur=nextBid(l);l.bidder=pick(BN)}}
  for(let i=P.sales.length-1;i>=0;i--){const l=P.sales[i];
   if(now>=l.exp){if(l.bidder){const g=Math.round(l.cur*.95);P.gold+=g;sys(`💰 ${nameOf(l.it)} sold to ${l.bidder} for ${l.cur}g (+${g}g after 5% fee)`,'#ffd36b')}else{const w=giveItem(l.it);sys(`📦 ${nameOf(l.it)} didn't sell – returned to your ${w==='bag'?'backpack':'bank vault'}.`,'#fc6')}P.sales.splice(i,1);continue}
+  if(l.buy&&l.buy<=l.max&&Math.random()<.02){const g=Math.round(l.buy*.95);P.gold+=g;sys(`💰 ${nameOf(l.it)} was bought for ${l.buy}g (+${g}g after 5% fee)`,'#ffd36b');P.sales.splice(i,1);continue}
   if(Math.random()<.03&&nextBid(l)<=l.max){l.cur=nextBid(l);l.bidder=pick(BN)}}}
-let xT=0;function xTick(dt){if(!P)return;portalTick(dt);wizTick(dt);gibStep(dt);xT+=dt;if(xT>=1){xT=0;aucStep()}}
+let xT=0;/* another player dying nearby is heard too */
+function deathNoise(){if(!NET.others)return;for(const o of NET.others.values()){const down=o.hp<=0&&!o.ch;if(down&&o._down===false&&Math.hypot(o.x-P.x,o.y-P.y)<12)sfx('fart');o._down=down}}
+function xTick(dt){if(!P)return;deathNoise();portalTick(dt);wizTick(dt);gibStep(dt);xT+=dt;if(xT>=1){xT=0;aucStep()}}
 function aucHtml(){let h=`<div class="tip" style="font-size:13px;opacity:1">💰 ${P.gold} · Auctions resolve in real time. Bid, or buy now.</div>`;
  for(const l of P.auc){const nb=nextBid(l),mine=l.bidder==='you';h+=`<div class="row"><span style="font-size:22px">${ITEMS[l.it.id].e}</span><div style="flex:1;color:${RARC[l.it.rar|0]}">${nameOf(l.it)}${l.it.ench?' ✨':''}<div class="tip">${statLine(l.it)}<br>by ${l.seller} · ⏱ ${tleft(l.exp-Date.now())} · bid <b>${l.cur}g</b>${l.bidder?' ('+(mine?'YOU':l.bidder)+')':''}</div></div><div style="display:flex;flex-direction:column;gap:4px">${bt('abid',l.it.u,mine?'Leading':'Bid '+nb+'g',mine||P.gold<nb)}${bt('abuy',l.it.u,'Buy '+l.buy+'g',P.gold<l.buy)}</div></div>`}
  h+=`<h3 style="margin-top:10px">Your listings</h3>`;if(!P.sales.length)h+='<div class="tip">Nothing listed. 5% fee on sales.</div>';
- for(const l of P.sales)h+=xrow(l.it,'acan',l.it.u,l.bidder?'':'Cancel',`<br>⏱ ${tleft(l.exp-Date.now())} · ${l.bidder?'bid <b>'+l.cur+'g</b> by '+l.bidder:'start '+l.cur+'g · no bids'}`);
- h+=`<h3 style="margin-top:10px">List an item (10 min)</h3><div class="row"><span style="flex:1">Price: ${Math.round(listMul*100)}% of value</span>${bt('alm',0,'Change')}</div>`;
- P.inv.forEach((s,i)=>{if(!isEq(s)&&P.sales.length<5){const p=Math.max(1,Math.round(valOf(s)*s.n*listMul));h+=xrow(s,'alist',s.u,'List '+p+'g')}});return h}
+ for(const l of P.sales)h+=xrow(l.it,'acan',l.it.u,l.bidder?'':'Cancel',`<br>⏱ ${tleft(l.exp-Date.now())} · ${l.bidder?'bid <b>'+l.cur+'g</b> by '+l.bidder:'start '+l.cur+'g'+(l.buy?' · buy '+l.buy+'g':'')+' · no bids'}`);
+ h+=`<h3 style="margin-top:10px">List an item (10 min)</h3><div class="tip">You choose the price.</div>`;
+ P.inv.forEach((s,i)=>{if(!isEq(s)&&P.sales.length<5)h+=xrow(s,'alist',i,'Set price')});return h}
 /* trade table */
 function trSync(){TR.my=0;TR.bot=0;netSend({t:'tu',items:TR.mine.map(i=>{const o={...i};delete o.u;delete o.src;return o}),gold:TR.mg})}
 function trVal(items,g){return g+items.reduce((a,s)=>a+valOf(s)*s.n,0)}
@@ -1491,10 +1512,9 @@ function xAct(a,v){
  if(a==='bdep'){const s=P.inv[v],b=P.bank;if(!s||isEq(s))return true;if(ITEMS[s.id].slot){if(b.items.length>=60)return toast('Vault full','#f66'),true;b.items.push(s)}else{const t=b.items.find(i=>i.id===s.id&&!ITEMS[i.id].slot);if(t)t.n+=s.n;else{if(b.items.length>=60)return toast('Vault full','#f66'),true;b.items.push(s)}}P.inv.splice(v,1);sfx('pick');return true}
  if(a==='bwd'){const s=P.bank.items[v];if(!s)return true;if(ITEMS[s.id].slot||!P.inv.find(i=>i.id===s.id)){if(P.inv.length>=24)return toast('Bag full','#f66'),true;P.inv.push(s)}else P.inv.find(i=>i.id===s.id).n+=s.n;P.bank.items.splice(v,1);sfx('pick');return true}
  if(a==='tab'){thTab=v;return true}
- if(a==='alm'){listMul=LMUL[(LMUL.indexOf(listMul)+1)%LMUL.length];return true}
  if(a==='abid'){const l=P.auc.find(x=>x.it.u==v);if(!l||l.bidder==='you')return true;const nb=nextBid(l);if(P.gold<nb)return toast('Not enough gold','#f66'),true;P.gold-=nb;if(l.bidder&&l.bidder!=='you'){}l.cur=nb;l.bidder='you';l.hold=nb;l.max=Math.max(l.max,Math.round(nb*1.05));sfx('pick');toast('Bid placed: '+nb+'g');return true}
  if(a==='abuy'){const i=P.auc.findIndex(x=>x.it.u==v),l=P.auc[i];if(!l||P.gold<l.buy)return true;if(l.bidder==='you')P.gold+=l.hold;P.gold-=l.buy;const w=giveItem(l.it);P.auc.splice(i,1);sys(`🛒 Bought ${nameOf(l.it)} for ${l.buy}g (in your ${w==='bag'?'backpack':'bank vault'})`,'#9fe3ff');sfx('pick');return true}
- if(a==='alist'){const i=P.inv.findIndex(s=>s.u==v);if(i<0||isEq(P.inv[i])||P.sales.length>=5)return true;const s=P.inv.splice(i,1)[0],val=Math.max(1,valOf(s)*s.n);P.sales.push({it:s,cur:Math.max(1,Math.round(val*listMul)),bidder:null,exp:Date.now()+600000,max:Math.round(val*rnd(.7,1.8))});sfx('pick');toast('Listed for 10 minutes');return true}
+ if(a==='alist'){const s=P.inv[+v];if(!s||isEq(s)||P.sales.length>=5)return true;askPrice(s,(cur,buy)=>{const i=P.inv.indexOf(s);if(i<0||isEq(s)||P.sales.length>=5)return toast('That item cannot be listed now','#f66');P.inv.splice(i,1);s.u=s.u||uid();const val=Math.max(1,valOf(s)*s.n);P.sales.push({it:s,cur,buy,bidder:null,exp:Date.now()+600000,max:Math.round(val*rnd(.7,1.8))});sfx('pick');toast('Listed for 10 minutes')});return true}
  if(a==='acan'){const i=P.sales.findIndex(x=>x.it.u==v);if(i<0||P.sales[i].bidder)return true;giveItem(P.sales[i].it);P.sales.splice(i,1);return true}
  if(a==='tr0'){const b=bots.find(x=>x.name===v);if(b)trStart(b);return true}
  if(a==='trx'){if(TR&&TR.p2p)netSend({t:'tx'});TR=null;return true}
@@ -1808,7 +1828,7 @@ function openCreator(first){if(document.getElementById('cc'))return;const a=ccAp
   else if(k==='sx')a.sx=+v;else if(k==='bd')a.bd=+v;else if(k==='nh')a.nh=+v;else if(k==='hs')a.hs=+v;else a[k]=v;draw()});}
 setInterval(()=>{try{if(typeof P==='undefined'||!P||P.app||document.getElementById('cc')||document.getElementById('tut')||document.getElementById('ld3')||storyOn||!G3.on||!G3.cc)return;openCreator(true)}catch(e){}},1200);
 /* ---------- online layer (accounts, cloud save, other players, chat) ---------- */
-const NET={gnd:new Map(),gpend:new Map(),on:false,tok:null,user:null,save:null,ws:null,others:new Map(),online:1,ver:'0.6.57',board:[],lastSave:0,reg:false,tpT:0};
+const NET={gnd:new Map(),gpend:new Map(),on:false,tok:null,user:null,save:null,ws:null,others:new Map(),online:1,ver:'0.6.58',board:[],lastSave:0,reg:false,tpT:0};
 function authUi(){$('#pw').style.display='block';$('#regt').style.display='block';$('#nm').placeholder='Username';$('#nm').maxLength=16;$('#nm').value=localStorage.getItem('emberfall.user')||'';$('#go').textContent='Log in';}
 function authMsg(t){$('#authmsg').textContent=t||''}
 async function netAuth(){const username=$('#nm').value.trim(),password=$('#pw').value;if(!username||!password){authMsg('Enter username and password');return false}
@@ -2117,7 +2137,7 @@ function tutDraw(){const o=$('#tut'),s=TUT[tutI];o.innerHTML=`<div style="backgr
    if(a==='abid'){if(!l)return true;if(P.gold<l.nb){toast('Not enough gold','#f66');return true}P.gold-=l.nb;NET.apq={op:'ab',gold:l.nb};NET.apT=Date.now()+4000;netSend({t:'ab',id:l.id,amt:l.nb});return true}
    if(a==='abuy'){if(!l||!l.buy)return true;if(P.gold<l.buy){toast('Not enough gold','#f66');return true}P.gold-=l.buy;NET.apq={op:'abuy',gold:l.buy};NET.apT=Date.now()+4000;netSend({t:'abuy',id:l.id});return true}
    if(a==='acanOn'){NET.apq={op:'acan'};NET.apT=Date.now()+4000;netSend({t:'acan',id:l&&l.id});return true}
-   if(a==='alistOn'){const s=P.inv[+v];if(!s||isEq(s))return true;const st=Math.max(1,Math.round(valOf(s)*s.n*listMul));P.inv.splice(+v,1);NET.apq={op:'ac',it:s};NET.apT=Date.now()+4000;netSend({t:'ac',it:s,price:st,buy:st*2,mins:30});return true}
+   if(a==='alistOn'){const s=P.inv[+v];if(!s||isEq(s))return true;askPrice(s,(price,buy)=>{const i=P.inv.indexOf(s);if(!NET.ws||i<0||isEq(s)||(NET.apq&&NET.apT>Date.now()))return toast('Could not list, try again','#f66');P.inv.splice(i,1);NET.apq={op:'ac',it:s};NET.apT=Date.now()+4000;netSend({t:'ac',it:s,price,buy,mins:30})});return true}
   }
   return _xa(a,v)};
  setInterval(()=>{if(NET.on&&NET.ws&&panelKind==='trade'&&thTab==='auc')netSend({t:'aq'})},5000)}
@@ -2127,9 +2147,9 @@ function aucOnHtml(){if(!NET.auc&&NET.ws&&!NET.aqs){NET.aqs=1;netSend({t:'aq'})}
  if(!others.length)h+='<div class="tip">No listings from other players yet. List something below!</div>';
  for(const l of others){const lead=l.b===me;h+=`<div class="row"><span style="font-size:22px">${ITEMS[l.it.id]?ITEMS[l.it.id].e:'?'}</span><div style="flex:1;color:${RARC[l.it.rar|0]}">${nameOf(l.it)}${l.it.ench?' ✨':''}${l.it.n>1?' ×'+l.it.n:''}<div class="tip">${ITEMS[l.it.id].slot?statLine(l.it):''}<br>by ${l.sn} · ⏱ ${tleft(l.exp-Date.now())} · bid <b>${l.cur}g</b>${l.bn?' ('+(lead?'YOU':l.bn)+')':''}</div></div><div style="display:flex;flex-direction:column;gap:4px">${bt('abid',l.id,lead?'Leading':'Bid '+l.nb+'g',lead||P.gold<l.nb)}${l.buy?bt('abuy',l.id,'Buy '+l.buy+'g',P.gold<l.buy):''}</div></div>`}
  h+=`<h3 style="margin-top:10px">Your listings</h3>`;if(!mine.length)h+='<div class="tip">Nothing listed.</div>';
- for(const l of mine)h+=xrow(l.it,'acanOn',l.id,l.b?'':'Cancel',`<br>⏱ ${tleft(l.exp-Date.now())} · ${l.b?'bid <b>'+l.cur+'g</b> by '+l.bn:'start '+l.cur+'g · buy '+l.buy+'g · no bids'}`);
- h+=`<h3 style="margin-top:10px">List an item (30 min)</h3><div class="row"><span style="flex:1">Start: ${Math.round(listMul*100)}% of value (buy-now ×2)</span>${bt('alm',0,'Change')}</div>`;
- P.inv.forEach((s,i)=>{if(!isEq(s)&&mine.length<5){const p=Math.max(1,Math.round(valOf(s)*s.n*listMul));h+=xrow(s,'alistOn',i,'List '+p+'g')}});return h}
+ for(const l of mine)h+=xrow(l.it,'acanOn',l.id,l.b?'':'Cancel',`<br>⏱ ${tleft(l.exp-Date.now())} · ${l.b?'bid <b>'+l.cur+'g</b> by '+l.bn:'start '+l.cur+'g'+(l.buy?' · buy '+l.buy+'g':'')+' · no bids'}`);
+ h+=`<h3 style="margin-top:10px">List an item (30 min)</h3><div class="tip">You choose the starting bid and buy-now price.</div>`;
+ P.inv.forEach((s,i)=>{if(!isEq(s)&&mine.length<5)h+=xrow(s,'alistOn',i,'Set price')});return h}
 /* ---------- v0.5.1: welcome screen ---------- */
 const WEL={state:'check',msg:'',t:0,stars:[],emb:[],fog:[]};
 function kickLeft(){return Math.max(0,Math.ceil(((+localStorage.getItem('dp.kick')||0)-Date.now())/1000))}

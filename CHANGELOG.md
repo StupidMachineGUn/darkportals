@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.58
+- Hit sound: a small cling and a cute "haa / huu / hoo" (lower voice for big monsters).
+- A funny raspberry when you die, or a nearby player or bot does.
+- Trade House: the seller types the starting bid and buy-now price (online and offline). Server accepts 1 to 10M start, up to 100M buy-now.
+
 ## v0.6.57
 - Half as many monsters and animals in the world, dungeons and portals; respawn takes twice as long. Bosses, mini-bosses, summons, bots and guards are unchanged.
 - 3D death animation: slain monsters come apart at the joints (slimes splat), with blood, bone or feather chunks and ground stains. Gore off: they just crumple.

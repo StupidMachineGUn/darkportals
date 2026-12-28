@@ -50,7 +50,7 @@ export function createEcon(db, { mode = 'log', log = console.log } = {}) {
     if (auc.length >= 300) return { ok: 0, why: 'Market is full' };
     if (it.u && auc.some(l => l.it.u === it.u)) return { ok: 0, why: 'Already listed' };
     if (it.u) { const r = reg.get(it.u); if (mode !== 'off' && r && r.uid !== uid && Date.now() - r.ts > 60000) { led(uid, 'flag', 0, 'list_foreign_u:' + it.u); return { ok: 0, why: 'Item rejected' } } }
-    const mins = [10, 30, 60, 180].includes(m.mins | 0) ? m.mins | 0 : 30, cur = Math.max(1, Math.min(+m.price | 0, 1e7)), buy = Math.max(0, Math.min(+m.buy | 0, 1e8));
+    const mins = [10, 30, 60, 180].includes(m.mins | 0) ? m.mins | 0 : 30, num = (v, max) => Math.max(0, Math.min(Math.floor(Number(v)) || 0, max)), cur = Math.max(1, num(m.price, 1e7)), buy = num(m.buy, 1e8);
     if (buy && buy < cur) return { ok: 0, why: 'Buy price too low' };
     const exp = Date.now() + mins * 60000;
     const r = await db.query('INSERT INTO auctions(seller,seller_n,item,cur,buy,exp) VALUES($1,$2,$3,$4,$5,$6) RETURNING id', [uid, name, JSON.stringify(it), cur, buy, exp]);

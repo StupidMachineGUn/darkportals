@@ -1,7 +1,6 @@
 /* ---------- bank · trade house · dungeon ---------- */
 const AUCPOOL=(()=>{const s=new Set(ENDGAME);for(const k in GEAR_DROPS)for(const id of GEAR_DROPS[k][1])s.add(id);return [...s]})();
-let thTab='auc',TR=null,listMul=1,gateArm=0;
-const LMUL=[.7,1,1.4,2];
+let thTab='auc',TR=null,gateArm=0;
 function xInit(){P.bank=P.bank||{gold:0,items:[]};P.sales=P.sales||[];aucGen()}
 const xrow=(s,act,v,label,extra='')=>`<div class="row"><span style="font-size:22px">${ITEMS[s.id].e}</span><div style="flex:1;color:${RARC[s.rar|0]}">${nameOf(s)}${s.ench?' ✨':''}${s.n>1?' ×'+s.n:''}<div class="tip">${ITEMS[s.id].slot?statLine(s):''}${extra}</div></div>${label?bt(act,v,label):''}</div>`;
 const tleft=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m+'m'};
@@ -12,6 +11,16 @@ function bankHtml(){const b=P.bank;let h=hdr('🏦 Hearthmoor Bank')+`<div class
  h+=`<h3 style="margin-top:8px">Vault ${b.items.length}/60</h3>`;if(!b.items.length)h+='<div class="tip">Empty. Store items from your backpack below.</div>';b.items.forEach((s,i)=>h+=xrow(s,'bwd',i,'Take'));
  h+='<h3 style="margin-top:8px">Backpack</h3>';P.inv.forEach((s,i)=>{if(!isEq(s))h+=xrow(s,'bdep',i,'Store')});return h}
 /* auction */
+const MAXBID=1e7,MAXBUY=1e8;
+/* price form: lives outside the panel so a market refresh cannot wipe what is being typed */
+function askPrice(s,done){const old=$('#pask');if(old)old.remove();const val=Math.max(1,Math.round(valOf(s)*(s.n||1))),d=document.createElement('div');d.id='pask';
+ d.innerHTML=`<div class="box"><b style="color:${RARC[s.rar|0]}">${ITEMS[s.id].e} ${nameOf(s)}${s.n>1?' ×'+s.n:''}</b><div class="tip">Shop value ${val}g. Price is for the whole stack. 5% fee on sale.</div><label>Starting bid (gold)<input id="pst" inputmode="numeric" maxlength="9" value="${val}"></label><label>Buy-now price (empty = bids only)<input id="pbn" inputmode="numeric" maxlength="9" value="${val*2}"></label><div class="err"></div><div class="row"><div class="btn" id="pno">Cancel</div><div class="btn" id="pok">List it</div></div></div>`;
+ document.body.appendChild(d);const st=d.querySelector('#pst'),bn=d.querySelector('#pbn'),err=m=>d.querySelector('.err').textContent=m,num=v=>/^\d+$/.test(v.trim())?+v.trim():NaN;
+ const ok=()=>{const a=num(st.value),b=bn.value.trim()?num(bn.value):0;
+  if(!(a>=1&&a<=MAXBID))return err('Starting bid: 1 to '+MAXBID+' gold');if(!(b===0||(b>=a&&b<=MAXBUY)))return err('Buy-now must be at least the starting bid');
+  d.remove();done(a,b);renderPanel()};
+ d.querySelector('#pok').onclick=ok;d.oninput=()=>err('');d.querySelector('#pno').onclick=()=>d.remove();
+ for(const t of ['keydown','keyup','keypress'])d.addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.key==='Enter')ok();if(t==='keydown'&&e.key==='Escape')d.remove()});}
 function aucNew(){const id=pick(AUCPOOL),it={id,n:1,u:uid()};rollGear(it,'mob',Math.random()<.5);if(Math.random()<.25&&it.rar<1)it.rar=1;const val=valOf(it),st=Math.max(2,Math.round(val*rnd(.7,1.1)));return{it,seller:pick(BN),cur:st,bidder:null,buy:Math.round(val*rnd(1.7,2.5)),exp:Date.now()+ri(4,25)*60000,max:Math.round(val*rnd(.9,1.9)),hold:0}}
 function aucGen(){P.auc=P.auc||[];while(P.auc.length<9)P.auc.push(aucNew())}
 const nextBid=l=>l.bidder?l.cur+Math.max(1,Math.round(l.cur*.06)):l.cur;
@@ -21,14 +30,17 @@ function aucStep(){const now=Date.now();aucGen();
   if(Math.random()<.035&&nextBid(l)<=l.max){const was=l.bidder;if(was==='you'){P.gold+=l.hold;sys(`📉 Outbid on ${nameOf(l.it)} – ${l.hold}g refunded.`,'#fc6');l.hold=0}l.cur=nextBid(l);l.bidder=pick(BN)}}
  for(let i=P.sales.length-1;i>=0;i--){const l=P.sales[i];
   if(now>=l.exp){if(l.bidder){const g=Math.round(l.cur*.95);P.gold+=g;sys(`💰 ${nameOf(l.it)} sold to ${l.bidder} for ${l.cur}g (+${g}g after 5% fee)`,'#ffd36b')}else{const w=giveItem(l.it);sys(`📦 ${nameOf(l.it)} didn't sell – returned to your ${w==='bag'?'backpack':'bank vault'}.`,'#fc6')}P.sales.splice(i,1);continue}
+  if(l.buy&&l.buy<=l.max&&Math.random()<.02){const g=Math.round(l.buy*.95);P.gold+=g;sys(`💰 ${nameOf(l.it)} was bought for ${l.buy}g (+${g}g after 5% fee)`,'#ffd36b');P.sales.splice(i,1);continue}
   if(Math.random()<.03&&nextBid(l)<=l.max){l.cur=nextBid(l);l.bidder=pick(BN)}}}
-let xT=0;function xTick(dt){if(!P)return;portalTick(dt);wizTick(dt);gibStep(dt);xT+=dt;if(xT>=1){xT=0;aucStep()}}
+let xT=0;/* another player dying nearby is heard too */
+function deathNoise(){if(!NET.others)return;for(const o of NET.others.values()){const down=o.hp<=0&&!o.ch;if(down&&o._down===false&&Math.hypot(o.x-P.x,o.y-P.y)<12)sfx('fart');o._down=down}}
+function xTick(dt){if(!P)return;deathNoise();portalTick(dt);wizTick(dt);gibStep(dt);xT+=dt;if(xT>=1){xT=0;aucStep()}}
 function aucHtml(){let h=`<div class="tip" style="font-size:13px;opacity:1">💰 ${P.gold} · Auctions resolve in real time. Bid, or buy now.</div>`;
  for(const l of P.auc){const nb=nextBid(l),mine=l.bidder==='you';h+=`<div class="row"><span style="font-size:22px">${ITEMS[l.it.id].e}</span><div style="flex:1;color:${RARC[l.it.rar|0]}">${nameOf(l.it)}${l.it.ench?' ✨':''}<div class="tip">${statLine(l.it)}<br>by ${l.seller} · ⏱ ${tleft(l.exp-Date.now())} · bid <b>${l.cur}g</b>${l.bidder?' ('+(mine?'YOU':l.bidder)+')':''}</div></div><div style="display:flex;flex-direction:column;gap:4px">${bt('abid',l.it.u,mine?'Leading':'Bid '+nb+'g',mine||P.gold<nb)}${bt('abuy',l.it.u,'Buy '+l.buy+'g',P.gold<l.buy)}</div></div>`}
  h+=`<h3 style="margin-top:10px">Your listings</h3>`;if(!P.sales.length)h+='<div class="tip">Nothing listed. 5% fee on sales.</div>';
- for(const l of P.sales)h+=xrow(l.it,'acan',l.it.u,l.bidder?'':'Cancel',`<br>⏱ ${tleft(l.exp-Date.now())} · ${l.bidder?'bid <b>'+l.cur+'g</b> by '+l.bidder:'start '+l.cur+'g · no bids'}`);
- h+=`<h3 style="margin-top:10px">List an item (10 min)</h3><div class="row"><span style="flex:1">Price: ${Math.round(listMul*100)}% of value</span>${bt('alm',0,'Change')}</div>`;
- P.inv.forEach((s,i)=>{if(!isEq(s)&&P.sales.length<5){const p=Math.max(1,Math.round(valOf(s)*s.n*listMul));h+=xrow(s,'alist',s.u,'List '+p+'g')}});return h}
+ for(const l of P.sales)h+=xrow(l.it,'acan',l.it.u,l.bidder?'':'Cancel',`<br>⏱ ${tleft(l.exp-Date.now())} · ${l.bidder?'bid <b>'+l.cur+'g</b> by '+l.bidder:'start '+l.cur+'g'+(l.buy?' · buy '+l.buy+'g':'')+' · no bids'}`);
+ h+=`<h3 style="margin-top:10px">List an item (10 min)</h3><div class="tip">You choose the price.</div>`;
+ P.inv.forEach((s,i)=>{if(!isEq(s)&&P.sales.length<5)h+=xrow(s,'alist',i,'Set price')});return h}
 /* trade table */
 function trSync(){TR.my=0;TR.bot=0;netSend({t:'tu',items:TR.mine.map(i=>{const o={...i};delete o.u;delete o.src;return o}),gold:TR.mg})}
 function trVal(items,g){return g+items.reduce((a,s)=>a+valOf(s)*s.n,0)}
@@ -53,10 +65,9 @@ function xAct(a,v){
  if(a==='bdep'){const s=P.inv[v],b=P.bank;if(!s||isEq(s))return true;if(ITEMS[s.id].slot){if(b.items.length>=60)return toast('Vault full','#f66'),true;b.items.push(s)}else{const t=b.items.find(i=>i.id===s.id&&!ITEMS[i.id].slot);if(t)t.n+=s.n;else{if(b.items.length>=60)return toast('Vault full','#f66'),true;b.items.push(s)}}P.inv.splice(v,1);sfx('pick');return true}
  if(a==='bwd'){const s=P.bank.items[v];if(!s)return true;if(ITEMS[s.id].slot||!P.inv.find(i=>i.id===s.id)){if(P.inv.length>=24)return toast('Bag full','#f66'),true;P.inv.push(s)}else P.inv.find(i=>i.id===s.id).n+=s.n;P.bank.items.splice(v,1);sfx('pick');return true}
  if(a==='tab'){thTab=v;return true}
- if(a==='alm'){listMul=LMUL[(LMUL.indexOf(listMul)+1)%LMUL.length];return true}
  if(a==='abid'){const l=P.auc.find(x=>x.it.u==v);if(!l||l.bidder==='you')return true;const nb=nextBid(l);if(P.gold<nb)return toast('Not enough gold','#f66'),true;P.gold-=nb;if(l.bidder&&l.bidder!=='you'){}l.cur=nb;l.bidder='you';l.hold=nb;l.max=Math.max(l.max,Math.round(nb*1.05));sfx('pick');toast('Bid placed: '+nb+'g');return true}
  if(a==='abuy'){const i=P.auc.findIndex(x=>x.it.u==v),l=P.auc[i];if(!l||P.gold<l.buy)return true;if(l.bidder==='you')P.gold+=l.hold;P.gold-=l.buy;const w=giveItem(l.it);P.auc.splice(i,1);sys(`🛒 Bought ${nameOf(l.it)} for ${l.buy}g (in your ${w==='bag'?'backpack':'bank vault'})`,'#9fe3ff');sfx('pick');return true}
- if(a==='alist'){const i=P.inv.findIndex(s=>s.u==v);if(i<0||isEq(P.inv[i])||P.sales.length>=5)return true;const s=P.inv.splice(i,1)[0],val=Math.max(1,valOf(s)*s.n);P.sales.push({it:s,cur:Math.max(1,Math.round(val*listMul)),bidder:null,exp:Date.now()+600000,max:Math.round(val*rnd(.7,1.8))});sfx('pick');toast('Listed for 10 minutes');return true}
+ if(a==='alist'){const s=P.inv[+v];if(!s||isEq(s)||P.sales.length>=5)return true;askPrice(s,(cur,buy)=>{const i=P.inv.indexOf(s);if(i<0||isEq(s)||P.sales.length>=5)return toast('That item cannot be listed now','#f66');P.inv.splice(i,1);s.u=s.u||uid();const val=Math.max(1,valOf(s)*s.n);P.sales.push({it:s,cur,buy,bidder:null,exp:Date.now()+600000,max:Math.round(val*rnd(.7,1.8))});sfx('pick');toast('Listed for 10 minutes')});return true}
  if(a==='acan'){const i=P.sales.findIndex(x=>x.it.u==v);if(i<0||P.sales[i].bidder)return true;giveItem(P.sales[i].it);P.sales.splice(i,1);return true}
  if(a==='tr0'){const b=bots.find(x=>x.name===v);if(b)trStart(b);return true}
  if(a==='trx'){if(TR&&TR.p2p)netSend({t:'tx'});TR=null;return true}

@@ -136,7 +136,7 @@ function tutDraw(){const o=$('#tut'),s=TUT[tutI];o.innerHTML=`<div style="backgr
    if(a==='abid'){if(!l)return true;if(P.gold<l.nb){toast('Not enough gold','#f66');return true}P.gold-=l.nb;NET.apq={op:'ab',gold:l.nb};NET.apT=Date.now()+4000;netSend({t:'ab',id:l.id,amt:l.nb});return true}
    if(a==='abuy'){if(!l||!l.buy)return true;if(P.gold<l.buy){toast('Not enough gold','#f66');return true}P.gold-=l.buy;NET.apq={op:'abuy',gold:l.buy};NET.apT=Date.now()+4000;netSend({t:'abuy',id:l.id});return true}
    if(a==='acanOn'){NET.apq={op:'acan'};NET.apT=Date.now()+4000;netSend({t:'acan',id:l&&l.id});return true}
-   if(a==='alistOn'){const s=P.inv[+v];if(!s||isEq(s))return true;const st=Math.max(1,Math.round(valOf(s)*s.n*listMul));P.inv.splice(+v,1);NET.apq={op:'ac',it:s};NET.apT=Date.now()+4000;netSend({t:'ac',it:s,price:st,buy:st*2,mins:30});return true}
+   if(a==='alistOn'){const s=P.inv[+v];if(!s||isEq(s))return true;askPrice(s,(price,buy)=>{const i=P.inv.indexOf(s);if(!NET.ws||i<0||isEq(s)||(NET.apq&&NET.apT>Date.now()))return toast('Could not list, try again','#f66');P.inv.splice(i,1);NET.apq={op:'ac',it:s};NET.apT=Date.now()+4000;netSend({t:'ac',it:s,price,buy,mins:30})});return true}
   }
   return _xa(a,v)};
  setInterval(()=>{if(NET.on&&NET.ws&&panelKind==='trade'&&thTab==='auc')netSend({t:'aq'})},5000)}
@@ -146,6 +146,6 @@ function aucOnHtml(){if(!NET.auc&&NET.ws&&!NET.aqs){NET.aqs=1;netSend({t:'aq'})}
  if(!others.length)h+='<div class="tip">No listings from other players yet. List something below!</div>';
  for(const l of others){const lead=l.b===me;h+=`<div class="row"><span style="font-size:22px">${ITEMS[l.it.id]?ITEMS[l.it.id].e:'?'}</span><div style="flex:1;color:${RARC[l.it.rar|0]}">${nameOf(l.it)}${l.it.ench?' ✨':''}${l.it.n>1?' ×'+l.it.n:''}<div class="tip">${ITEMS[l.it.id].slot?statLine(l.it):''}<br>by ${l.sn} · ⏱ ${tleft(l.exp-Date.now())} · bid <b>${l.cur}g</b>${l.bn?' ('+(lead?'YOU':l.bn)+')':''}</div></div><div style="display:flex;flex-direction:column;gap:4px">${bt('abid',l.id,lead?'Leading':'Bid '+l.nb+'g',lead||P.gold<l.nb)}${l.buy?bt('abuy',l.id,'Buy '+l.buy+'g',P.gold<l.buy):''}</div></div>`}
  h+=`<h3 style="margin-top:10px">Your listings</h3>`;if(!mine.length)h+='<div class="tip">Nothing listed.</div>';
- for(const l of mine)h+=xrow(l.it,'acanOn',l.id,l.b?'':'Cancel',`<br>⏱ ${tleft(l.exp-Date.now())} · ${l.b?'bid <b>'+l.cur+'g</b> by '+l.bn:'start '+l.cur+'g · buy '+l.buy+'g · no bids'}`);
- h+=`<h3 style="margin-top:10px">List an item (30 min)</h3><div class="row"><span style="flex:1">Start: ${Math.round(listMul*100)}% of value (buy-now ×2)</span>${bt('alm',0,'Change')}</div>`;
- P.inv.forEach((s,i)=>{if(!isEq(s)&&mine.length<5){const p=Math.max(1,Math.round(valOf(s)*s.n*listMul));h+=xrow(s,'alistOn',i,'List '+p+'g')}});return h}
+ for(const l of mine)h+=xrow(l.it,'acanOn',l.id,l.b?'':'Cancel',`<br>⏱ ${tleft(l.exp-Date.now())} · ${l.b?'bid <b>'+l.cur+'g</b> by '+l.bn:'start '+l.cur+'g'+(l.buy?' · buy '+l.buy+'g':'')+' · no bids'}`);
+ h+=`<h3 style="margin-top:10px">List an item (30 min)</h3><div class="tip">You choose the starting bid and buy-now price.</div>`;
+ P.inv.forEach((s,i)=>{if(!isEq(s)&&mine.length<5)h+=xrow(s,'alistOn',i,'Set price')});return h}
