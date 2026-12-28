@@ -33,7 +33,7 @@ function ptex(base,dark,light,kind='cloth'){const k=base+dark+light+kind;if(TEXC
 /* painted material: lambert + painted texture + self light (so shadows stay colourful) + rim light */
 const MATC=new Map();
 function PM(base,dark,light,kind,o={}){const mk_=[base,dark,light,kind,o.transparent?1:0,o.alphaTest||0,o.side||0,o.rim||0,o.self!=null?o.self:'',o.glow||0].join();let c_=MATC.get(mk_);if(!c_)MATC.set(mk_,c_=PM0(base,dark,light,kind,o));return c_}
-const BASICC=new Map();const basic=c=>{let m=BASICC.get(c);if(!m)BASICC.set(c,m=new TH.MeshBasicMaterial({color:c}));return m};
+const BASICC=new Map();export const basic=c=>{let m=BASICC.get(c);if(!m)BASICC.set(c,m=new TH.MeshBasicMaterial({color:c}));return m};
 function PM0(base,dark,light,kind,o={}){const m=new TH.MeshLambertMaterial({map:ptex(base,dark,light,kind),transparent:!!o.transparent,alphaTest:o.alphaTest||0,side:o.side||TH.FrontSide});
  const rim=new TH.Color(o.rim||0xffe8c0),self=o.self!=null?o.self:.2,glow=o.glow?new TH.Color(o.glow):null;
  m.onBeforeCompile=sh=>{sh.uniforms.rimC={value:rim};sh.uniforms.selfL={value:self};sh.uniforms.glowC={value:glow||new TH.Color(0)};sh.uniforms.gT=GT;
@@ -62,18 +62,18 @@ function pFace(t,mode){const c=document.createElement('canvas');c.width=c.height
  const tx=new TH.CanvasTexture(c);tx.colorSpace=TH.SRGBColorSpace;return tx}
 /* geometry kit */
 const tp=(w,h,d,kt=1,kb=1)=>taper(w,h,d,kt,kb);
-const RB=(w,h,d,r=.04)=>new RoundedBoxGeometry(w,h,d,3,r);
-function lathe(pts,seg=12){return new TH.LatheGeometry(pts.map(p=>new TH.Vector2(p[0],p[1])),seg)}
+export const RB=(w,h,d,r=.04)=>new RoundedBoxGeometry(w,h,d,3,r);
+export function lathe(pts,seg=12){return new TH.LatheGeometry(pts.map(p=>new TH.Vector2(p[0],p[1])),seg)}
 const pauldronG=(r)=>{const g=new TH.SphereGeometry(r,14,10,0,Math.PI*2,0,1.75);return g};
 function spikes(par,mat,n,r,len,x,y,z,sx){for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*1.6,c=add(par,new TH.ConeGeometry(len*.22,len,6),mat,x+sx*Math.cos(a)*r*.4,y+Math.cos(a)*r*.75,z+Math.sin(a)*r*.75);c.rotation.set(Math.sin(a)*.9,0,-sx*.6-Math.cos(a)*.3)}}
 /* lofted super-ellipse: rings [y,halfWidth,halfDepth,zOffset], smooth seam, painted UVs */
-function lo(rings,n=2.6,seg=24,bump){const P=[],U=[],I=[],y0=rings[0][0],y1=rings[rings.length-1][0],e=2/n;
+export function lo(rings,n=2.6,seg=24,bump){const P=[],U=[],I=[],y0=rings[0][0],y1=rings[rings.length-1][0],e=2/n;
  rings.forEach(r=>{for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2,c=Math.cos(a),q=Math.sin(a);let x=Math.sign(c)*Math.abs(c)**e*r[1],z=Math.sign(q)*Math.abs(q)**e*r[2]+(r[3]||0);if(bump)z+=bump(x,r[0],z);P.push(x,r[0],z);U.push(i/seg*2,Math.min(.99,Math.max(.01,(r[0]-y0)/(y1-y0))))}});
  for(let j=0;j<rings.length-1;j++)for(let i=0;i<seg;i++){const a=j*(seg+1)+i,b=a+seg+1;I.push(a,b,a+1,b,b+1,a+1)}
  const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setAttribute('uv',new TH.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
  const N=g.attributes.normal;for(let j=0;j<rings.length;j++){const a=j*(seg+1),b=a+seg,v=new TH.Vector3(N.getX(a)+N.getX(b),N.getY(a)+N.getY(b),N.getZ(a)+N.getZ(b)).normalize();N.setXYZ(a,v.x,v.y,v.z);N.setXYZ(b,v.x,v.y,v.z)}return g}
 const SBP=[[0,.001],[.004,.8],[.04,.94],[.14,1.02],[.32,1.07],[.5,1.07],[.7,1.03],[.86,1],[.96,.92],[.996,.78],[1,.001]];
-const sb=(w,h,d,kt=1,kb=1,n=2.7)=>lo(SBP.map(([t,r])=>{const k=(kb+(kt-kb)*t)*r;return [(t-.5)*h,w*.5*k,d*.5*(1+(k-1)*.8)]}),n,20);
+export const sb=(w,h,d,kt=1,kb=1,n=2.7)=>lo(SBP.map(([t,r])=>{const k=(kb+(kt-kb)*t)*r;return [(t-.5)*h,w*.5*k,d*.5*(1+(k-1)*.8)]}),n,20);
 const chestR=(tw,F)=>F?[[.0,.38,.3],[.1,.36,.28],[.2,.385,.3],[.32,.47,.34,.01],[.44,.56,.38,.012],[.54,.6,.36],[.62,.52,.3],[.68,.3,.22],[.71,.14,.13]].map(r=>[r[0],r[1]*tw,r[2]*tw,r[3]||0]):[[.0,.4,.3],[.1,.41,.3],[.2,.45,.32,.006],[.32,.54,.36,.012],[.44,.62,.39,.014],[.54,.64,.37],[.62,.55,.31],[.68,.32,.24],[.71,.14,.13]].map(r=>[r[0],r[1]*tw,r[2]*tw,r[3]||0]);
 const shell=(rs,a,b,k,add0=0)=>{const q=rs.filter(r=>r[0]>=a&&r[0]<=b).map(r=>[r[0],r[1]*k+add0,r[2]*k+add0,r[3]||0]),f=q[0],l=q[q.length-1];return [[f[0]-.005,f[1]*.93,f[2]*.93,f[3]],...q,[l[0]+.012,l[1]*.9,l[2]*.9,l[3]]]};
 /* ---------- weapons ---------- */
@@ -134,7 +134,7 @@ export function hero(cfg){const R0=RACE[cfg.race],B=rigBase(R0),o=R0,F=cfg.race=
  const hs=o.hs,hd=add(B.head,new TH.SphereGeometry(hs,20,16),skin,0,hs*1.02,0);hd.scale.set(cfg.race==='orc'?1.1:1,1.05,1);
  if(cfg.race==='orc'||cfg.race==='dwarf')add(B.head,new TH.SphereGeometry(hs*.62,12,10),skin,0,hs*.5,hs*.35).scale.set(cfg.race==='orc'?1.35:1,.8,.9);
  const fcT=['','blink','yell'].map(m=>pFace(cfg.face||{},m)),ft=fcT[0],fc=new TH.Mesh(new TH.SphereGeometry(hs*1.012,24,18,Math.PI*.22,Math.PI*.56,Math.PI*.22,Math.PI*.5),new TH.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));fc.position.y=hs*.97;fc.scale.copy(hd.scale);fc.userData.dyn=1;B.head.add(fc);B.fc={m:fc.material,t:fcT};
- add(B.head,new TH.ConeGeometry(hs*.13,hs*.4,6),skin,0,hs*.95,hs*1.0).rotation.x=Math.PI/2.2;
+ if(!cfg.skull&&!cfg.lizard)add(B.head,new TH.ConeGeometry(hs*.13,hs*.4,6),skin,0,hs*.95,hs*1.0).rotation.x=Math.PI/2.2;
  for(const x of [-1,1]){if(cfg.race==='elf'){const e=add(B.head,new TH.ConeGeometry(hs*.18,hs*1.3,5),skin,x*hs*1.05,hs*1.2,-hs*.1);e.rotation.set(-.3,0,-x*1.0)}else add(B.head,new TH.SphereGeometry(hs*.2,8,6),skin,x*hs*.98,hs*1.0,0).scale.set(.5,1,.7);
   if(cfg.race==='orc'){const t=add(B.head,new TH.ConeGeometry(hs*.1,hs*.45,6),pm('white','cloth'),x*hs*.42,hs*.5,hs*.62);t.rotation.set(.3,0,x*.3)}}
  const hm=cfg.hair?pm(cfg.hair,'hair'):null,H=cfg.hstyle||'short';
@@ -163,6 +163,20 @@ export function hero(cfg){const R0=RACE[cfg.race],B=rigBase(R0),o=R0,F=cfg.race=
   if(cfg.helm==='hornedhelm2'){add(B.head,RB(hs*2.2,hs*1.6,hs*2.2,hs*.45),hm2,0,hs*1.4,0);for(const x of [-1,1]){const c=add(B.head,new TH.ConeGeometry(hs*.25,hs*1.4,8),pm('dgold','metal'),x*hs*1.2,hs*2.0,0);c.rotation.z=-x*.6}}}
  /* townsfolk bits */
  if(cfg.hat==='straw'){const m=pm(['#d8b45a','#8a6a22','#f6dc90'],'cloth',{side:TH.DoubleSide});add(B.head,new TH.CylinderGeometry(hs*1.9,hs*2.0,hs*.12,sg(20)),m,0,hs*1.72,0);add(B.head,new TH.CylinderGeometry(hs*.82,hs*1.04,hs*.75,sg(16)),m,0,hs*2.08,0);add(B.head,new TH.CylinderGeometry(hs*1.06,hs*1.07,hs*.18,sg(16)),pm('dleather','leather'),0,hs*1.84,0)}
+ if(cfg.hat==='wizard'){const m=pm(cfg.hatC||'blue','cloth',{side:TH.DoubleSide});add(B.head,new TH.CylinderGeometry(hs*1.75,hs*1.85,hs*.1,sg(20)),m,0,hs*1.74,-hs*.05);add(B.head,new TH.ConeGeometry(hs*1.06,hs*2.1,sg(16)),m,0,hs*2.78,-hs*.12).rotation.x=-.16;add(B.head,new TH.TorusGeometry(hs*1.0,hs*.09,6,sg(20)),pm('gold','metal'),0,hs*1.88,-hs*.06).rotation.x=Math.PI/2}
+ /* monster bits */
+ if(cfg.skull){const dk=basic(0x14100e);for(const x of [-1,1])add(B.head,new TH.SphereGeometry(hs*.25,8,6),dk,x*hs*.37,hs*1.08,hs*.82).scale.set(1,1,.6);add(B.head,new TH.ConeGeometry(hs*.12,hs*.22,3),dk,0,hs*.74,hs*.99);for(let i=-2;i<=2;i++)add(B.head,new TH.BoxGeometry(hs*.1,hs*.2,hs*.1),skin,i*hs*.14,hs*.4,hs*.86);
+  if(!cfg.plate&&!cfg.robe){for(let i=0;i<4;i++){const r=add(B.tor,new TH.TorusGeometry(tw*(.34+i*.035),.022,5,sg(20)),skin,0,.18+i*.11,.02);r.rotation.x=Math.PI/2;r.scale.y=.82}add(B.tor,RB(.06,.45,.05,.02),skin,0,.35,tw*.42)}}
+ if(cfg.lizard){const sn=add(B.head,new TH.SphereGeometry(hs*.55,10,8),skin,0,hs*.68,hs*1.05);sn.scale.set(.95,.62,1.5);for(const x of [-1,1])add(B.head,new TH.SphereGeometry(hs*.07,6,5),basic(0x102010),x*hs*.22,hs*.86,hs*1.72);for(let i=0;i<4;i++)add(B.head,new TH.ConeGeometry(hs*.16,hs*.55,4),pm('red','leather'),0,hs*(2.05-i*.28),-hs*(.15+i*.4)).rotation.x=-.3-i*.35}
+ if(cfg.horns)for(const x of [-1,1]){const m=pm(['#4a3028','#160c08','#a08070'],'leather');add(B.head,new TH.ConeGeometry(hs*.24,hs*.9,6),m,x*hs*.72,hs*1.95,0).rotation.z=-x*.55;add(B.head,new TH.ConeGeometry(hs*.12,hs*.55,6),m,x*hs*1.02,hs*2.45,hs*.08).rotation.set(.25,0,-x*.1)}
+ if(cfg.crown){const m=pm('gold','metal');add(B.head,new TH.CylinderGeometry(hs*.82,hs*.76,hs*.3,sg(14),1,true),m,0,hs*1.9,0);for(let i=0;i<6;i++){const a=i*1.047;add(B.head,new TH.ConeGeometry(hs*.13,hs*.5,4),m,Math.sin(a)*hs*.8,hs*2.25,Math.cos(a)*hs*.8)}}
+ if(cfg.claws)for(const s of ['r','l'])for(let i=-1;i<=1;i++)add(B[s+'H'],new TH.ConeGeometry(.022,.17,4),pm('white','cloth'),i*.04,-.14,.05).rotation.x=Math.PI-.35;
+ if(cfg.wraps||cfg.torn){const m=pm(cfg.wraps?['#e0d4b0','#8a7a54','#fff6dc']:['#3a3a34','#14140e','#6a6a58'],'cloth');const ring=(p,r,y,tz,sq)=>{const q=add(p,new TH.TorusGeometry(r,cfg.wraps?.022:.016,5,sg(16)),m,0,y,0);q.rotation.set(Math.PI/2+tz,tz*.5,0);q.scale.y=sq||1};
+  if(cfg.wraps){for(let i=0;i<4;i++)ring(B.tor,tw*(.36+i*.045),.14+i*.13,(i%2?.2:-.16),.74);for(const s of ['r','l']){ring(B[s+'L'],.1,-.1,.3);ring(B[s+'U'],.11,-.14,-.3);ring(B[s+'T'],.13,-.2,.3);ring(B[s+'K'],.11,-.16,-.3)}ring(B.head,hs*1.04,hs*1.35,.25);ring(B.head,hs*1.02,hs*.62,-.2)}
+  else for(let i=0;i<7;i++){const a=i*.9;add(B.hips,new TH.ConeGeometry(.07,.3,3),m,Math.sin(a)*tw*.36,-.14,Math.cos(a)*.2).rotation.x=Math.PI}}
+ if(cfg.tail){let p=J(B.hips,0,0,-.2);p.rotation.x=.9;for(let i=0;i<5;i++){add(p,new TH.CylinderGeometry(.075-i*.012,.09-i*.012,.2,8),skin,0,-.09,0);p=J(p,0,-.18,0);p.rotation.x=.18}add(p,new TH.ConeGeometry(.05,.14,5),skin,0,-.06,0).rotation.x=Math.PI}
+ if(cfg.wings){const m=pm(cfg.wings,'leather',{side:TH.DoubleSide});B.wings=[1,-1].map(x=>{const w=J(B.tor,x*.12,o.shY*.9,-.24);const sh=new TH.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(.5,.75,1.15,.55);sh.quadraticCurveTo(.9,.15,.9,-.45);sh.quadraticCurveTo(.7,-.05,.52,-.35);sh.quadraticCurveTo(.36,.02,.2,-.25);sh.lineTo(0,-.15);
+   const g=new TH.ShapeGeometry(sh,6),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/1.15,uv.getY(i)+.5);const q=add(w,g,m);if(x<0)q.rotation.y=Math.PI;w.rotation.y=x*.35;return w})}
  if(cfg.ears)for(const x of [-1,1]){const e=add(B.head,new TH.ConeGeometry(hs*.34,hs*2.1,5),skin,x*hs*1.75,hs*1.3,-hs*.08);e.rotation.z=-x*1.25}
  /* shoulders */
  const pk=cfg.pauld;for(const s of ['r','l']){const sx=s==='r'?-1:1,UA=B[s+'U'],U=B[s+'P']=J(B.tor,sx*o.shX,o.shY,0);add(UA,new TH.SphereGeometry(.105,14,10),armM,0,0,0);

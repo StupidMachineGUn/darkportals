@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.56 - Hand-painted monsters and bosses (graphics stage 3)
+- All monsters and animals have new hand-painted 3D models, including those that were still flat pictures in 3D (mushroom folk, fire ants, scorpions, lizardmen, wisps, deer, camels, dragons, yetis, drakes and others).
+- Human-shaped monsters use the hero kit and its moves. Beasts wind up before a blow and strike when it lands, and flash when hit.
+- Low quality uses lighter models; on Medium and High the nearest ones (5 / 10) and bosses get full detail and shadows.
+- New `client3d/painted_mobs.js`; the old mob builders are removed from `g3.js`. Gameplay is unchanged.
 ## 0.6.55 - Hand-painted bots, guards and other players (graphics stage 2)
 - Other online players, bots, guards and goblin guards use the hand-painted look, with the same walk, attack, cast and death motion as your hero.
 - The closest characters (3 on Medium, 6 on High) get cloth capes, weapon trails, glows and shadows; the rest use a light model that animates less often when standing still. At most 10 / 16 / 24 are drawn on Low / Medium / High.

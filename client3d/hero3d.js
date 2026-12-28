@@ -67,8 +67,8 @@ function freeAct(style,n){const k=style+n;if(FREE[k])return FREE[k];
 /* fit a move into `len` seconds with the strike landing after `strike` seconds */
 function timed(h,n,A,len,strike){const hit=[].concat(A.hit)[0],warp=t=>t<strike?t/strike*hit:hit+(t-strike)/Math.max(.05,len-strike)*(A.dur-hit);
  const a=startAct(h,n,{A,warp,len,run:n!=='jump'});h.fadeT=.08;return a}
-function trigger(h,k,dur){const sty=h.B.moves,staff=sty==='staff';
- if(k==='atk'||k==='work'){const L=MOV[sty].atk;h.combo=h.tt-h.comboT<1.6?(h.combo+1)%L.length:0;h.comboT=h.tt;const n=L[h.combo];timed(h,n,MOV[sty][n],dur,Math.min(.17,dur*.32))}
+function trigger(h,k,dur,strike){const sty=h.B.moves,staff=sty==='staff';
+ if(k==='atk'||k==='work'){const L=MOV[sty].atk;h.combo=h.tt-h.comboT<1.6?(h.combo+1)%L.length:0;h.comboT=h.tt;const n=L[h.combo];timed(h,n,MOV[sty][n],dur,strike||Math.min(.17,dur*.32))}
  else if(k==='cast'){const len=Math.max(.45,Math.min(.75,dur));if(staff){const n=(h.combo=(h.combo+1)%2)?'c1':'c2';timed(h,n,MOV.staff[n],len,.18)}else timed(h,'cast',freeAct(sty,'cast'),len,.16)}
  else if(k==='mend')timed(h,'mend',freeAct(sty,'mend'),.75,.26);
  else if(k==='jump'){h.fadeT=.08;startAct(h,'jump',{len:.55,warp:t=>t/.55*.8})}}
@@ -86,7 +86,7 @@ export function stepGameHero(h,S,now){const dt=Math.min(.1,Math.max(0,(now-(h.la
  const raw=dt>0?Math.min(5.6,d/dt/sc):0,ps=h.spd;if(dt>0)h.spd+=(raw-h.spd)*(1-Math.exp(-dt*(raw>h.spd?14:18)));if(h.spd<.05&&!raw)h.spd=0;
  h.acc+=(Math.max(-12,Math.min(12,dt>0?(h.spd-ps)/dt:0))-h.acc)*(1-Math.exp(-dt*8));
  if(S.dead){if(h.dead==null){h.dead=0;h.act=null;h.q=null}else h.dead+=dt}else h.dead=undefined;
- if(h.dead==null){if(ev){h.hop=ev.k==='jump'?1:.35;trigger(h,ev.k,ev.dur);if(ev.k==='cast'||ev.k==='mend'){h.orbT=0;h.orbLen=h.act.len;if(h.orb)h.orb.material.color.set(ev.c||'#8cf')}h.aim=ev.x!=null?[ev.x,ev.y]:null}
+ if(h.dead==null){if(ev){h.hop=ev.k==='jump'?1:.35;trigger(h,ev.k,ev.dur,ev.strike);if(ev.k==='cast'||ev.k==='mend'){h.orbT=0;h.orbLen=h.act.len;if(h.orb)h.orb.material.color.set(ev.c||'#8cf')}h.aim=ev.x!=null?[ev.x,ev.y]:null}
   /* chopping and mining have no game event: swing while the work runs */
   const wk=S.work;if(!ev&&!h.act&&wk&&(wk.kind==='chop'||wk.kind==='mine')&&d<.001){const r=wk.ref;h.aim=r?[r.x+.5,r.y+.5]:null;h.hop=.35;trigger(h,'work',.8)}}
  let turn=0;const mf=d>.002?Math.atan2(dx,dy):null;

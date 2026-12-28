@@ -4,6 +4,7 @@ import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 import {genBody,genHead,mkRig,geoFrom,cacheGet,cachePut} from './sculpt.js';
 import SCW_SRC from './sculpt.worker.str.js';
 import {heroLook,makeHero,disposeHero,adopt,stepGameHero} from './hero3d.js';
+import {makeMobs,MOB,mobHeight} from './painted_mobs.js';
 import {makeCrowd,guardLook,botLook,netLk} from './crowd.js';
 import {GT,KIT} from './painted_kit.js';
 /* Dark Portals 3D renderer (optional). Reads the game's state (map, objs, buildings, E, P ...) and draws it with code-made graphics.
@@ -313,73 +314,6 @@ function weaponFx(a,t){const w=a.wm;if(!w)return;const u=w.userData;for(const p 
  else if(fx==='mith'){if(R()<.35){const k=R();sp3(x+(_wv.x-x)*k,y,z,(R()-.5)*.3,.4,(R()-.5)*.3,.5,0xbfe0ff,.04,0)}}
  else if(fx==='arc'||fx==='ench'){if(R()<.35)sp3(x+(R()-.5)*.3,y+(R()-.5)*.3,z+(R()-.5)*.3,(R()-.5)*.3,.5,(R()-.5)*.3,.6,c,.045,0)}}
 /* ------------ mob templates ------------ */
-function quad(o){const g=new TH.Group(),f=M({color:o.c1}),d=M({color:o.c2}),sc=o.s||1;pt(g,new TH.BoxGeometry(.5*sc,.5*sc,1.1*sc),f,0,.7*sc,0);pt(g,new TH.BoxGeometry(.42*sc,.4*sc,.45*sc),f,0,.85*sc,.7*sc);pt(g,new TH.BoxGeometry(.24*sc,.2*sc,.3*sc),d,0,.78*sc,1.05*sc);for(const x of [-.14,.14]){pt(g,new TH.ConeGeometry(.08*sc,.2*sc,4),d,x*sc,1.12*sc,.62*sc);pt(g,new TH.SphereGeometry(.035*sc,5,4),new TH.MeshBasicMaterial({color:o.eye||0xffd060}),x*1.3*sc,.92*sc,.93*sc)}
- pt(g,new TH.CylinderGeometry(.06*sc,.1*sc,.6*sc,5),f,0,.8*sc,-.75*sc,-1.0);const legs=[];for(const [x,z] of [[-.17,.4],[.17,.4],[-.17,-.4],[.17,-.4]]){const l=new TH.Group();l.position.set(x*sc,.5*sc,z*sc);g.add(l);pt(l,new TH.CylinderGeometry(.07*sc,.06*sc,.5*sc,5),d,0,-.25*sc,0);legs.push(l)}
- return {g,pose:(t,mv)=>{const s=mv?Math.sin(t*14)*.8:0;legs.forEach((l,i)=>l.rotation.x=i%3===0?s:-s);g.position.y=mv?Math.abs(Math.sin(t*14))*.05:0}}}
-function blob(o){const g=new TH.Group(),sc=o.s||1,m=M({color:o.c1,transparent:true,opacity:.88});const b=pt(g,new TH.SphereGeometry(.6*sc,12,9),m,0,.45*sc,0);b.scale.set(1,.75,1);for(const x of [-.2,.2]){pt(g,new TH.SphereGeometry(.1*sc,8,6),new TH.MeshBasicMaterial({color:0xffffff}),x*sc,.65*sc,.5*sc);pt(g,new TH.SphereGeometry(.05*sc,6,5),new TH.MeshBasicMaterial({color:0x111111}),x*sc,.65*sc,.58*sc)}
- return {g,pose:(t,mv)=>{const k=Math.abs(Math.sin(t*5));b.scale.set(1+(1-k)*.12,.55+k*.35,1+(1-k)*.12);b.position.y=(.3+k*.25)*sc}}}
-function bat(o){const g=new TH.Group(),m=M({color:o.c1}),wm=M({color:o.c2,side:TH.DoubleSide});pt(g,new TH.SphereGeometry(.25,8,6),m);for(const x of [-.1,.1]){pt(g,new TH.ConeGeometry(.05,.15,4),m,x,.26,0);pt(g,new TH.SphereGeometry(.03,5,4),new TH.MeshBasicMaterial({color:0xff3030}),x,.05,.2)}
- const ws=[-1,1].map(s=>{const w=new TH.Group();g.add(w);pt(w,new TH.PlaneGeometry(.9,.45),wm,s*.45,0,0,-Math.PI/2+.2);return w});return {g,pose:(t)=>{const a=Math.sin(t*20)*.8;ws[0].rotation.z=a;ws[1].rotation.z=-a}}}
-function human(o){const h=mkHuman({skin:o.skin,hair:o.hair||'#222',shirt:o.cloth,pants:o.pants||o.cloth,s:o.s||1,arm:0});const sc=o.s||1;
- if(o.ears)for(const x of [-1,1])pt(h.B.head,new TH.ConeGeometry(.07*sc,.3*sc,4),M({color:hexOf(o.skin,'#7fb03f')}),x*.2*sc,.2*sc,0,0,0,-x*1.4);
- if(o.weapon){const w=wModel(o.weapon,0);w.scale.setScalar(.8*sc);h.B.hand.add(w)}
- if(o.horns)for(const x of [-1,1])pt(h.B.head,new TH.ConeGeometry(.06*sc,.32*sc,5),M({color:0x2a1a1a}),x*.14*sc,.28*sc,0,0,0,-x*.5);
- if(o.wings){const wm=M({color:o.wings,side:TH.DoubleSide});for(const x of [-1,1])pt(h.g,new TH.PlaneGeometry(1.1*sc,1.2*sc),wm,x*.65*sc,1.5*sc,-.3*sc,0,x*.5,x*.35)}
- if(o.bulk){h.root.scale.set(o.bulk,1,o.bulk)}
- return {g:h.g,pose:(t,mv,e)=>poseHuman(h,t+(e?e.ph:0),mv,e&&e.swingT||0,'x')}}
-function golem(o){const g=new TH.Group(),st=M({color:o.c1}),mo=M({color:0x3f6a3a}),gl=new TH.MeshBasicMaterial({color:o.eye||0xff8a20,fog:false});const rk=(r,x,y,z,m=st)=>{const q=new TH.DodecahedronGeometry(r,0);noisy(q,.3,2);return pt(g,flat(q),m,x,y,z)};
- rk(.5,0,1.2,0);rk(.32,0,1.8,.05);rk(.26,-.7,1.35,0);rk(.26,.7,1.35,0);rk(.22,0,.7,0,mo);if(o.leaf){rk(.55,0,2.15,0,M({color:o.leaf}));rk(.35,.5,2.0,.1,M({color:o.leaf}))}for(const x of [-.1,.1])pt(g,new TH.SphereGeometry(.06,6,5),gl,x,1.82,.3);
- const mk2=(x,y,len,r)=>{const l=new TH.Group();l.position.set(x,y,0);g.add(l);pt(l,new TH.CylinderGeometry(r,r*.85,len,6),st,0,-len/2,0);pt(l,new TH.DodecahedronGeometry(r*1.3,0),st,0,-len,0);return l};
- const aL=mk2(-.75,1.5,.8,.16),aR=mk2(.75,1.5,.8,.16),lL=mk2(-.25,.7,.7,.2),lR=mk2(.25,.7,.7,.2);g.scale.setScalar(o.s||1);
- return {g,pose:(t,mv)=>{const s=mv?Math.sin(t*3)*.4:0;lL.rotation.x=s;lR.rotation.x=-s;aL.rotation.x=-s*.7;aR.rotation.x=s*.7}}}
-
-function spider(o){const g=new TH.Group(),sc=o.s||1,f=M({color:o.c1}),d=M({color:o.c2});const ab=pt(g,new TH.SphereGeometry(.4*sc,9,7),f,0,.5*sc,-.35*sc);ab.scale.set(1,.85,1.2);pt(g,new TH.SphereGeometry(.24*sc,8,6),d,0,.5*sc,.15*sc);for(const x of [-.1,.1])pt(g,new TH.SphereGeometry(.05*sc,5,4),new TH.MeshBasicMaterial({color:0xff2020}),x*sc,.6*sc,.35*sc);
- const legs=[];for(let i=0;i<8;i++){const sd=i%2?1:-1,k=(i>>1),l=new TH.Group();l.position.set(sd*.18*sc,.5*sc,(.2-k*.16)*sc);l.rotation.y=sd*(.5+k*.35);g.add(l);pt(l,new TH.CylinderGeometry(.03*sc,.03*sc,.7*sc,4),d,sd*.35*sc,.1*sc,0,0,0,sd*-1.0);pt(l,new TH.CylinderGeometry(.025*sc,.02*sc,.6*sc,4),d,sd*.7*sc,-.15*sc,0,0,0,sd*.3);legs.push(l)}
- return {g,pose:(t,mv)=>{legs.forEach((l,i)=>{l.rotation.z=mv?Math.sin(t*16+i*1.7)*.22:0})}}}
-function insect(o){const g=new TH.Group(),sc=o.s||1,f=M({color:o.c1}),d=M({color:o.c2});
- if(o.seg){const segs=[];for(let i=0;i<o.seg;i++){const s=pt(g,new TH.SphereGeometry(.2*sc*(i===0?1.15:1-i*.03),7,5),i===0?d:f,0,.22*sc,-i*.3*sc);segs.push(s);for(const x of [-1,1])pt(s,new TH.CylinderGeometry(.015*sc,.015*sc,.4*sc,3),d,x*.2*sc,-.08*sc,0,0,0,x*1.1)}
-  return {g,pose:(t,mv)=>{segs.forEach((s,i)=>{s.position.x=Math.sin(t*(mv?9:3)-i*.7)*.12*sc})}}}
- const sh=pt(g,new TH.SphereGeometry(.45*sc,10,7),f,0,.4*sc,-.1*sc);sh.scale.set(1,.7,1.3);pt(g,new TH.SphereGeometry(.22*sc,8,6),d,0,.34*sc,.5*sc);pt(g,new TH.ConeGeometry(.07*sc,.35*sc,5),d,0,.5*sc,.72*sc,1.2);const legs=[];for(let i=0;i<6;i++){const sd=i%2?1:-1,l=new TH.Group();l.position.set(sd*.3*sc,.25*sc,(.25-(i>>1)*.3)*sc);g.add(l);pt(l,new TH.CylinderGeometry(.03*sc,.03*sc,.45*sc,4),d,sd*.2*sc,-.05*sc,0,0,0,sd*1.0);legs.push(l)}
- return {g,pose:(t,mv)=>{legs.forEach((l,i)=>{l.rotation.y=mv?Math.sin(t*14+i*2.1)*.35:0})}}}
-function bird(o){const g=new TH.Group(),sc=o.s||1,f=M({color:o.c1}),d=M({color:o.c2}),w=M({color:o.c2,side:TH.DoubleSide});const b=pt(g,new TH.SphereGeometry(.3*sc,9,7),f,0,.45*sc,0);b.scale.set(.9,.85,1.25);pt(g,new TH.SphereGeometry(.16*sc,8,6),f,0,.75*sc,.3*sc);pt(g,new TH.ConeGeometry(.06*sc,.2*sc,4),M({color:o.beak||0xe8b030}),0,.72*sc,.5*sc,1.57);for(const x of [-.07,.07])pt(g,new TH.SphereGeometry(.025*sc,5,4),new TH.MeshBasicMaterial({color:o.eye||0x111111}),x*sc,.8*sc,.43*sc);
- if(o.comb)pt(g,new TH.ConeGeometry(.07*sc,.16*sc,4),M({color:0xd02020}),0,.95*sc,.3*sc);pt(g,new TH.ConeGeometry(.2*sc,o.tail?.9*sc:.4*sc,4),o.tail?M({color:o.tail,emissive:o.tail,emissiveIntensity:.4}):d,0,.5*sc,-.6*sc,-1.9);
- const ws=[-1,1].map(s=>{const k=new TH.Group();k.position.set(s*.25*sc,.55*sc,0);g.add(k);pt(k,new TH.PlaneGeometry((o.fly?1.1:.5)*sc,.5*sc),w,s*(o.fly?.5:.25)*sc,0,0,-Math.PI/2+.1);return k});let lg=[];if(!o.fly)for(const x of [-.1,.1]){const l=new TH.Group();l.position.set(x*sc,.25*sc,0);g.add(l);pt(l,new TH.CylinderGeometry(.025*sc,.025*sc,.3*sc,4),M({color:0xe8b030}),0,-.12*sc,0);lg.push(l)}
- return {g,pose:(t,mv)=>{if(o.fly){const a=Math.sin(t*14)*.7;ws[0].rotation.z=a;ws[1].rotation.z=-a}else{lg.forEach((l,i)=>l.rotation.x=mv?Math.sin(t*14+i*3)*.7:0);const a=mv?Math.sin(t*20)*.4:0;ws[0].rotation.z=a;ws[1].rotation.z=-a}}}}
-function ghost(o){const g=new TH.Group(),m=M({color:o.c1,transparent:true,opacity:.62,emissive:o.c1,emissiveIntensity:.35});const b=pt(g,new TH.ConeGeometry(.5,1.5,9,1,true),m,0,.9,0,Math.PI);m.side=TH.DoubleSide;pt(g,new TH.SphereGeometry(.34,9,7),m,0,1.7,0);for(const x of [-.12,.12])pt(g,new TH.SphereGeometry(.06,5,4),new TH.MeshBasicMaterial({color:o.eye||0xffe060,fog:false}),x,1.74,.28);
- const as=[-1,1].map(s=>{const a=new TH.Group();a.position.set(s*.4,1.4,0);g.add(a);pt(a,new TH.CylinderGeometry(.07,.04,.7,5),m,0,-.3,0);return a});g.scale.setScalar(o.s||1);
- return {g,pose:(t,mv)=>{g.position.y=.35+Math.sin(t*2.5)*.15;b.rotation.y=Math.sin(t*3)*.2;as[0].rotation.x=Math.sin(t*3)*.4;as[1].rotation.x=-Math.sin(t*3)*.4}}}
-function farm(o){const r=quad(o),sc=o.s||1,g=r.g,k=o.k;
- if(k==='cow'){for(const x of [-.17,.17])pt(g,new TH.ConeGeometry(.04*sc,.2*sc,4),M({color:0xeeeedd}),x*sc,1.1*sc,.7*sc,0,0,-x*3);const sp=pt(g,new TH.SphereGeometry(.2*sc,6,5),M({color:0x2a2a2a}),.2*sc,.78*sc,0);sp.scale.set(1.2,.9,1.6)}
- if(k==='sheep'){const w=pt(g,new TH.SphereGeometry(.45*sc,9,7),M({color:0xf2f0e6}),0,.8*sc,0);w.scale.set(1,.9,1.3)}
- if(k==='pig'){pt(g,new TH.CylinderGeometry(.09*sc,.09*sc,.1*sc,8),M({color:0xe89aa0}),0,.76*sc,1.22*sc,1.57)}
- if(k==='rabbit'){for(const x of [-.07,.07])pt(g,new TH.CylinderGeometry(.04*sc,.05*sc,.4*sc,5),M({color:o.c1}),x*sc,1.15*sc,.62*sc)}
- return r}
-
-function drake(o){const r=quad(o),sc=o.s||1,g=r.g,m=M({color:o.c2,side:TH.DoubleSide}),ws=[-1,1].map(s=>{const k=new TH.Group();k.position.set(s*.3*sc,1.0*sc,0);g.add(k);pt(k,new TH.PlaneGeometry(1.4*sc,.9*sc),m,s*.7*sc,.1*sc,-.1*sc,-Math.PI/2,0,s*.25);return k});
- for(const x of [-.14,.14])pt(g,new TH.ConeGeometry(.06*sc,.35*sc,4),M({color:0xe8e0c0}),x*sc,1.15*sc,.55*sc,-.5);for(let i=0;i<5;i++)pt(g,new TH.ConeGeometry(.06*sc,.2*sc,4),M({color:o.c2}),0,.98*sc,(.4-i*.3)*sc);const f=r.pose;
- return {g,pose:(t,mv,e)=>{f(t,mv,e);const a=Math.sin(t*5)*.25;ws[0].rotation.z=a;ws[1].rotation.z=-a}}}
-function trap(o){const g=new TH.Group(),sc=o.s||1;pt(g,new TH.CylinderGeometry(.08*sc,.12*sc,.8*sc,6),M({color:0x2f6a2a}),0,.4*sc,0);const lv=[];for(const a of [0,2.1,4.2]){pt(g,new TH.PlaneGeometry(.7*sc,.25*sc),M({color:0x3f8a38,side:TH.DoubleSide}),Math.cos(a)*.4*sc,.15*sc,Math.sin(a)*.4*sc,-Math.PI/2,a)}
- const hd=new TH.Group();hd.position.y=.9*sc;g.add(hd);const jm=M({color:0xc02a3a,side:TH.DoubleSide}),jaws=[-1,1].map(s=>{const j=new TH.Group();hd.add(j);const m=pt(j,new TH.SphereGeometry(.38*sc,9,6,0,Math.PI*2,0,Math.PI/2),jm,0,0,0);m.rotation.x=s>0?0:Math.PI;for(let i=-2;i<=2;i++)pt(j,new TH.ConeGeometry(.04*sc,.14*sc,4),M({color:0xf0f0d8}),i*.13*sc,s*.04*sc,.28*sc*(1-Math.abs(i)*.2),s>0?Math.PI:0);return j});
- return {g,pose:(t,mv,e)=>{const op=.35+Math.abs(Math.sin(t*2.2))*.5*(e&&e.st===1?1.4:1);jaws[0].rotation.x=-op;jaws[1].rotation.x=op;hd.rotation.y=Math.sin(t*1.2)*.4}}}
-const MOB={
- slime:['b',{c1:0x57c05a}],fire_slime:['b',{c1:0xe8643a}],ice_slime:['b',{c1:0x7ad0f0}],toxic_slime:['b',{c1:0x9ae83a}],shadow_slime:['b',{c1:0x4a3a6a}],gold_slime:['b',{c1:0xe6c040}],crystal_slime:['b',{c1:0xc07ae8}],jelly_king:['b',{c1:0xff7ac8,s:2.4}],
- wolf:['q',{c1:0x6c6f78,c2:0x3b3d44}],snow_wolf:['q',{c1:0xe4e8ee,c2:0xaab0bc}],dire_wolf:['q',{c1:0x3a3a42,c2:0x22222a,s:1.3}],lava_hound:['q',{c1:0x7a3a2a,c2:0x3a1a14,eye:0xff6020,s:1.2}],hyena:['q',{c1:0xb08a4a,c2:0x5a4020}],boar:['q',{c1:0x6a4a3a,c2:0x3a2418,s:.9}],bear:['q',{c1:0x5a3a24,c2:0x3a2414,s:1.4}],polar_bear:['q',{c1:0xeef0f4,c2:0xc0c8d4,s:1.4}],panther:['q',{c1:0x26262e,c2:0x14141a}],fox:['q',{c1:0xd8803a,c2:0x8a4a1a,s:.75}],
- goblin:['h',{skin:'#7fb03f',cloth:'#6b4a2a',s:.8,ears:1,weapon:'axe'}],goblin_shaman:['h',{skin:'#5aa04a',cloth:'#3a5a8a',s:.8,ears:1,weapon:'staff'}],skeleton:['h',{skin:'#e6e0cc',cloth:'#cfc9b4',pants:'#cfc9b4',hair:'#e6e0cc',weapon:'sword'}],skeleton_archer:['h',{skin:'#e6e0cc',cloth:'#cfc9b4',pants:'#cfc9b4',hair:'#e6e0cc',weapon:'bow'}],skeleton_knight:['h',{skin:'#e6e0cc',cloth:'#6a6f7a',pants:'#6a6f7a',hair:'#e6e0cc',weapon:'sword',s:1.1}],
- orc:['h',{skin:'#6a9a4a',cloth:'#5a3a2a',s:1.2,bulk:1.2,weapon:'axe'}],orc_warlord:['h',{skin:'#5a8a40',cloth:'#7a2a22',s:1.5,bulk:1.3,weapon:'axe'}],ogre:['h',{skin:'#b08860',cloth:'#5a4a3a',s:1.6,bulk:1.4,weapon:'axe'}],troll:['h',{skin:'#6a8a78',cloth:'#4a4a3a',s:1.6,bulk:1.3}],zombie:['h',{skin:'#7a9a6a',cloth:'#4a4a5a',pants:'#3a3a4a'}],ghoul:['h',{skin:'#8a9a9a',cloth:'#3a3a3a'}],bandit:['h',{skin:'#d9a47e',cloth:'#5a2a2a',pants:'#3a2a1a',weapon:'dagger'}],cultist:['h',{skin:'#caa080',cloth:'#4a1a4a',weapon:'staff'}],assassin:['h',{skin:'#caa080',cloth:'#1a1a22',weapon:'dagger'}],imp:['h',{skin:'#c04a3a',cloth:'#6a2a1a',s:.7}],wizard:['h',{skin:'#d9a47e',cloth:'#3a3a8a',weapon:'staff',s:1.1}],lich:['h',{skin:'#a0b0c0',cloth:'#2a2040',weapon:'staff',s:1.2}],mummy:['h',{skin:'#d8cca8',cloth:'#cfc29a',pants:'#cfc29a'}],
- bat:['bat',{c1:0x3a2a4a,c2:0x2a1c38}],ice_bat:['bat',{c1:0x6aa0c0,c2:0x4a7890}],fire_bat:['bat',{c1:0x8a3a2a,c2:0x5a2218}],
- golem:['g',{c1:0x6d7075,s:1.2}],ice_golem:['g',{c1:0x9ad0e8,s:1.2}],lava_golem:['g',{c1:0x4a3028,eye:0xff5a10,s:1.3}],sand_golem:['g',{c1:0xc0a46a,s:1.2}],crystal_golem:['g',{c1:0xb070e0,s:1.2}],iron_golem:['g',{c1:0x8a909a,s:1.3}],
- wraith:['gh',{c1:0x6a5a9a,s:1.1}],spirit:['gh',{c1:0x9ac8d8}],ghost:['gh',{c1:0xc8d8e8}],
- spider:['sp',{c1:0x2a2a2e,c2:0x4a2a2a,s:1}],cave_spider:['sp',{c1:0x3a3a2a,c2:0x1a1a1a,s:.8}],
- beetle:['in',{c1:0x2a4a3a,c2:0x1a2a20}],centipede:['in',{c1:0xa04a2a,c2:0x5a2a1a,seg:7}],
- harpy:['bd',{c1:0x9a7a6a,c2:0x6a4a3a,fly:1,s:1.1}],vulture:['bd',{c1:0x3a3028,c2:0x2a2018,fly:1,s:1.2,beak:0xb0a090}],phoenix:['bd',{c1:0xff7a20,c2:0xffa030,fly:1,s:1.6,tail:0xff5a10,eye:0xffffff}],
- chicken:['bd',{c1:0xf2f0e6,c2:0xd8d4c4,s:.8}],rooster:['bd',{c1:0xb04a2a,c2:0x3a5a3a,s:1,comb:1,tail:0x2a6a4a}],
- cow:['fm',{c1:0xf0ece0,c2:0x3a3a3a,s:1.2,k:'cow'}],sheep:['fm',{c1:0xe0d8c8,c2:0x3a3028,s:.9,k:'sheep'}],pig:['fm',{c1:0xe89aa0,c2:0xc07078,s:.8,k:'pig'}],rabbit:['fm',{c1:0xb09878,c2:0x8a7858,s:.45,k:'rabbit'}],
- demon:['h',{skin:'#b02a2a',cloth:'#3a1a1a',s:1.5,bulk:1.2,weapon:'sword',horns:1,wings:0x4a1a2a}],
- fire_giant:['h',{skin:'#d0602a',cloth:'#4a2a1a',s:2.1,bulk:1.5,weapon:'axe',horns:1}],frost_giant:['h',{skin:'#a8d0e8',cloth:'#4a5a7a',s:2.1,bulk:1.5,weapon:'axe'}],
- treant:['g',{c1:0x5a3c22,eye:0xa0ff40,s:1.7,leaf:0x3f8a38}],venus_trap:['vt',{s:1.1}],
- wyrm:['dr',{c1:0x4a6a3a,c2:0x2a3a22,s:2,eye:0xff6020}]};
-const MB={sp:spider,in:insect,bd:bird,gh:ghost,fm:farm,dr:drake,vt:trap,b:blob,q:quad,h:human,bat:bat,g:golem};
-const mobSc={ogre:1,troll:1};
 /* ------------ billboard fallback: the game's own 2D sprite, drawn once per (type,dir,frame) and shared ------------ */
 const billCache=new Map(),planeGeo={};
 function billFor(e){const chick=e.chk>0||e.cx,key=e.t+'|'+(e.dir|0)+'|'+(Math.floor(clock*6)&3)+'|'+(e.flash>0?1:0)+'|'+(e.el||'')+'|'+(e.sc||1)+'|'+(chick?1:0)+'|'+(e.st|0);let b=billCache.get(key);if(b){billCache.delete(key);billCache.set(key,b);return b}
@@ -550,7 +484,7 @@ function ldTick(dt){if(!ld)return false;if(ld.ph===2)return false;const rn=perfo
   if(ld.fr>40&&((jobs.length===0&&chunks.size>0&&ld.t>3.2&&!(SCQ.length||SCP.size))||ld.t>40)){ld.ph=1;ld.t=0;document.getElementById('ld3b').style.width='100%'}return true}
  if(ld.ph===1){if(ld.t>.5){ld.d.style.pointerEvents='none';ld.d.style.opacity='0';ld.ph=2;const d=ld.d;setTimeout(()=>d.remove(),2600)}return true}
  return false}
-let CROWD=null,gtLast=0,ME=null,fpsEl=null,fpsN=0,fpsT=0;
+let MOBS=null,CROWD=null,gtLast=0,ME=null,fpsEl=null,fpsN=0,fpsT=0;
 function fpsTick(now){let on=false;try{on=localStorage.getItem('dp.fps')==='1'}catch(e){}
  if(!on){if(fpsEl){fpsEl.remove();fpsEl=null}return}
  if(!fpsEl){fpsEl=document.createElement('div');fpsEl.id='fps3';fpsEl.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 36px);transform:translateX(-50%);z-index:40;pointer-events:none;background:#000a;color:#9f9;font:12px monospace;padding:2px 8px;border-radius:8px;white-space:nowrap';document.body.appendChild(fpsEl);fpsN=0;fpsT=now}
@@ -583,12 +517,11 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  for(const o of NET.others.values())seen(o,o.x,o.y,'o'+JSON.stringify(o.lk||0),()=>netLk(o),{dead:o.bd?1:0,sw:Math.max(0,o.swing||0),cast:o.actK==='bolt',work:o.ac==='mine'||o.ac==='chop'?{kind:o.ac}:null});
  CROWD.update(who,now,qLv,wm=>weaponFx({wm},t));
  /* mobs: nearest N as full 3D, the rest as billboards or far markers */
- const nr=[];for(const e of E){if(e.dead)continue;const dx=e.x-cam.x,dy=e.y-cam.y,d2=dx*dx+dy*dy;if(d2>sg2)continue;e._d=d2;nr.push(e)}nr.sort((a,b)=>a._d-b._d);mkN=0;let nF=0,nB=0;
- for(const e of nr){const def=MOB[e.t],chick=e.chk>0||e.cx;
-  if(def&&!chick&&nF<q.mobs){nF++;const pk='m:'+e.t;let a=ACT.get(e);if(!a){const pl=POOL.get(pk);a=pl&&pl.pop();if(a){a.px=e.x;a.py=e.y;scene.add(a.g);ACT.set(e,a)}else{a=addActor(e,()=>{const o=MB[def[0]](def[1]);const s=new TH.Group();s.add(o.g);s.scale.setScalar(e.sc||1);const mats=[];s.traverse(m=>{if(m.isMesh&&m.material&&m.material.emissive)mats.push(m.material)});return {g:s,pose:o.pose,flyY:def[0]==='bat'||!!def[1].fly,pk,mats}})}a.px=e.x;a.py=e.y;a.fl=false}a.seen=T0;
-   a.g.position.set(e.x,a.flyY?1.2+Math.sin(t*4+e.ph)*.25:0,e.y);a.turn=3.2;faceUpdate(a,e,dt,e);{const sw=e.sw>0?Math.sin(Math.PI*Math.min(1,1-e.sw/.25)):0,wu=(e.st===1&&e.cd>0&&e.cd<.25)?1-e.cd/.25:0,lg=sw*.7-wu*.25;a.g.position.x+=Math.sin(a.yaw)*lg;a.g.position.z+=Math.cos(a.yaw)*lg;a.g.rotation.x=sw*.5-wu*.3}if(e._d<196||(G.fr&1)===0)a.pose(t+(e.ph||0),a.mv||e.st===1,e);
-   const fl=e.flash>0;if(fl!==a.fl){a.fl=fl;for(const m of a.mats)m.emissive.setScalar(fl?.5:0)}}
-  else if((!def||chick)&&nB<q.bills){nB++;let a=ACT.get(e);if(!a){const b=billFor(e),m=billMesh(b.sz),s=new TH.Group();s.add(m);a=addActor(e,()=>({g:s,m,shared:true,pk:null}))}a.seen=T0;const b=billFor(e);if(a.m.material!==b.mat)a.m.material=b.mat;a.m.rotation.y=Math.PI/4-G.yaw;a.g.position.set(e.x,0,e.y)}
+ const nr=[];for(const e of E){if(e.dead)continue;const dx=e.x-cam.x,dy=e.y-cam.y,d2=dx*dx+dy*dy;if(d2>sg2)continue;e._d=d2;nr.push(e)}nr.sort((a,b)=>a._d-b._d);mkN=0;let nB=0;
+ /* monsters: the nearest as painted models, any not built yet as billboards or far markers */
+ if(!MOBS)MOBS=makeMobs(scene);const drawn=MOBS.update(nr,{q:qLv,max:q.mobs,near:[0,5,10][qLv],budget:3,px:P.x,py:P.y,dt,t,now,fr:G.fr,DIR});
+ for(const e of nr){if(drawn.has(e))continue;const def=MOB[e.t],chick=e.chk>0||e.cx;
+  if(nB<q.bills){nB++;let a=ACT.get(e);if(!a){const b=billFor(e),m=billMesh(b.sz),s=new TH.Group();s.add(m);a=addActor(e,()=>({g:s,m,shared:true,pk:null}))}a.seen=T0;const b=billFor(e);if(a.m.material!==b.mat)a.m.material=b.mat;a.m.rotation.y=Math.PI/4-G.yaw;a.g.position.set(e.x,0,e.y)}
   else markFar(e)}
  for(const [o,a] of ACT)if(a.seen!==T0)release(o,a);
  if(mkN||MK.count){MK.count=mkN;MK.instanceMatrix.needsUpdate=true;if(MK.instanceColor)MK.instanceColor.needsUpdate=true}
@@ -610,12 +543,12 @@ G.init=()=>{if(ready)return;
  fxSetup();spellSetup();ready=true;G.resize();applyQ()};
 G.resize=()=>{if(!ready)return;R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio||1,QS[qLv].pr));cam3.aspect=innerWidth/innerHeight;cam3.fov=innerWidth<innerHeight?42:30;cam3.updateProjectionMatrix()};
 G.setOn=(on)=>{if(on&&!ready)G.init();if(on&&!G.on&&ld&&ld.ph===2)ld=null;G.on=!!on&&ready;if(cv3)cv3.style.display=G.on?'block':'none';if(vg3)vg3.style.display=G.on?'block':'none';try{localStorage.setItem('dp.g3',G.on?'1':'0')}catch(e){}document.getElementById('c').style.background=G.on?'transparent':'';G.resize()};
-G.hOf=e=>{const d=MOB[e.t];if(!d||e.chk>0||e.cx)return 2.2;const k=d[0],sc=(d[1].s||1)*(e.sc||1);return k==='b'?1.3*sc:k==='q'?1.6*sc:k==='bat'?2.2:k==='g'?2.6*sc:2.3*sc};function applyQ(){if(!ready)return;const q=QS[qLv];R.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));R.setSize(innerWidth,innerHeight);const on=q.shadow>0;if(R.shadowMap.enabled!==on){R.shadowMap.enabled=on;scene.traverse(o=>{if(o.material){const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)}})}
+G.hOf=e=>MOB[e.t]&&!(e.chk>0||e.cx)?mobHeight(e):2.2;function applyQ(){if(!ready)return;const q=QS[qLv];R.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));R.setSize(innerWidth,innerHeight);const on=q.shadow>0;if(R.shadowMap.enabled!==on){R.shadowMap.enabled=on;scene.traverse(o=>{if(o.material){const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)}})}
  if(on&&sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}G.q=q}
 G.setQ=(v)=>{qSel=v;try{localStorage.setItem('dp.g3q',v)}catch(e){}qLv=v==='auto'?2:Math.max(0,['low','med','high'].indexOf(v));qCap=2;qT=performance.now();chunkRebuildAll();applyQ()};
 G.qName=()=>qSel==='auto'?'Auto ('+QS[qLv].n+')':QS[qLv].n;G.qSel=()=>qSel;
 G.cc=(on)=>{G.ccs=on?{a:.4}:null;return 0};G.dbg=()=>({ks:ME&&ME.key,yaw:ME?ME.face:null,swing:P.swing,bt:[...chunks.values()].map(c=>c.batch?c.batch.list.length:(c.nob?"n":"-")).join(","),ch:chunks.size,kids:scene.children.length,cam:cam3.position.toArray(),sr:sightR,q:qLv,fog:[scene.fog.near,scene.fog.far],far:cam3.far,hemi:hemi.intensity,exp:R.toneMappingExposure});
-G.hero=()=>ME;G.crowd=()=>CROWD;G.info=()=>({geo:R.info.memory.geometries,tex:R.info.memory.textures,calls:R.info.render.calls,tris:R.info.render.triangles,q:QS[qLv].n});
+G.hero=()=>ME;G.crowd=()=>CROWD;G.mobs=()=>MOBS;G.info=()=>({geo:R.info.memory.geometries,tex:R.info.memory.textures,calls:R.info.render.calls,tris:R.info.render.triangles,q:QS[qLv].n});
 G.lights=()=>({hemi,sun,scene,R,LP});
 G.lineup=(list,x,y)=>{G._lu&&G._lu.forEach(g=>scene.remove(g));G._lu=list.map((o,i)=>{const h=mkHuman(o);h.g.position.set(x+(i%4)*1.7,0,y+Math.floor(i/4)*2.4);h.g.rotation.y=.5;scene.add(h.g);const fa={h};if(o.wid){setWeapon(fa,o.wid,o.wt||0,o.en);G._lf=G._lf||[];G._lf.push(fa)}poseHuman(h,0,false,0,fa.kind||'');return h.g})};
 G.lineupFx=t=>{(G._lf||[]).forEach(a=>weaponFx(a,t))};
