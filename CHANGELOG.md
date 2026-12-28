@@ -1,4 +1,10 @@
 # Changelog
+## 0.6.55 - Hand-painted bots, guards and other players (graphics stage 2)
+- Other online players, bots, guards and goblin guards use the hand-painted look, with the same walk, attack, cast and death motion as your hero.
+- The closest characters (3 on Medium, 6 on High) get cloth capes, weapon trails, glows and shadows; the rest use a light model that animates less often when standing still. At most 10 / 16 / 24 are drawn on Low / Medium / High.
+- New `client3d/crowd.js`; goblin ears and straw hats added to the kit.
+- Fix: a hidden helmet is now sent to other players as no helmet, not as the first helmet.
+- Shopkeepers are inside buildings, which are still drawn in 2D. Mobs are unchanged (stage 3).
 ## 0.6.54 - Hand-painted hero in the game (graphics stage 1)
 - Your own hero now uses the hand-painted MMO look from the lab: creator look, armour (5 looks, coloured by armour), helmet, boots, weapon model and glow (tier, enchant, element).
 - New motion: guard stances, three-swing combos timed to the swing speed (also while running), casting and healing with the free hand, jump, death fall, run, cloth cape.

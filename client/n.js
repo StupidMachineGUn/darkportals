@@ -32,7 +32,7 @@ function netConnect(){if(!NET.on||!NET.tok)return;const w=new WebSocket((locatio
   else if(m.t==='ev'){if(m.k==='zone'&&Math.hypot(m.x-P.x,m.y-P.y)<45){ZONES.push({x:m.x,y:m.y,r:m.r,t0:Date.now()+(m.d||0)*1000,warn:m.w,act:m.a,dm:0,tick:m.tk,seen:new Map(),c:m.c,vis:1})}if(m.k==='proj'&&Math.hypot(m.x-P.x,m.y-P.y)<30)proj.push({x:m.x,y:m.y,vx:m.vx,vy:m.vy,dmg:0,life:m.life,own:'e'})}
   else if(m.t==='shake'){shakeT=3.2;shakeA=3;sfx('boss')}
   else if(m.t==='big')bigMsg(m.m,m.c);
-  else if(m.t==='act'){const o=NET.others.get(m.id);if(o){o.swing=.25;o.dir=m.dir;if(m.k==='bolt'&&SPELLS[+m.sp]){const a=DIR[m.dir];proj.push({x:o.x,y:o.y-.3,vx:a[0]*9,vy:a[1]*9,dmg:0,life:1.1,own:'o',sp:+m.sp,sz:3})}}}
+  else if(m.t==='act'){const o=NET.others.get(m.id);if(o){o.swing=.25;o.dir=m.dir;o.actK=m.k;if(m.k==='bolt'&&SPELLS[+m.sp]){const a=DIR[m.dir];proj.push({x:o.x,y:o.y-.3,vx:a[0]*9,vy:a[1]*9,dmg:0,life:1.1,own:'o',sp:+m.sp,sz:3})}}}
   else if(m.t==='phit'){const o=NET.others.get(m.from)||{remote:1,name:m.fn,x:P.x,y:P.y,hp:1,mhp:1};o.act=true;o.remote=true;if(P&&!P.dead&&!safeAt(P.x,P.y))playerHit(m.d,o)}
   else if(m.t==='pk')netGotKill(m);
   else if(m.t==='gd'){NET.gnd.set(m.g.id,{...m.g,endMs:Date.now()+(m.g.ttl||600000)})}
@@ -52,7 +52,7 @@ setInterval(()=>{const w=NET.ws;if(!w||w.readyState!==1||!P||P.dead&&0)return;co
 $('#chatin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){netSay(e.target.value);e.target.value='';e.target.blur()}});['keyup','keypress'].forEach(t=>$('#chatin').addEventListener(t,e=>e.stopPropagation()));
 function bldId(b){return b?b.x*1000+b.y:0}
 function netBid(){return shopSt?shopSt.bid:P.inside?bldId(houses[P.inside]):0}
-function netLook(){const t=eqTint();return{w:eqId('w')||null,wt:wTier(eqE('w')),tw:t.tw||null,ta:t.ta||null,a:armLv(eqId('a')),h:P.app&&P.app.nh?0:eqTier('h'),b:eqTier('b'),d8:P.d8|0,sx:(P.app&&P.app.sx)|0,hs:P.app&&P.app.hs,hc:P.app&&P.app.hc,sk:P.app&&P.app.sk,br:P.app&&P.app.bd?1:0}}
+function netLook(){const t=eqTint();return{w:eqId('w')||null,wt:wTier(eqE('w')),tw:t.tw||null,ta:t.ta||null,a:armLv(eqId('a')),h:P.app&&P.app.nh?-1:eqTier('h'),b:eqTier('b'),d8:P.d8|0,sx:(P.app&&P.app.sx)|0,hs:P.app&&P.app.hs,hc:P.app&&P.app.hc,sk:P.app&&P.app.sk,br:P.app&&P.app.bd?1:0}}
 function netPingUi(){const e=$('#ping');if(!e)return;if(NET.ping==null){e.style.display='none';return}e.style.display='block';const n=performance.now(),kb=NET.rt?((NET.rx-NET.rb)/1024/((n-NET.rt)/1000)):0;NET.rt=n;NET.rb=NET.rx;e.textContent='ping '+NET.ping+' ms'+(NET.ping>250?' ⚠ LAG':'')+'  srv '+(NET.ld??'?')+'ms  ↓'+kb.toFixed(1)+'KB/s'+(NET.q>16384?'  q'+Math.round(NET.q/1024)+'K':'')+(typeof jailUi==='function'?jailUi():'')+(NET.stale?'  ⚠ SAVE PAUSED – reload':NET.sbad>1?'  ⚠ NOT SAVED (retrying)':NET.sok?'  💾 saved':'')+(NET.sim?'  🌀 '+(PT.open?'open':'closed '+Math.max(0,Math.ceil((PT.reopen-clock)/60))+'m'):'')}
 setInterval(()=>{const w=NET.ws;if(w&&w.readyState===1)w.send(JSON.stringify({t:'ping',c:performance.now()}))},2000);
 const netSend=o=>{const w=NET.ws;if(w&&w.readyState===1)w.send(JSON.stringify(o))};

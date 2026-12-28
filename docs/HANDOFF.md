@@ -3,10 +3,11 @@
 ## Goal
 The style is chosen: **hand-painted MMO**, as in `client3d/lab/painted.js` (page: `dist/model-lab-painted.html`). Bring all in-game 3D graphics to that level. No more style labs unless the owner asks.
 
-## State (v0.6.54)
-- Stage 1 is DONE (awaiting the owner's phone test): own hero = `client3d/hero3d.js` (game adapter: gear/creator -> cfg, actions via `HEV` in client/c.js) on `client3d/painted_kit.js` (shared with the lab). Test bench: `python3 tools/shots/hero.py steps.js out.png` (`herosoak.js` = stress test).
-- For stage 2: `makeHero/stepGameHero` read the globals `P`/`HEV`; give them a state argument. `batchHero` merges a hero to about one skinned mesh per material.
-- World draw calls (about 600-1800 on High in town) are far above the hero's: look at this in stage 4/6.
+## State (v0.6.55)
+- Stages 1 and 2 are DONE (awaiting the owner's phone test). Own hero: `client3d/hero3d.js` (`makeHero`, `stepGameHero(h,state,now)`) on `client3d/painted_kit.js`. Everyone else: `client3d/crowd.js` (looks for bots, guards, online players; near/far detail, one model build per frame, small pool). Debug: `G3.crowd().size()`, `G3.info()`.
+- There are no outdoor townsfolk: the `npcs` array is never filled; shopkeepers are `inNpcs`, drawn by the 2D interiors.
+- `sculpt.js` is no longer used by any character in the world (remove in stage 6 after checking `G3.scLine` and the loading screen).
+- World draw calls (about 600-1800 on High in town) are far above the characters': look at this in stage 4/6.
 
 ## Older state (v0.6.52 code)
 - Game 3D (`client3d/g3.js`) still uses the OLD look: toon materials, players from `sculpt.js` (sculpted bodies, Web Worker, IndexedDB cache), simple mobs.
@@ -39,7 +40,7 @@ The style is chosen: **hand-painted MMO**, as in `client3d/lab/painted.js` (page
 
 ## Stage plan (each one a playable release, owner tests on his phone before the next)
 1. (done in 0.6.54) **Shared kit + own hero.** Move kit and animation into `client3d/painted_kit.js`, imported by both the lab and g3.js. Own hero uses it: creator look, equipped armour tier -> T1..T5 look, weapon kind/tier/enchant glow, stances, attacks timed to the 0.55 s swing, casting, death, run. Drop root motion and the dummy; the game owns position. Merge parts per joint and material to cut draw calls. Add an FPS readout to the 3D options so the owner can report phone speed.
-2. **Other players, NPCs, guards, bots.** Same kit; cloth capes only for near heroes; simple version at distance.
+2. (done in 0.6.55) **Other players, NPCs, guards, bots.** Same kit; cloth capes only for near heroes; simple version at distance.
 3. **Mobs and bosses** by body type, using the `MB` families, with wind-up + strike moves driven by `e.cd`/`e.sw`.
 4. **World:** ground, trees, rocks, houses, lamps, villages.
 5. **Dungeons, hazards, spells, loot, lighting.**

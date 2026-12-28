@@ -161,6 +161,9 @@ export function hero(cfg){const R0=RACE[cfg.race],B=rigBase(R0),o=R0,F=cfg.race=
    if(cfg.mask)add(B.head,new TH.SphereGeometry(hs*1.07,20,10,0,Math.PI*2,Math.PI*.54,Math.PI*.4),pm(cfg.mask,'cloth'),0,hs*1.0,0)}
   if(cfg.helm==='circlet'){add(B.head,new TH.TorusGeometry(hs*1.02,hs*.06,6,20),tr,0,hs*1.45,0).rotation.x=Math.PI/2-.15;add(B.head,new TH.OctahedronGeometry(hs*.16),basic(cfg.pglow||0x60c0ff),0,hs*1.5,hs*1.02)}
   if(cfg.helm==='hornedhelm2'){add(B.head,RB(hs*2.2,hs*1.6,hs*2.2,hs*.45),hm2,0,hs*1.4,0);for(const x of [-1,1]){const c=add(B.head,new TH.ConeGeometry(hs*.25,hs*1.4,8),pm('dgold','metal'),x*hs*1.2,hs*2.0,0);c.rotation.z=-x*.6}}}
+ /* townsfolk bits */
+ if(cfg.hat==='straw'){const m=pm(['#d8b45a','#8a6a22','#f6dc90'],'cloth',{side:TH.DoubleSide});add(B.head,new TH.CylinderGeometry(hs*1.9,hs*2.0,hs*.12,sg(20)),m,0,hs*1.72,0);add(B.head,new TH.CylinderGeometry(hs*.82,hs*1.04,hs*.75,sg(16)),m,0,hs*2.08,0);add(B.head,new TH.CylinderGeometry(hs*1.06,hs*1.07,hs*.18,sg(16)),pm('dleather','leather'),0,hs*1.84,0)}
+ if(cfg.ears)for(const x of [-1,1]){const e=add(B.head,new TH.ConeGeometry(hs*.34,hs*2.1,5),skin,x*hs*1.75,hs*1.3,-hs*.08);e.rotation.z=-x*1.25}
  /* shoulders */
  const pk=cfg.pauld;for(const s of ['r','l']){const sx=s==='r'?-1:1,UA=B[s+'U'],U=B[s+'P']=J(B.tor,sx*o.shX,o.shY,0);add(UA,new TH.SphereGeometry(.105,14,10),armM,0,0,0);
   if(pk){const pmM=pm(pk.c||'steel',pk.k||'metal',{glow:cfg.pglow}),r=pk.r||.22;const p=add(U,pauldronG(r),pmM,sx*.05,.05,0);p.scale.set(1.15,.85,1.05);p.rotation.z=sx*.25;
