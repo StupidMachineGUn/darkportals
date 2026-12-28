@@ -13,9 +13,12 @@ const WEAP={sword0:['sword','rusty'],sword1:['sword','copper'],sword2:['sword','
  staff:['staff',null,0xffb040,'wood'],staff1:['staff',null,0xffb040,'wood'],staff2:['staff',null,0xff6a2a,['#7a2a1a','#2a0a06','#c8603a']],staff3:['staff',null,0xc060ff,['#2a3a8a','#0c1038','#7a90e0']],staff4:['staff',null,0x70c8ff,['#a8d0e8','#4a7090','#ffffff']],staff5:['staff',null,0x9040ff,['#2c2036','#0a0610','#6a5080']],staff6:['staff',null,0xffe070,'celest'],
  anc_staff:['staff',null,0xb070ff,'ancient'],anc_axe:['axe2','ancient',0xff7030],anc_spear:['spear','ancient',0xb070ff]};
 const TIERGLOW=[0,0,0x8ab8ff,0xffd870,0xe8a8ff];
+/* how strong a weapon is, 0..6; rarity and enchantment (wt) add on top. Drives how much it glows. */
+const POWER={sword0:0,sword1:0,axe1:.5,sword2:.5,staff:1,staff1:1,dagger1:1,mace1:1,spear1:1,sword3:1.5,staff2:2,axe2:2,great1:2,staff3:3,sword4:3,staff4:3.5,sword5:3.5,sword6:4,axe3:4,staff5:4.5,sword7:5,staff6:5,anc_staff:6,anc_axe:6,anc_spear:6};
 const FX={0xff6a2a:'fire',0x70c8ff:'frost',0x80e050:'venom'};
 function weaponOf(lk){if(!lk.weap)return null;const d=WEAP[lk.weap]||[/^staff/.test(lk.weap)?'staff':'sword','steel'];
- const glow=lk.ec||TIERGLOW[lk.wt]||d[2]||0;return {kind:d[0],blade:d[1]||'steel',wood:d[3],glow,fx:lk.ec?'ench':FX[d[2]]||(d[0]==='staff'?'arc':lk.wt>=3?'ench':null)}}
+ const anc=/^anc_/.test(lk.weap),pw=Math.min(8,(POWER[lk.weap]??1)+(lk.wt|0)*.8),own=anc||d[0]==='staff';
+ const glow=lk.ec||(own&&d[2])||TIERGLOW[lk.wt]||d[2]||(pw>=1?0xbcd4ff:0);return {kind:d[0],blade:d[1]||'steel',wood:d[3],glow,pw,anc,fx:lk.ec?'ench':FX[d[2]]||(d[0]==='staff'?'arc':lk.wt>=3||anc?'ench':null)}}
 function cfgOf(lk){if(lk.cfg)return {c:JSON.parse(JSON.stringify(lk.cfg)),w:weaponOf(lk)};const a=lk.arm,female=lk.sx===1,w=weaponOf(lk);
  const tier=a<=0?1:a===1?2:a<=3?3:a<=6?4:5,metal=METAL[a]||'steel',tint=lk.tint?shades(lk.tint,.3,.45):null,cloth=tint||['white','red','blue','blue','green','red','blue','black','white'][Math.max(0,a)];
  const c={race:female?'humanF':'human',skin:'own',skinC:shades(lk.sk,.62,.45),hair:shades(lk.hc,.45,.3),hstyle:HAIR_STYLE[lk.hs]||'short',beard:!female&&lk.bd?shades(lk.hc,.45,.3):null,
@@ -28,7 +31,7 @@ function cfgOf(lk){if(lk.cfg)return {c:JSON.parse(JSON.stringify(lk.cfg)),w:weap
  if(a===6)c.pglow=0x60a0ff;if(a===7)c.pglow=0xff5020;if(a===8){c.pglow=0xffe080;c.aura=0xffe8a0;c.pauld.gem=0xfff0b0;delete c.tabard}
  if(lk.boots>=2){c.greaves=BOOT[lk.boots]}else if(lk.boots>=0)c.boots=[BOOT[lk.boots],'leather'];
  const h=lk.helm;if(h>=0){c.helm=h<2?'cap':h<4?'open':h===6?'horned':'full';c.helmC=BOOT[h];if(h>=7){c.plume=h===7?'red':'white';c.eyeGlow=h===7?0xff7030:0xffe080}}
- if(w){c.weapon=w.kind;c.wopt={blade:w.blade,glow:w.glow||undefined,guard:{sword0:'rusty',sword1:'copper',sword2:'iron',sword3:'steel',axe1:'iron',mace1:'iron',dagger1:'iron',spear1:'iron'}[lk.weap]||'gold',wood:w.wood,gem:'red'}}
+ if(w){c.weapon=w.kind;c.wopt={blade:w.blade,glow:w.glow||undefined,guard:{sword0:'rusty',sword1:'copper',sword2:'iron',sword3:'steel',axe1:'iron',mace1:'iron',dagger1:'iron',spear1:'iron'}[lk.weap]||'gold',wood:w.wood,pw:w.pw,anc:w.anc,gem:'red'}}
  else c.weapon='none';
  c.moves=movesOf(w);
  return {c,w}}
@@ -39,7 +42,7 @@ export function heroLook(lite){const ap=(P&&P.app)||{},w=eqE('w'),a=eqId('a'),db
   weap:eqId('w')||null,wt:wTier(w),ec:w&&w.ench?encOf(w.ench):0,tint:!a||!db?null:db===9?'#ffe9a0':TINTS[db],lite:lite?1:0}}
 const ENC={atk:0xff4a3a,def:0x4a8aff,mag:0xc060ff,hp:0x44e068,mp:0x40c8ff,crit:0xffd040,spd:0xeeeeff};
 const encOf=e=>ENC[typeof e==='string'?e:(e.k||e.t||e.type||e.s)]||0xffd060;
-export function makeHero(scene,lk){KIT.lite=!!lk.lite;const {c,w}=cfgOf(lk);if(w){c.weapon=w.kind;c.wopt=c.wopt||{blade:w.blade,glow:w.glow||undefined,guard:'iron',gem:'red'};c.moves=c.moves||movesOf(w)}const B=hero(c);
+export function makeHero(scene,lk){KIT.lite=!!lk.lite;const {c,w}=cfgOf(lk);if(w){c.weapon=w.kind;c.wopt=c.wopt||{blade:w.blade,glow:w.glow||undefined,pw:w.pw,anc:w.anc,guard:'iron',gem:'red'};c.moves=c.moves||movesOf(w)}const B=hero(c);
  const sc=SCALE*(lk.sc||1),space=new TH.Group();space.scale.setScalar(sc);scene.add(space);space.add(B.root);
  B.root.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});batchHero(B,space);
  const h={B,space,scene,lk,sc,key:JSON.stringify(lk),x:0,z:0,face:0,spd:0,turn:0,acc:0,ph:0,tt:0,hop:.35,seed:0,act:null,q:null,combo:0,comboT:0,seen:null,aura:[]};
@@ -101,5 +104,5 @@ export function stepGameHero(h,S,now){const dt=Math.min(.1,Math.max(0,(now-(h.la
  if(h.trail)stepTrail(h,dt);
  /* spell light in the casting hand */
  if(h.orb){const on=h.orbT!=null&&h.dead==null;if(on){h.orbT+=dt;const k=h.orbT/h.orbLen;if(k>=1)h.orbT=null;h.B.lH.updateWorldMatrix(true,false);h.orb.position.set(0,-.1,0).applyMatrix4(h.B.lH.matrixWorld);h.space.worldToLocal(h.orb.position);h.orb.material.opacity=Math.sin(Math.min(1,k)*Math.PI)}h.orb.visible=on&&h.B.moves!=='staff'}
- h.B.pulse.forEach((s,j)=>{if(s.isSprite){const q=1+.15*Math.sin(h.tt*5+j);s.scale.setScalar((s.userData.s0||(s.userData.s0=s.scale.x))*q)}});
+ h.B.pulse.forEach((s,j)=>{const o=s.userData.orbit;if(o){const a=o.a+h.tt*o.sp;s.position.set(Math.cos(a)*o.r,Math.sin(a)*o.r,o.z+Math.sin(a*1.7+o.a)*o.dz)}if(s.isSprite){const q=1+.15*Math.sin(h.tt*5+j);s.scale.setScalar((s.userData.s0||(s.userData.s0=s.scale.x))*q)}});
  h.aura.forEach((s,i)=>{const k=(h.tt*.45+i/h.aura.length)%1,a=i*2.4+h.tt*.6;s.position.set(h.x+Math.cos(a)*.55,.1+k*1.7,h.z+Math.sin(a)*.55);s.material.opacity=Math.sin(k*Math.PI)*.8})}

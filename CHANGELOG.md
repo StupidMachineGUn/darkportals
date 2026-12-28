@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.59
+- Weapon glow grows with level, rarity and enchantment: plain low gear stays dull; strong ones get halos, light along the blade and circling sparks.
+- Staff orbs grow and brighten with level.
+- Ancient staff, axe and spear are oversized and blaze (also a glow on Low quality). 3D only.
+
 ## v0.6.58
 - Hit sound: a small cling and a cute "haa / huu / hoo" (lower voice for big monsters).
 - A funny raspberry when you die, or a nearby player or bot does.

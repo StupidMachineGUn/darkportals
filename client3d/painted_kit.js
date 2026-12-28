@@ -88,9 +88,13 @@ const shell=(rs,a,b,k,add0=0)=>{const q=rs.filter(r=>r[0]>=a&&r[0]<=b).map(r=>[r
 export function glowSprite(col,s){const sp=new TH.Sprite(new TH.SpriteMaterial({map:GLT,color:col,transparent:true,blending:TH.AdditiveBlending,depthWrite:false}));sp.scale.set(s,s,1);return sp}
 const GLT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new TH.CanvasTexture(c)})();
 const edgeUp=g=>{g.rotateX(Math.PI/2);g.rotateZ(Math.PI/2);return g};
-function weapon(B,kind,o={}){const glow=o.glow,bl=pm(o.blade||'steel','metal',{glow:glow,self:.3}),gd=pm(o.guard||'gold','metal'),gr=pm('dleather','leather'),pulse=[];
+function weapon(B,kind,o={}){const glow=o.glow,pw=o.pw!=null?o.pw:2,k=Math.min(1,pw/6),bl=pm(o.blade||'steel','metal',{glow:glow,self:+(.2+.09*Math.round(pw)).toFixed(2)}),gd=pm(o.guard||'gold','metal'),gr=pm('dleather','leather'),pulse=[];
  const W=J(B.rH,0,-.07,0);let tip=[0,0,1],base=[0,0,.2];
- const gl=(p,s)=>{if(!glow||KIT.lite)return;const sp=glowSprite(glow,s*.5);sp.position.set(...p);W.add(sp);pulse.push(sp)};
+ /* a soft halo; stronger weapons get a bigger, brighter one */
+ const halo=(to,p,s,op)=>{const sp=glowSprite(glow||0x60c0ff,s);sp.material.opacity=Math.min(1,op);sp.position.set(...p);to.add(sp);pulse.push(sp);return sp};
+ const gl=(p,s)=>{if(!glow||(KIT.lite&&!o.anc))return;halo(W,p,s*(.22+.13*pw),.28+.12*pw)};
+ /* sparks circling the head of the very best ones */
+ const motes=(to,z,r,dz)=>{if(!glow||KIT.lite||pw<4.5)return;const n=pw>=6?9:4;for(let i=0;i<n;i++)halo(to,[0,0,z],pw>=6?.17:.11,1).userData.orbit={a:i/n*6.283,sp:1.6+(i%3)*.5,r:r*(.8+(i%3)*.25),z:z+(i%2?.12:-.08),dz}};
  if(kind==='sword'){add(W,new TH.CylinderGeometry(.035,.035,.24,8),gr,0,0,0).rotation.x=Math.PI/2;add(W,RB(.09,.4,.08,.03),gd,0,0,.14);add(W,new TH.SphereGeometry(.06,8,6),gd,0,0,-.14);
   add(W,edgeUp(tp(.13,.9,.04,.7,1)),bl,0,0,.64);add(W,edgeUp(new TH.ConeGeometry(.065,.18,4)).scale(1,1,1),bl,0,0,1.17).scale.set(.35,1,1);tip=[0,0,1.2];gl([0,0,.7],.9)}
  if(kind==='great'){add(W,new TH.CylinderGeometry(.04,.04,.46,8),gr,0,0,-.08).rotation.x=Math.PI/2;add(W,RB(.12,.6,.1,.04),gd,0,0,.18);for(const x of [-1,1])add(W,new TH.SphereGeometry(.07,8,6),gd,0,x*.32,.18);
@@ -106,13 +110,20 @@ function weapon(B,kind,o={}){const glow=o.glow,bl=pm(o.blade||'steel','metal',{g
  if(kind==='spear'){add(W,new TH.CylinderGeometry(.033,.037,2.0,8),pm(o.wood||'wood','wood'),0,0,.25).rotation.x=Math.PI/2;add(W,new TH.CylinderGeometry(.055,.055,.14,8),gd,0,0,1.24).rotation.x=Math.PI/2;add(W,edgeUp(tp(.16,.34,.04,.9,.4)),bl,0,0,1.47);add(W,edgeUp(new TH.ConeGeometry(.083,.26,4)),bl,0,0,1.76).scale.set(.35,1,1);tip=[0,0,1.88];base=[0,0,1.2];gl([0,0,1.55],.9)}
  if(kind==='staff'){add(W,new TH.CylinderGeometry(.034,.044,2.25,10),pm(o.wood||'wood','wood'),0,0,.0).rotation.x=Math.PI/2;const hd=J(W,0,0,1.15);
   for(let i=0;i<4;i++){const a=i/4*6.28,c=add(hd,new TH.ConeGeometry(.04,.28,5),gd,Math.cos(a)*.08,Math.sin(a)*.08,.08);c.rotation.set(Math.PI/2-Math.sin(a)*.5,0,0);c.rotation.y=Math.cos(a)*.5}
-  const orb=add(hd,new TH.IcosahedronGeometry(.11,1),new TH.MeshBasicMaterial({color:glow||0x60c0ff}),0,0,.16);pulse.push(orb);if(!KIT.lite){const sp=glowSprite(glow||0x60c0ff,.8);sp.position.set(0,0,.16);hd.add(sp);pulse.push(sp)}tip=[0,0,1.33];base=[0,0,1.1]}
+  const orb=add(hd,new TH.IcosahedronGeometry(.075+.014*Math.min(6,pw),1),new TH.MeshBasicMaterial({color:glow||0x60c0ff}),0,0,.16);pulse.push(orb);if(!KIT.lite||o.anc){halo(hd,[0,0,.16],.3+.19*pw,.35+.11*pw);if(pw>=3)halo(hd,[0,0,.16],.14+.04*pw,.85);if(pw>=5)halo(hd,[0,0,.16],.28*pw-.55,.24)}motes(hd,.16,.34,.1);if(o.anc)hd.scale.setScalar(1.3);tip=[0,0,1.33];base=[0,0,1.1]}
  if(kind==='bow'){const bw=J(B.lH,0,-.07,0),Rb=.82,arc=Math.PI*.6,ch=Rb*Math.sin(arc/2),sy=Rb*(1-Math.cos(arc/2));const g=new TH.TorusGeometry(Rb,.035,6,24,arc);g.rotateZ(-Math.PI/2-arc/2);g.rotateY(Math.PI/2);g.translate(0,Rb,0);const a=new TH.Mesh(g,pm(o.wood||'wood','wood'));a.castShadow=true;bw.add(a);
   for(const s2 of [-1,1]){const c=add(bw,new TH.ConeGeometry(.04,.2,5),gd,0,sy,s2*ch);c.rotation.x=s2*Math.PI/2}const sg=new TH.BufferGeometry();sg.setAttribute('position',new TH.Float32BufferAttribute([0,sy,ch,0,sy,0,0,sy,-ch],3));const sl=new TH.Line(sg,new TH.LineBasicMaterial({color:0xf4f0e0}));sl.frustumCulled=false;bw.add(sl);const ar=J(bw,0,sy,0);ar.userData.noMerge=1;add(ar,new TH.CylinderGeometry(.012,.012,.78,5),pm(o.wood||'wood','wood'),0,-.39,0);add(ar,new TH.ConeGeometry(.03,.1,5),pm('steel','metal'),0,-.82,0).rotation.x=Math.PI;for(const q of [0,1])add(ar,new TH.BoxGeometry(.004,.1,.05),pm('red','cloth'),0,-.07,0).rotation.y=q*Math.PI/2;ar.visible=false;B.str={g:sg,sy,ar};
   add(bw,new TH.CylinderGeometry(.045,.045,.18,8),gr,0,0,0).rotation.x=Math.PI/2;if(glow){const sp=glowSprite(glow,.5);bw.add(sp);pulse.push(sp)}B.bow=bw;tip=[0,0,.5];base=[0,0,.1]}
  if(kind==='daggers'){for(const H of [B.rH,B.lH]){const w2=H===B.rH?W:J(H,0,-.07,0);add(w2,new TH.CylinderGeometry(.03,.03,.16,8),gr,0,0,0).rotation.x=Math.PI/2;add(w2,RB(.05,.2,.06,.02),gd,0,0,.09);add(w2,edgeUp(tp(.08,.46,.03,.4,1)),bl,0,0,.34);if(glow){const sp=glowSprite(glow,.5);sp.position.set(0,0,.35);w2.add(sp);pulse.push(sp)}}tip=[0,0,.58]}
  if(o.shield){const sh=J(B.lL,-.0,-.18,0);const g=lathe([[.001,.06],[.3,.04],[.36,0],[.34,-.02],[.001,-.01]],16);const m=add(sh,g,pm(o.shield,'metal'),0,0,0);m.rotation.z=Math.PI/2;m.rotation.y=0;m.position.x=.08;
   const boss=add(sh,new TH.SphereGeometry(.09,10,8),gd,.14,0,0);const rim2=add(sh,new TH.TorusGeometry(.35,.03,6,24),gd,.07,0,0);rim2.rotation.y=Math.PI/2;if(o.emblem){const e=add(sh,new TH.OctahedronGeometry(.12),pm(o.emblem,'metal',{glow:glow}),.13,.12,0);e.scale.set(.4,1,.6)}}
+  /* rare blades: light runs the whole length, then a wide aura and sparks */
+ if(kind!=='staff'&&kind!=='bow'&&glow&&!KIT.lite||o.anc&&kind!=='staff'){const at=t=>[0,0,base[2]+(tip[2]-base[2])*t],hy=kind==='axe2'?.22:0;
+  if(pw>=3)for(const t of [.35,.7,1])halo(W,at(t),.16+.06*pw,.2+.08*pw);
+  if(pw>=5){halo(W,at(.6),.3*pw-.6,.26);if(hy)for(const s of [-1,1])halo(W,[0,s*hy,.95],.55,.85)}
+  motes(W,at(.7)[2],hy?.5:.24,.22)}
+ /* the ancient weapons are oversized */
+ if(o.anc){if(kind==='staff')W.scale.set(1.45,1.45,1.12);else W.scale.set(1.6,1.6,kind==='spear'?1.25:1.5)}
  B.w=W;B.tip=tip;B.base=base;B.pulse=pulse;B.wk=kind;return W}
 /* ---------- hero builder ---------- */
 /* ---------- hero builder ---------- */
