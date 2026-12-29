@@ -102,6 +102,7 @@ function tap(e){if(panelKind){closePanel();return}if(P.dead)return;
  for(const a of [...bots,...guards,...npcs]){if(a.dead)continue;if(Math.hypot(AX(a)-wx,AY(a)-.4-wy)<.8){
   if(stance||isCrim(a)){P.chase=a;goal=null;stopAct();P.path=null;if(!isCrim(a))toast('⚔ Attacking '+nm(a)+' makes you a criminal','#fa4');return}
   if(a.npc)break;if(a.guard||a.isBot===undefined&&0)npcQuip(nm(a),a);return toast(nm(a)+(a.xp&&titleOf(a.xp)?' the '+titleOf(a.xp):'')+(flagOf(a)?' · '+flagOf(a).toUpperCase():' · innocent')+(a.guard?' · protects the realm':''),FCOL[flagOf(a)]||'#9fe3ff')}}
+ for(const a of netRem())if((stance||isCrim(a))&&Math.hypot(a.x-wx,a.y-.4-wy)<.95){P.chase=a;goal=null;stopAct();P.path=null;if(!isCrim(a))toast('⚔ Attacking '+nm(a)+' makes you a criminal','#fa4');return}
  for(const en of E)if(!en.dead&&Math.hypot(en.x-wx,en.y-(en.t==='wyrm'?1:.4)-wy)<(en.t==='wyrm'?1.6:.85)){P.chase=en;goal=null;stopAct();P.path=null;return}
  for(const b of buildings)if(wx>=b.x-.3&&wx<b.x+b.w+.3&&wy>=b.y-1&&wy<b.y+b.h+.5)return go({kind:'bld',ref:b,x:b.dx,y:b.dy},b.dx,b.dy);
  for(const n of npcs)if(!n.dead&&Math.abs(n.x+.5-wx)<.7&&Math.abs(n.y+.2-wy)<1)return go({kind:'npc',ref:n,x:n.x,y:n.y},n.x,n.y);

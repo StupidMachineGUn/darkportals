@@ -341,7 +341,7 @@ export function animHero(h,dt){const B=h.B,o=B.o,sty=B.moves,G=ST[sty];h.tt+=dt;
  /* live pose: guard stance + run cycle + breathing */
  const moving=h.spd>.25&&!(h.dead>=0),mv=h.dead>=0?0:Math.min(1,h.spd/1.4),run=Math.max(0,Math.min(1,(h.spd-2.3)/2.4)),stride=lerp(1.12,2.15,run)*leg/.78;if(h.spd>.04)h.ph=(h.ph+dt*h.spd*(h.back?-1:1)/stride+1)%1;
  const f2=h.ph*Math.PI*2,sp=Math.sin(f2),br=Math.sin(h.tt*1.9),sh=Math.sin(h.tt*.55)*(1-mv),off=(e,dx,dy,dz)=>e&&{p:[e.p[0]+dx,e.p[1]+dy,e.p[2]+dz],q:e.q};
- const L=Object.assign({},G,{tor:[G.tor[0]*(1-mv*.5)+.05*mv+run*.26+br*.012+h.acc*.012,G.tor[1]*(1-mv)-sp*(.13+run*.1)*mv+sh*.04,G.tor[2]-Math.max(-.22,Math.min(.22,h.turn*.045))-sh*.025],
+ const L=Object.assign({},G,{tor:[G.tor[0]*(1-mv*.5)+.05*mv+run*.26+br*.012+h.acc*.012,G.tor[1]*(1-mv)-sp*(.13+run*.1)*mv+sh*.04,G.tor[2]-Math.max(-.06,Math.min(.06,h.turn*.013))-sh*.025],
   crouch:G.crouch*(1-mv*.6)+run*.14+(1-mv)*(.02+br*.012),
   w:G.w&&off(G.w,(sty==='two'?0:-.03)*mv,br*.008+Math.abs(sp)*.025*mv-(sty==='two'?.04:.06)*run,(sty==='two'?.0:-sp*.09-.05*run)*mv),
   l:G.l&&off(G.l,0,br*.008+Math.abs(sp)*.02*mv,sp*.08*mv),

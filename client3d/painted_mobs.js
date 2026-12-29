@@ -109,7 +109,7 @@ function insect(o){const root=new TH.Group(),f=P(o.c1,'metal'),d=P(o.c2,'leather
  const legs=[];for(let i=0;i<6;i++){const s=i%2?1:-1,k=i>>1,l=J(b,s*.18,-.02,.16-k*.2);rod(l,[0,0,0],[s*.28,.12,(1-k)*.08],.035,.028,d);rod(l,[s*.28,.12,(1-k)*.08],[s*.46,-.28,(1-k)*.16],.028,.01,d);legs.push({l,s,k})}
  return {root,pose:(t,mv,e,w,s)=>{for(const g of legs)g.l.rotation.y=mv?sn(t*15+g.k*2.1+(g.s>0?Math.PI:0))*.4:0;b.rotation.x=-w*.4+s*.3;b.position.z=s*.3;h.rotation.x=w*.2-s*.2;for(const k of jaws)k.j.rotation.y=k.x*(w*.7-s*.35+sn(t*5)*.06)}}}
 /* ---------- birds ---------- */
-function bird(o){const root=new TH.Group(),f=P(o.c1,'fur'),d=P(o.c2,'fur'),yk=P(o.beak||'#e8a828','leather'),b=J(root,0,.45,0),gl=o.tail&&o.fly;
+export function bird(o){const root=new TH.Group(),f=P(o.c1,'fur'),d=P(o.c2,'fur'),yk=P(o.beak||'#e8a828','leather'),b=J(root,0,.45,0),gl=o.tail&&o.fly;
  ball(b,.27,f,0,0,0,.95,.92,1.25);ball(b,.18,d,0,.06,-.16,1,.7,1.2);const nk=J(b,0,.16,.2);ball(nk,.13,f,0,.07,.04,.9,1.3,.9);const h=J(nk,0,.22,.1);ball(h,.15,f);
  cone(h,.065,.22,yk,0,-.02,.2,1.57,0,0,5);const jaw=J(h,0,-.06,.1);cone(jaw,.035,.13,yk,0,-.01,.07,1.57,0,0,4);eyes(h,o.eye||0x101010,.075,.04,.12,.028);
  if(o.comb){const r=P('#d02828');for(let i=0;i<3;i++)ball(h,.055,r,0,.16-i*.012,.07-i*.07,.6,1.1,1);ball(h,.04,r,0,-.13,.1,.7,1.4,.7)}

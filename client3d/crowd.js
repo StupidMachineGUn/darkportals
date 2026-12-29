@@ -34,9 +34,10 @@ export function makeCrowd(scene){const REC=new Map(),POOL=[];let frame=0;
  function update(list,now,qLv,fx){frame++;list.sort((a,b)=>a.d2-b.d2);let drawn=0,build=null,rank=0;
   for(const e of list){if(drawn>=MAX[qLv])break;let r=REC.get(e.o);
    if(e.dead&&(!r||!r.h||r.h.dead>2.5))continue;
-   drawn++;if(!r)REC.set(e.o,r={h:null,n:0,ev:null,sw:e.sw,near:false,sig:null});r.seen=frame;
+   drawn++;if(!r)REC.set(e.o,r={jn:e.jn,h:null,n:0,ev:null,sw:e.sw,near:false,sig:null});r.seen=frame;
    r.near=rank<NEAR[qLv]&&e.d2<(r.near?110:70);rank++;
-   if(e.sw>r.sw+.04){r.n++;r.ev=e.cast?{k:'cast',dur:.55,c:'#8cf'}:{k:'atk',dur:.55};if(e.aim){r.ev.x=e.aim[0];r.ev.y=e.aim[1]}}r.sw=e.sw;
+   if(e.sw>r.sw+.04){r.n++;r.ev=e.cast?{k:'cast',dur:.55,c:e.cc||'#8cf'}:{k:'atk',dur:.55};if(e.aim){r.ev.x=e.aim[0];r.ev.y=e.aim[1]}}r.sw=e.sw;
+   if(e.jn!==r.jn){r.jn=e.jn;r.n++;r.ev={k:'jump',dur:.55}}
    const sig=(r.near?'N':'F')+e.sig;
    if(r.sig!==sig){const pri=r.h?1:0;if(!build||pri<build.pri)build={e,r,sig,pri}}}
   /* building a model costs some milliseconds: one per frame */

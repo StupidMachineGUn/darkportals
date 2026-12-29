@@ -140,9 +140,9 @@ function spoils(A,V){const vg=V===P?P.gold:(V.gold||0),g=Math.floor(vg*.1);if(V=
  else if(V===P)sys(`💀 ${A.name} took ${g}g and 10% of your skills!`,'#f66')}
 function setFlag(a,f,dur){const cur=flagOf(a);if(cur&&FL[cur]>FL[f])return;if(cur===f){a.fT=Math.max(a.fT,clock+dur);return}a.flag=f;a.fT=clock+dur;
  if(a===P){sys({orange:'🟠 You are now a CRIMINAL (orange) for 60s.',red:'🔴 You are now a MURDERER (red) until you die or are killed! Guards will hunt you.',blue:'🔵 You are flagged lawful (blue) for attacking a murderer.'}[f],FCOL[f])}}
-function actorHit(A,V,dmg){if(V.dead||V===A||(V===P&&(P.dead||P.inside||shopSt)))return;const vf=flagOf(V);
+function actorHit(A,V,dmg,sp){if(V.dead||V===A||(V===P&&(P.dead||P.inside||shopSt)))return;const vf=flagOf(V);
  if(!A.guard){if(vf==='red')setFlag(A,'blue',90);else if(vf!=='orange')setFlag(A,'orange',60)}
- if(V.remote){if(V.hp<=0)return;if(safeAt(P.x,P.y)||safeAt(V.x,V.y)){netPvp(V,dmg);return}netPvp(V,dmg);fl(V.x,V.y-.8,dmg,'#fff');return}
+ if(V.remote){if(V.hp>0)netPvp(V,dmg,sp);return}
  if((V.isBot||V.npc)&&A!==V){V.target=A;V.tT=clock+15}if(V.guard){V.fightWho=A;V.fightT=clock+20}
  if(V===P)return playerHit(dmg,A);
  V.hp-=dmg;V.flash=.15;if(A!==P)fl(AX(V),AY(V)-.8,'-'+dmg,'#f88');if(V.hp<=0)killActor(A,V)}
@@ -290,9 +290,12 @@ function hev(k,dur,x,y,c){HEV.c=c;HEV.n++;HEV.k=k;HEV.dur=dur;HEV.x=x==null?null
 function meleeCd(){return .55/(1+Math.min(.6,G().aspd/100))}
 function playerAttack(){if(P.dead||P.cd>0)return;if(inFireZone(P.x,P.y)){P.chase=null;P.cd=.4;toast('🔥 Peace by the campfire: no fighting while the wood burns','#ffb84a');return}let t=null;
  if(P.chase&&!P.chase.dead&&Math.hypot(AX(P.chase)-P.x,AY(P.chase)-P.y)<1.9)t=P.chase;
- if(!t)t=nearestEnemy(1.7);
+ if(!t){t=nearestEnemy(1.7);
+  /* a criminal in reach goes before animals and anything farther away; innocents only with PvP on and nothing else near */
+  let a=null,bd=1.7;for(const q of actorsList()){if(q.dead||!(isCrim(q)||(stance&&!t)))continue;const d=Math.hypot(AX(q)-P.x,AY(q)-P.y);if(d<bd){bd=d;a=q}}
+  if(a&&(!t||(ESPEC[t.t]&&ESPEC[t.t].pass)||safeAt(P.x,P.y)||bd<=Math.hypot(t.x-P.x,t.y-P.y)))t=a}
  if(t&&ESPEC[t.t]&&!ESPEC[t.t].pass&&safeAt(P.x,P.y)){P.chase=null;wardMsg();return}
- if(!t){let bd=1.7;for(const a of actorsList()){if(a.dead||(!stance&&!isCrim(a)))continue;const d=Math.hypot(AX(a)-P.x,AY(a)-P.y);if(d<bd){bd=d;t=a}}}
+
  if(t&&!ESPEC[t.t]&&(inFireZone(P.x,P.y)||inFireZone(AX(t),AY(t)))){P.chase=null;toast('🔥 No fighting by the fire','#ffb84a');return}
  stopAct();
  if(!t){P.cd=meleeCd();P.swing=.25;hev('atk',P.cd);netAct('swing');sfx('miss');return}
@@ -323,18 +326,23 @@ function spellHit0(p,e0){const sp=SPELLS[p.sp],col=spCol(sp),hit=new Set([e0]);i
  if(sp.aoe)spellAoe(p,hit);
  if(sp.chain){let from=e0;for(let k=0;k<sp.chain;k++){let best=null,bd=5.5;for(const e of E){if(e.dead||hit.has(e))continue;const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e}}if(!best)break;
   fxs.push({k:'line',x:from.x,y:from.y-.4,x2:best.x,y2:best.y-.4,life:.3,max:.3,c:col});const d2=Math.round(p.dmg*.7);hurtEnemy(best,d2);fl(best.x,best.y-.7,d2,col);applyFx(best,sp,d2);hit.add(best);gainXp('magic',2);from=best}}}
-function castBolt(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(safeAt(P.x,P.y))return wardMsg();if(inFireZone(P.x,P.y))return toast('🔥 Peace by the campfire: no attack magic while the wood burns','#ffb84a');const tier=spellTier(),sp=SPELLS[tier],cost=4+tier*2;if(P.dead||CD.bolt>0)return;if(tier===10&&!P.dev&&chkCd>0)return toast('🐔 Curse recharging: '+Math.ceil(chkCd)+'s','#6af');if(P.mp<cost)return toast('Not enough mana','#6af');const t=nearestEnemy(8+tier*.3);let a=DIR[P.dir],vx=a[0],vy=a[1];
- if(t){const d=Math.hypot(t.x-P.x,t.y-P.y);vx=(t.x-P.x)/d;vy=(t.y-P.y)/d;P.dir=Math.abs(vx)>Math.abs(vy)?(vx>0?2:1):(vy>0?0:3)}
- if(!P.dev&&lv('magic')<spReq(tier))return toast(sp.n+' needs Magic '+spReq(tier),'#6af');if(fizzle(spReq(tier))){P.mp-=Math.ceil(cost/2);CDM.bolt=.7;CD.bolt=.7;return}if(tier===10)chkCd=120;P.mp-=cost;CDM.bolt=(.9+tier*.04)/(1+Math.min(.5,lv('magic')*.005)+Math.min(.6,G().cast/100));CD.bolt=CDM.bolt;P.swing=.25;hev('cast',CDM.bolt,t?AX(t):null,t?AY(t):null,sp.c);netAct('bolt',tier);if(typeof spImpact==='function')spImpact(tier,P.x,P.y-.3,.35);proj.push({x:P.x,y:P.y-.3,vx:vx*(sp.spd||9),vy:vy*(sp.spd||9),dmg:Math.round((3+lv('magic')*.9+(W_().mag||0))*rnd(.9,1.15)*(sp.dm||1)),life:1.1*9/(sp.spd||9)+.1,own:'p',sp:tier,sz:3+tier*.5});if(t)gainXp('magic',2+tier);sfx('bolt')}
+/* who a spell goes for: the one being chased, else the nearest criminal (anyone with PvP on), else the nearest monster */
+function spellTarget(r){const near=a=>Math.hypot(AX(a)-P.x,AY(a)-P.y),c=P.chase;if(c&&!c.dead&&near(c)<r)return c;const m=nearestEnemy(r);let b=null,bd=r;
+ for(const a of [...bots,...netRem()]){if(a.dead||!(isCrim(a)||stance))continue;const d=near(a);if(d<bd){bd=d;b=a}}return b&&(!m||bd<=near(m)||(ESPEC[m.t]&&ESPEC[m.t].pass))?b:m}
+function spellActor(p){for(const a of [...bots,...netRem(),...guards,...npcs]){if(a.dead||!(a===p.tg||isCrim(a)||(stance&&!a.guard&&!a.npc)))continue;if(Math.hypot(AX(a)-p.x,AY(a)-.3-p.y)<.75&&(flagOf(a)==='red'||!safeAt(AX(a),AY(a)))&&!inFireZone(AX(a),AY(a)))return a}return null}
+function spellHitActor(p,a){const sp=SPELLS[p.sp],col=spCol(sp),d=Math.max(1,Math.round(p.dmg*.6));spImpact(p.sp,p.x,p.y,sp.aoe?1.2:.8);burst(p.x,p.y,col,10);actorHit(P,a,d,1);fl(AX(a),AY(a)-.7,d,col);sfx('hit',430);if(isCrim(a))gainXp('magic',2)}
+function castBolt(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(safeAt(P.x,P.y)){const q=spellTarget(8+spellTier()*.3);if(!q||ESPEC[q.t]||flagOf(q)!=='red')return wardMsg()}if(inFireZone(P.x,P.y))return toast('🔥 Peace by the campfire: no attack magic while the wood burns','#ffb84a');const tier=spellTier(),sp=SPELLS[tier],cost=4+tier*2;if(P.dead||CD.bolt>0)return;if(tier===10&&!P.dev&&chkCd>0)return toast('🐔 Curse recharging: '+Math.ceil(chkCd)+'s','#6af');if(P.mp<cost)return toast('Not enough mana','#6af');const t=spellTarget(8+tier*.3);let a=DIR[P.dir],vx=a[0],vy=a[1];
+ if(t){const d=Math.hypot(AX(t)-P.x,AY(t)-P.y)||1;vx=(AX(t)-P.x)/d;vy=(AY(t)-P.y)/d;P.dir=Math.abs(vx)>Math.abs(vy)?(vx>0?2:1):(vy>0?0:3)}
+ if(!P.dev&&lv('magic')<spReq(tier))return toast(sp.n+' needs Magic '+spReq(tier),'#6af');if(fizzle(spReq(tier))){P.mp-=Math.ceil(cost/2);CDM.bolt=.7;CD.bolt=.7;return}if(tier===10)chkCd=120;P.mp-=cost;CDM.bolt=(.9+tier*.04)/(1+Math.min(.5,lv('magic')*.005)+Math.min(.6,G().cast/100));CD.bolt=CDM.bolt;P.swing=.25;hev('cast',CDM.bolt,t?AX(t):null,t?AY(t):null,sp.c);netAct('bolt',tier,vx,vy);if(typeof spImpact==='function')spImpact(tier,P.x,P.y-.3,.35);proj.push({x:P.x,y:P.y-.3,vx:vx*(sp.spd||9),vy:vy*(sp.spd||9),dmg:Math.round((3+lv('magic')*.9+(W_().mag||0))*rnd(.9,1.15)*(sp.dm||1)),life:1.1*9/(sp.spd||9)+.1,own:'p',tg:t,sp:tier,sz:3+tier*.5});if(t)gainXp('magic',2+tier);sfx('bolt')}
 function castMend(){if(chickenForm())return toast('🐔 Bawk! (chickens cannot cast)','#fc6');if(CD.mend>0||P.dead)return;if(lv('magic')<5)return toast('Mend unlocks at Magic 5','#6af');const tier=spellTier(),cost=8+tier;if(P.mp<cost)return toast('Not enough mana','#6af');if(P.hp>=maxHp())return;
- P.mp-=cost;hev('mend',.75,null,null,'#8f8');CD.mend=2/(1+Math.min(.6,G().cast/100));const h=Math.round(10+lv('magic')*1.5),col=spCol(SPELLS[tier]);P.hp=Math.min(maxHp(),P.hp+h);if(tier>=2)P.hot={left:5,per:2+tier*.9};gainXp('magic',8);gainXp('vitality',3);fl(P.x,P.y-.8,'+'+h,'#6f6');burst(P.x,P.y-.4,col,12+tier*3);fxs.push({k:'ring',x:P.x,y:P.y,r:1.2+tier*.15,life:.5,max:.5,c:col});sfx('heal')}
+ P.mp-=cost;hev('mend',.75,null,null,'#8f8');netAct('mend',tier);CD.mend=2/(1+Math.min(.6,G().cast/100));const h=Math.round(10+lv('magic')*1.5),col=spCol(SPELLS[tier]);P.hp=Math.min(maxHp(),P.hp+h);if(tier>=2)P.hot={left:5,per:2+tier*.9};gainXp('magic',8);gainXp('vitality',3);fl(P.x,P.y-.8,'+'+h,'#6f6');burst(P.x,P.y-.4,col,12+tier*3);fxs.push({k:'ring',x:P.x,y:P.y,r:1.2+tier*.15,life:.5,max:.5,c:col});sfx('heal')}
 function eatBest(){if(CD.eat>0||P.dead)return;let b=null;for(const i of P.inv){const it=ITEMS[i.id];if(it.heal&&!it.pot&&(!b||it.heal>ITEMS[b.id].heal))b=i}
  if(!b)return toast('No food!','#f66');if(P.hp>=maxHp())return;const h=ITEMS[b.id].heal;take(b.id);P.hp=Math.min(maxHp(),P.hp+h);fl(P.x,P.y-.8,'+'+h,'#6f6');gainXp('vitality',h*.25);sfx('heal');CD.eat=1.1}
 function doJump(){if(P.dead||CD.jump>0)return;const a=DIR[P.dir]||[0,1];let L=null;
  for(const n of [1,2]){const x=Math.floor(P.x+a[0]*n),y=Math.floor(P.y+a[1]*n);if(walkable(x,y)){L=[x+.5,y+.5];break}}
  if(!L){let bd=9;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const x=Math.floor(P.x)+dx,y=Math.floor(P.y)+dy;if(walkable(x,y)){const d=Math.hypot(dx,dy)+(dx*a[0]+dy*a[1]>0?-.5:0);if(d<bd){bd=d;L=[x+.5,y+.5]}}}}
  if(!L)return toast('Nowhere to jump','#f66');
- burst(P.x,P.y,'#cde',8);hev('jump',.55);P.x=L[0];P.y=L[1];P.path=null;P.chase=null;CD.jump=1;burst(P.x,P.y,'#cde',10);sfx('bolt')}
+ burst(P.x,P.y,'#cde',8);hev('jump',.55);P.x=L[0];P.y=L[1];P.path=null;P.chase=null;CD.jump=1;burst(P.x,P.y,'#cde',10);sfx('bolt');netAct('jump')}
 function drinkHp(){if(CD.hpot>0||P.dead)return;if(!count('hpotion'))return toast('No health potions','#f66');if(P.hp>=maxHp())return toast('Health is full');const h=healAmt(ITEMS.hpotion);take('hpotion');P.hp=Math.min(maxHp(),P.hp+h);fl(P.x,P.y-.8,'+'+h,'#ff7a7a');burst(P.x,P.y-.4,'#ff6a6a',12);gainXp('vitality',h*.15);sfx('heal');CD.hpot=1.5}
 function drinkMp(){if(CD.mpot>0||P.dead)return;if(!count('potion'))return toast('No mana potions','#f66');if(P.mp>=maxMp())return toast('Mana is full');const m=manaAmt(ITEMS.potion);take('potion');P.mp=Math.min(maxMp(),P.mp+m);fl(P.x,P.y-.8,'+'+m+' MP','#6af');burst(P.x,P.y-.4,'#6ab0ff',12);sfx('heal');CD.mpot=1.5}
 const FIRE_R=2,FIRE_MAX=600;
@@ -397,10 +405,11 @@ function updBots(dt){for(const b of bots){
 function spawnBoss(){let x,y,t=0;do{x=ri(5,MW-5);y=ri(5,MH-5);t++}while(t<9000&&(!reach[idx(x,y)]||solid[idx(x,y)]||Math.hypot(x-CX,y-CY)<70||safeAt(x,y)));if(t>=9000)return;
  const e=mkEnemy('wyrm',x+.5,y+.5);e.born=clock;E.push(e);boss=e;P.bossDmg=0;sfx('boss');{const hub=[{n:'the capital',x:CX,y:CY},...VIL.map(v=>({n:v.name,x:v.x,y:v.y}))].sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];sys('🐉 The EMBER WYRM has awoken in the wilds, '+Math.round(Math.hypot(hub.x-x,hub.y-y))+' tiles from '+hub.n+'! Heroes are rushing to fight it.','#ff7a3a')}toast('🐉 EMBER WYRM AWAKENS');}
 function updProj(dt){for(let i=proj.length-1;i>=0;i--){const p=proj[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;let rm=p.life<=0||!inb(Math.floor(p.x),Math.floor(p.y))||(solid[idx(Math.floor(p.x),Math.floor(p.y))]&&isWater(Math.floor(p.x),Math.floor(p.y))===false&&!objAt.has(idx(Math.floor(p.x),Math.floor(p.y))));if(p.own!=='p'&&inFireZone(p.x,p.y)){rm=true;if(Math.random()<.5)burst(p.x,p.y,'#fc8',4)}
-  if(p.own==='p'){let hit=null;for(const e of E){if(!e.dead&&Math.hypot(e.x-p.x,e.y-.3-p.y)<.7){hit=e;break}}if(hit){spellHit(p,hit);rm=true}else if(SPELLS[p.sp].chk){if(NET.on&&NET.others)for(const o of NET.others.values()){if(!o.dead&&Math.hypot(o.x-p.x,o.y-.3-p.y)<.8){cursePlayer(o);burst(p.x,p.y,'#ffe27a',16);rm=true;break}}}else if(rm&&SPELLS[p.sp].aoe)spellAoe(p,new Set())}
-  else if(p.own==='o'||NET.sim){}
+  if(p.own==='p'){let hit=null;for(const e of E){if(!e.dead&&Math.hypot(e.x-p.x,e.y-.3-p.y)<.7){hit=e;break}}const who=hit||SPELLS[p.sp].chk?null:spellActor(p);if(hit){spellHit(p,hit);rm=true}else if(who){spellHitActor(p,who);rm=true}else if(SPELLS[p.sp].chk){if(NET.on&&NET.others)for(const o of NET.others.values()){if(!o.dead&&Math.hypot(o.x-p.x,o.y-.3-p.y)<.8){cursePlayer(o);burst(p.x,p.y,'#ffe27a',16);rm=true;break}}}else if(rm&&SPELLS[p.sp].aoe)spellAoe(p,new Set())}
+  else if(p.own==='o'){const h=E.find(e=>!e.dead&&Math.hypot(e.x-p.x,e.y-.3-p.y)<.7)||[P,...netRem()].find(a=>a.id!==p.by&&!(a.dead>0)&&(isCrim(a)||SPELLS[p.sp].chk)&&Math.hypot(a.x-p.x,a.y-.3-p.y)<.7);if(h){netSpellLands(p,h);rm=true}else if(rm&&SPELLS[p.sp].aoe)netSpellLands(p,null)}
+  else if(NET.sim){}
   else if(!P.dead&&Math.hypot(P.x-p.x,P.y-.3-p.y)<.6){playerHit(p.dmg);if(p.fx)playerFx(p.fx);burst(p.x,p.y,p.fx==='slow'?'#8cf':p.fx==='psn'?'#8d4':p.fx==='curse'?'#c9f':'#f93',10);rm=true}
-  if(rm)proj.splice(i,1);else if(Math.random()<.5)parts.push({x:p.x,y:p.y,vx:0,vy:0,life:.25,c:p.own==='p'?spCol(SPELLS[p.sp]):'#f93',sz:2})}}
+  if(rm)proj.splice(i,1);else if(Math.random()<.5)parts.push({x:p.x,y:p.y,vx:0,vy:0,life:.25,c:p.sp!=null?spCol(SPELLS[p.sp]):'#f93',sz:2})}}
 /* ---------- main update ---------- */
 let goal=null,chaseT=0;
 function setPath(tx,ty,adj){const p=bfs(Math.floor(P.x),Math.floor(P.y),tx,ty,40000,adj);return p}
@@ -410,6 +419,7 @@ function updPlayer(dt){
  const rv=P.shroomT>0?-1:1;let vx=input.x*rv,vy=input.y*rv;if(G3.on&&G3.yaw){const cy=Math.cos(G3.yaw),sy=Math.sin(G3.yaw),ox=vx;vx=ox*cy-vy*sy;vy=ox*sy+vy*cy}const mag=Math.hypot(vx,vy);
  if(mag>.15){P.path=null;goal=null;P.chase=null;if(act)stopAct();if(mag>1){vx/=mag;vy/=mag}}else{vx=vy=0}
  if(P.chase&&P.chase.act&&!stance&&!isCrim(P.chase))P.chase=null;
+ if(P.chase&&P.chase.remote&&(P.chase.hp<=0||P.chase.bd||NET.others.get(P.chase.id)!==P.chase))P.chase=null;
  if(P.chase){if(P.chase.dead)P.chase=null;else{const d=Math.hypot(AX(P.chase)-P.x,AY(P.chase)-P.y);if(d<1.5){P.path=null;playerAttack()}else{chaseT-=dt;if(chaseT<=0||!P.path){chaseT=.35;P.path=setPath(Math.floor(AX(P.chase)),Math.floor(AY(P.chase)),true)}}}}
  if(!mag&&P.path&&P.path.length){const L=P.path[P.path.length-1];if(!P.sk||Math.hypot(P.x-P.sk.x,P.y-P.sk.y)>.2){P.sk={x:P.x,y:P.y,t:0}}else{P.sk.t+=dt;if(P.sk.t>1.3){P.sk=null;if(!P.rep){P.rep=1;const np=setPath(L[0],L[1],!!goal);if(np&&np.length)P.path=np;else{P.path=null;goal=null}}else{P.rep=0;P.path=null;goal=null;toast('🚧 Path blocked','#fc9')}}}}
  if(!P.path)P.sk=null;

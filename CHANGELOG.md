@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.61
+- Online: other players' jumps and healing are now visible, and every spell shows its own colour, shape, direction, impact, area ring and lightning chain.
+- PvP: tapping a red or orange player attacks them; criminals in reach go before animals; spells aim at and hit players (60% damage). Red players can be fought inside towns, and may fight back.
+- Loading screen: the slime eats chickens and swells until it bursts (was a pump).
+- Heroes lean much less when turning.
+
 ## v0.6.60
 - New loading screen: the game's slime is pumped up as the world loads and bursts when it is ready, then fades into the game. Replaces the joke screen.
 

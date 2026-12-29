@@ -394,7 +394,7 @@ function lightPass(){em.length=0;
  for(const q of em){const dx=q.x-cam.x,dz=q.z-cam.y;q.d=dx*dx+dz*dz}
  em.sort((a,b)=>a.d-b.d);
  for(let i=0;i<LP.length;i++){const L=LP[i],q=em[i];if(q&&q.d<sightR*sightR){L.visible=true;L.position.set(q.x,q.y,q.z);L.color.setHex(q.c);L.intensity=q.i;L.distance=q.r}else{L.intensity=0}}}
-function projCol(p){try{const sp=(typeof SPELLS!=='undefined'&&p.own==='p')?SPELLS[p.sp]:null;return new TH.Color(sp?spCol(sp):'#ffaa33').getHex()}catch(e){return 0xffaa33}}
+function projCol(p){try{const sp=(typeof SPELLS!=='undefined'&&p.sp!=null)?SPELLS[p.sp]:null;return new TH.Color(sp?spCol(sp):'#ffaa33').getHex()}catch(e){return 0xffaa33}}
 
 /* ------------ dungeon hazards ------------ */
 const HM=new Map();let GL=null;
@@ -438,7 +438,7 @@ function spellSetup(){PS3=new TH.InstancedMesh(new TH.BoxGeometry(1,1,1),new TH.
  for(let i=0;i<4;i++){const ls=[];for(let k=0;k<3;k++){const geo=new TH.BufferGeometry();geo.setAttribute('position',new TH.BufferAttribute(new Float32Array(18),3));const l=new TH.Line(geo,new TH.LineBasicMaterial({color:0xffffff,transparent:true,blending:TH.AdditiveBlending,fog:false,depthWrite:false}));l.frustumCulled=false;l.visible=false;scene.add(l);ls.push(l)}LN.push(ls)}
  for(let i=0;i<10;i++){const m=new TH.Mesh(new TH.CircleGeometry(1,24),glowMat(0xffffff,.2));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);DISC.push(m)}}
 function drawSpells(dt,t){let n=0;
- for(const p of proj){if(n>=PJ3.length)break;const J=PJ3[n++],mine=p.own==='p';J.g.visible=true;J.g.position.set(p.x,1,p.y);
+ for(const p of proj){if(n>=PJ3.length)break;const J=PJ3[n++],mine=p.sp!=null;J.g.visible=true;J.g.position.set(p.x,1,p.y);
   if(!mine){J.core.material.color.setHex(0xff9a33);J.glow.material.color.setHex(0xff7a20);J.core.scale.setScalar(.7);J.ice.visible=false;if(Math.random()<.5)sp3(p.x,1,p.y,(Math.random()-.5)*.6,.4,(Math.random()-.5)*.6,.35,0xff8a30,.07,0);continue}
   const fx=SPFX[p.sp]||SPFX[0],kd=fx[2],hx=rgbHex(fx[0]),cc=KIND_COL[kd]||KIND_COL.arc,sc=Math.min(1.3,(p.sz||3)/3.5);
   J.core.material.color.setHex(cc[0]);J.glow.material.color.setHex(hx);J.glow.scale.setScalar(sc*(1+.15*Math.sin(t*18)));J.core.scale.setScalar(sc*(kd==='fire'?1+.25*Math.sin(t*25):1));J.ice.visible=kd==='ice';J.ice.rotation.y=t*6;J.ice.rotation.x=t*4;J.ice.scale.setScalar(sc);J.core.visible=kd!=='ice';
@@ -519,7 +519,7 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  const who=[],seen=(o,x,y,sig,make,ex)=>{const dx=x-cam.x,dy=y-cam.y;if(dx*dx+dy*dy<sg2)who.push(Object.assign({o,x,y,sig,make,dir:o.dir|0,dead:o.dead?1:0,sw:Math.max(0,o.sw||o.swing||0),d2:(x-P.x)*(x-P.x)+(y-P.y)*(y-P.y)},ex))};
  for(const gd of guards)seen(gd,gd.x,gd.y,gd.gob?'gg'+(gd.hx|0):'g'+(gd.hx*7+gd.hy|0),()=>guardLook(gd));
  for(const b of bots)seen(b,b.x,b.y,'b'+b.name,()=>botLook(b),{aim:b.target?[b.target.x,b.target.y]:null});
- for(const o of NET.others.values())if(!o.ch||o.bd)seen(o,o.x,o.y,'o'+JSON.stringify(o.lk||0),()=>netLk(o),{dead:o.bd?1:0,sw:Math.max(0,o.swing||0),cast:o.actK==='bolt',work:o.ac==='mine'||o.ac==='chop'?{kind:o.ac}:null});
+ for(const o of NET.others.values())if(!o.ch||o.bd)seen(o,o.x,o.y,'o'+JSON.stringify(o.lk||0),()=>netLk(o),{dead:o.bd?1:0,sw:Math.max(0,o.swing||0),cast:o.actK==='bolt'||o.actK==='mend',cc:o.actC,aim:o.actK==='bolt'?o.aim:null,jn:o.jn|0,work:o.ac==='mine'||o.ac==='chop'?{kind:o.ac}:null});
  CROWD.update(who,now,qLv,wm=>weaponFx({wm},t));
  /* mobs: nearest N as full 3D, the rest as billboards or far markers */
  const nr=[];for(const e of E){if(e.dead)continue;const dx=e.x-cam.x,dy=e.y-cam.y,d2=dx*dx+dy*dy;if(d2>sg2)continue;e._d=d2;nr.push(e)}nr.sort((a,b)=>a._d-b._d);mkN=0;let nB=0;

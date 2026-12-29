@@ -21,7 +21,7 @@ function netFlush(){try{if(NET.on&&NET.tok&&P){netSave(true)}}catch(e){}}
 addEventListener('pagehide',netFlush);addEventListener('beforeunload',netFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)netFlush()});
 function netConnect(){if(!NET.on||!NET.tok)return;const w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?token='+encodeURIComponent(NET.tok));NET.ws=w;w.binaryType='arraybuffer';NET.rx=0;
  $('#chatin').style.display='block';w.onmessage=ev=>{if(typeof ev.data!=='string'){NET.rx+=ev.data.byteLength;NET.lastRx=Date.now();return netBin(ev.data)}NET.rx+=ev.data.length;NET.lastRx=Date.now();let m;try{m=JSON.parse(ev.data)}catch{return}if(pNet(m))return;
-  if(m.t==='players'){NET.online=m.online;const seen=new Set();for(const p of m.l){seen.add(p.id);let o=NET.others.get(p.id);if(!o){o={id:p.id,x:p.x,y:p.y,remote:true,act:true,xp:{},gold:0};NET.others.set(p.id,o)}Object.assign(o,{ti:p.ti||'',bf:p.bf|0,bd:p.bd||0,rx:p.rx||0,ry:p.ry||0,rdir:p.rd|0,rm:p.rm|0,rs:p.rs|0,ac:p.a||'',name:p.n,lk:p.l||{},s:p.s|0,mhp:p.mh||20,flag:p.f||null,fT:p.f?clock+3:0,n:p.n,tx:p.x,ty:p.y,dir:p.d,eq:p.e,hp:p.h,ch:p.c,col:p.k||'#8fd',seen:clock})}
+  if(m.t==='players'){NET.online=m.online;const seen=new Set();for(const p of m.l){seen.add(p.id);let o=NET.others.get(p.id);/* just jumped: older positions still in flight must not pull them back */if(o&&o.jT>performance.now()){p.x=o.tx;p.y=o.ty}if(!o){o={id:p.id,x:p.x,y:p.y,remote:true,act:true,xp:{},gold:0};NET.others.set(p.id,o)}Object.assign(o,{ti:p.ti||'',bf:p.bf|0,bd:p.bd||0,rx:p.rx||0,ry:p.ry||0,rdir:p.rd|0,rm:p.rm|0,rs:p.rs|0,ac:p.a||'',name:p.n,lk:p.l||{},s:p.s|0,mhp:p.mh||20,flag:p.f||null,fT:p.f?clock+3:0,n:p.n,tx:p.x,ty:p.y,dir:p.d,eq:p.e,hp:p.h,ch:p.c,col:p.k||'#8fd',seen:clock})}
    for(const id of [...NET.others.keys()])if(!seen.has(id))NET.others.delete(id)}
   else if(m.t==='m')netSnap(m);
   else if(m.t==='moved')netMoved();
@@ -32,8 +32,8 @@ function netConnect(){if(!NET.on||!NET.tok)return;const w=new WebSocket((locatio
   else if(m.t==='ev'){if(m.k==='zone'&&Math.hypot(m.x-P.x,m.y-P.y)<45){ZONES.push({x:m.x,y:m.y,r:m.r,t0:Date.now()+(m.d||0)*1000,warn:m.w,act:m.a,dm:0,tick:m.tk,seen:new Map(),c:m.c,vis:1})}if(m.k==='proj'&&Math.hypot(m.x-P.x,m.y-P.y)<30)proj.push({x:m.x,y:m.y,vx:m.vx,vy:m.vy,dmg:0,life:m.life,own:'e'})}
   else if(m.t==='shake'){shakeT=3.2;shakeA=3;sfx('boss')}
   else if(m.t==='big')bigMsg(m.m,m.c);
-  else if(m.t==='act'){const o=NET.others.get(m.id);if(o){o.swing=.25;o.dir=m.dir;o.actK=m.k;if(m.k==='bolt'&&SPELLS[+m.sp]){const a=DIR[m.dir];proj.push({x:o.x,y:o.y-.3,vx:a[0]*9,vy:a[1]*9,dmg:0,life:1.1,own:'o',sp:+m.sp,sz:3})}}}
-  else if(m.t==='phit'){const o=NET.others.get(m.from)||{remote:1,name:m.fn,x:P.x,y:P.y,hp:1,mhp:1};o.act=true;o.remote=true;if(P&&!P.dead&&!safeAt(P.x,P.y))playerHit(m.d,o)}
+  else if(m.t==='act'){const o=NET.others.get(m.id);if(o)netActed(o,m)}
+  else if(m.t==='phit'){const o=NET.others.get(m.from)||{remote:1,name:m.fn,x:P.x,y:P.y,hp:1,mhp:1};o.act=true;o.remote=true;if(P&&!P.dead&&(m.ok||!safeAt(P.x,P.y)))playerHit(m.d,o)}
   else if(m.t==='pk')netGotKill(m);
   else if(m.t==='gd'){NET.gnd.set(m.g.id,{...m.g,endMs:Date.now()+(m.g.ttl||600000)})}
   else if(m.t==='gx'){NET.gnd.delete(m.id);NET.gpend.delete(m.id)}
@@ -58,9 +58,20 @@ setInterval(()=>{const w=NET.ws;if(w&&w.readyState===1)w.send(JSON.stringify({t:
 const netSend=o=>{const w=NET.ws;if(w&&w.readyState===1)w.send(JSON.stringify(o))};
 function netHit(e,d){if(e.id)netSend({t:'hit',id:e.id,d:Math.round(d)})}
 const _ax=applyFx;applyFx=function(e,sp,d){_ax(e,sp,d);if(NET.sim&&e.id)netSend({t:'fx',id:e.id,sp:SPELLS.indexOf(sp),d:Math.round(d)})};
-function netAct(k,sp){NET.acK=k==='bolt'?'cast':'fight';NET.acT=clock+2;netSend({t:'act',k,sp:sp|0,dir:P.dir|0,x:P.x,y:P.y})}
-const netRem=()=>NET.others?[...NET.others.values()].filter(o=>o.hp>0&&(o.hp<=0?0:1)):[];
-function netPvp(V,d){netSend({t:'pvp',to:V.id,d:Math.round(d)})}
+function netAct(k,sp,vx,vy){if(k!=='jump'){NET.acK=k==='bolt'?'cast':k==='mend'?'heal':'fight';NET.acT=clock+2}netSend({t:'act',k,sp:sp|0,dir:P.dir|0,x:+P.x.toFixed(2),y:+P.y.toFixed(2),vx:vx==null?undefined:+vx.toFixed(3),vy:vy==null?undefined:+vy.toFixed(3)})}
+/* something another player did: jump, heal, swing or a spell, drawn like the caster sees it */
+function netActed(o,m){o.dir=m.dir;
+ if(m.k==='jump'){if(Math.hypot(m.x-o.x,m.y-o.y)<8){burst(o.x,o.y,'#cde',8);o.x=o.tx=m.x;o.y=o.ty=m.y;o.jn=(o.jn|0)+1;o.jT=performance.now()+450;burst(m.x,m.y,'#cde',10)}return}
+ o.swing=.25;o.actK=m.k;o.aim=null;const sp=SPELLS[+m.sp|0];if(!sp)return;
+ if(m.k==='mend'){const i=+m.sp|0,col=spCol(sp);o.actC='#8f8';burst(o.x,o.y-.4,col,12+i*3);fxs.push({k:'ring',x:o.x,y:o.y,r:1.2+i*.15,life:.5,max:.5,c:col});return}
+ if(m.k!=='bolt')return;const i=+m.sp|0,v=sp.spd||9;let a=[+m.vx||0,+m.vy||0];const l=Math.hypot(a[0],a[1]);a=l>.1?[a[0]/l,a[1]/l]:DIR[m.dir]||[0,1];
+ o.actC=spCol(sp);o.aim=[o.x+a[0]*5,o.y+a[1]*5];spImpact(i,o.x,o.y-.3,.35);proj.push({x:o.x,y:o.y-.3,vx:a[0]*v,vy:a[1]*v,dmg:0,life:1.1*9/v+.1,own:'o',by:o.id,sp:i,sz:3+i*.5})}
+/* where another player's spell lands: looks only, the server does the damage */
+function netSpellLands(p,at){const sp=SPELLS[p.sp],col=spCol(sp);spImpact(p.sp,p.x,p.y,sp.aoe?1.2:.8);burst(p.x,p.y,col,10);
+ if(sp.aoe){fxs.push({k:'ring',x:p.x,y:p.y,r:sp.aoe,life:.45,max:.45,c:col});burst(p.x,p.y,col,24,5)}
+ if(sp.chain&&at){const hit=new Set([at]);let from=at;for(let k=0;k<sp.chain;k++){let best=null,bd=5.5;for(const e of E){if(e.dead||hit.has(e))continue;const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e}}if(!best)break;fxs.push({k:'line',x:from.x,y:from.y-.4,x2:best.x,y2:best.y-.4,life:.3,max:.3,c:col});hit.add(best);from=best}}}
+const netRem=()=>NET.others?[...NET.others.values()].filter(o=>o.hp>0&&!o.bd):[];
+function netPvp(V,d,sp){netSend({t:'pvp',to:V.id,d:Math.round(d),sp:sp?1:0})}
 function netDeathItem(){const c=P.inv.filter(s=>!isEq(s));if(!c.length)return null;const s=pick(c);let it;if(s.n>1&&!ITEMS[s.id].slot){s.n--;it={id:s.id,n:1}}else{P.inv.splice(P.inv.indexOf(s),1);it={...s}}delete it.u;return it}
 function netDeathDrop(){const it=netDeathItem();if(!it)return null;sys('🎒 You dropped '+ITEMS[it.id].n+' when you fell. It stays on the ground for 10 minutes.','#fc6');groundSpawn([it],P.x,P.y,{dth:1});return it}
 /* v0.5.9: floor loot (death, PvP and mob drops stay on the ground 10 min; server-owned online, local offline) */

@@ -233,17 +233,18 @@ export async function createServer({ port = +process.env.PORT || 8080 } = {}) {
       } else if (m.t === 'fire' && sim && me.sp) { if (now - (me.lastFire || 0) > 700) { me.lastFire = now; sim.fire(me.sp, m.x, m.y, !!m.w) }
       } else if (m.t === 'fx' && sim && me.sp) { sim.fx(me.sp, m.id | 0, String(m.sp), +m.d);
       } else if (m.t === 'act') { me.mvT = now; // swing / spell visuals for others
-        const o = JSON.stringify({ t: 'act', id: a.uid, k: String(m.k || '').slice(0, 12), x: +m.x || 0, y: +m.y || 0, dir: m.dir | 0, sp: String(m.sp || '').slice(0, 16), w: String(m.w || '').slice(0, 16) });
+        const o = JSON.stringify({ t: 'act', id: a.uid, k: String(m.k || '').slice(0, 12), x: +m.x || 0, y: +m.y || 0, dir: m.dir | 0, sp: String(m.sp || '').slice(0, 16), vx: Number.isFinite(m.vx) ? Math.max(-1, Math.min(1, m.vx)) : undefined, vy: Number.isFinite(m.vy) ? Math.max(-1, Math.min(1, m.vy)) : undefined, w: String(m.w || '').slice(0, 16) });
         for (const q of players.values()) if (q !== me && q.ws.readyState === 1 && Math.hypot(q.x - me.x, q.y - me.y) < 45) q.ws.send(o);
       } else if (m.t === 'pvp') { // melee hit on another player; relayed to victim for them to apply
         const q = players.get(m.to); if (!q || q === me || !q.init || q.ws.readyState !== 1 || q.bd || me.bd) return;
         if (now - (me.lastPvp || 0) < 150) return; me.lastPvp = now;
         if (me.jail || q.jail || sameParty(me, q)) return;
         if (sim && me.sp && sim.noFight(me.sp, q.sp)) return; // no fighting inside a burning campsite
-        if (Math.hypot(q.x - me.x, q.y - me.y) > 4) return;
-        if (safeXY(me.x, me.y) || safeXY(q.x, q.y)) { if (q.f !== 'red' && now - (me.lastArrest || 0) > 3000) { me.lastArrest = now; broadcast({ t: 'sys', m: `🛡 Guards seize ${me.name} for attacking ${q.name} in town!`, c: '#fc6' }); doJail(me, 25, 'assault', 'Guard') } return }
-        q.hurtT = now; me.hurtT = now;
-        q.ws.send(JSON.stringify({ t: 'phit', from: a.uid, fn: a.name, d: Math.max(1, Math.min(+m.d || 1, 400)) }));
+        if (Math.hypot(q.x - me.x, q.y - me.y) > (m.sp ? 14 : 4)) return; // spells reach further than blades
+        const town = safeXY(me.x, me.y) || safeXY(q.x, q.y), ok = q.f === 'red' || (q.pvTo === me.uid && now - (q.pvAt || 0) < 20000); // murderers get no protection in town, and may fight back
+        if (town && !ok) { if (now - (me.lastArrest || 0) > 3000) { me.lastArrest = now; broadcast({ t: 'sys', m: `🛡 Guards seize ${me.name} for attacking ${q.name} in town!`, c: '#fc6' }); doJail(me, 25, 'assault', 'Guard') } return }
+        q.hurtT = now; me.hurtT = now; me.pvTo = q.uid; me.pvAt = now;
+        q.ws.send(JSON.stringify({ t: 'phit', ok: town ? 1 : 0, from: a.uid, fn: a.name, d: Math.max(1, Math.min(+m.d || 1, 400)) }));
       } else if (m.t === 'curse') { if (sim && me.sp && sim.noFight(me.sp, null)) return; // v0.6.12 Chicken Curse: relayed to the victim; range, safe zones, party, cooldown checked here
         const q = players.get(m.to); if (!q || q === me || !q.init || q.ws.readyState !== 1 || q.bd || me.bd || me.jail || q.jail || sameParty(me, q)) return;
         if (now - (me.lastCurse || 0) < 110000) return; if (Math.hypot(q.x - me.x, q.y - me.y) > 11) return; if (safeXY(me.x, me.y) || safeXY(q.x, q.y)) return;
