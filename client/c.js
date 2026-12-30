@@ -27,7 +27,7 @@ const sfx=(k,a)=>SFX[k]&&SFX[k](a);
 const ouchPitch=e=>{const h=(e&&(e.mhp||e.hp))||50;return h>1200?230:h>300?330:h>60?430:540};
 /* ---------- player ---------- */
 let UID=1000;const uid=()=>++UID;
-const newPlayer=name=>{const s0={id:'sword0',n:1,u:uid()},a0={id:'arm0',n:1,u:uid()};return{name,x:CX+.5,y:CY+1.5,hp:30,mp:15,st:30,xp:Object.fromEntries(SK.map(s=>[s[0],0])),inv:[{id:'bread',n:3},s0,a0],gold:25,eq:{w:s0.u,a:a0.u,h:null,b:null},q:{},done:{},kills:0,play:0,dir:0}};
+const newPlayer=name=>{const s0={id:'sword0',n:1,u:uid()},a0={id:'arm0',n:1,u:uid()};return{name,x:CX+.5,y:CY+1.5,hp:30,mp:15,st:30,xp:Object.fromEntries(SK.map(s=>[s[0],0])),inv:[{id:'bread',n:3},{id:'ipotion',n:2},s0,a0],gold:25,eq:{w:s0.u,a:a0.u,h:null,b:null},q:{},done:{},kills:0,play:0,dir:0}};
 const lv=k=>lvOf(P.xp[k]);
 const TITLES={melee:['Fighter','Swordsman','Warlord','Blademaster'],defense:['Defender','Sentinel','Bulwark','Iron Titan'],magic:['Apprentice','Mage','Sorcerer','Archmage'],agility:['Runner','Scout','Pathfinder','Windwalker'],vitality:['Hardy One','Survivor','Unyielding','Immortal'],woodcut:['Woodcutter','Lumberjack','Forester','Treewarden'],mining:['Digger','Miner','Delver','Stonebreaker'],fishing:['Angler','Fisherman','Seafarer','Sea Lord'],cooking:['Cook','Chef','Gourmet','Master Chef'],crafting:['Smith','Blacksmith','Armorer','Grandsmith']};
 const PAIRS={'defense+melee':'Knight','magic+melee':'Spellblade','agility+melee':'Duelist','agility+magic':'Trickster','defense+vitality':'Juggernaut','crafting+mining':'Artisan','cooking+fishing':'Seaside Chef','defense+magic':'Warmage','crafting+woodcut':'Carpenter'};
@@ -293,7 +293,7 @@ function wardMsg(){if(clock>wardT){wardT=clock+1.5;toast('🛡️ The town ward 
 /* melee swing time: base 1.1s (2x slower than before), scaled by weapon type + damage so a dagger is quicker than a Titan Axe */
 /* what the hero just did, for the 3D model */
 const HEV={n:0,k:'',dur:0,x:null,y:null,work:()=>act};
-function hev(k,dur,x,y,c){HEV.c=c;HEV.n++;HEV.k=k;HEV.dur=dur;HEV.x=x==null?null:x;HEV.y=y==null?null:y}
+function hev(k,dur,x,y,c){if(k==='cast'||k==='atk'&&x!=null)breakInvis('Attacking revealed you!');HEV.c=c;HEV.n++;HEV.k=k;HEV.dur=dur;HEV.x=x==null?null:x;HEV.y=y==null?null:y}
 function meleeCd(){return .55/(1+Math.min(.6,G().aspd/100))}
 function playerAttack(){if(P.dead||P.cd>0)return;if(inFireZone(P.x,P.y)){P.chase=null;P.cd=.4;toast('🔥 Peace by the campfire: no fighting while the wood burns','#ffb84a');return}let t=null;
  if(P.chase&&!P.chase.dead&&Math.hypot(AX(P.chase)-P.x,AY(P.chase)-P.y)<1.9)t=P.chase;
@@ -350,6 +350,12 @@ function doJump(){if(P.dead||CD.jump>0)return;const a=DIR[P.dir]||[0,1];let L=nu
  if(!L){let bd=9;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const x=Math.floor(P.x)+dx,y=Math.floor(P.y)+dy;if(walkable(x,y)){const d=Math.hypot(dx,dy)+(dx*a[0]+dy*a[1]>0?-.5:0);if(d<bd){bd=d;L=[x+.5,y+.5]}}}}
  if(!L)return toast('Nowhere to jump','#f66');
  burst(P.x,P.y,'#cde',8);hev('jump',.55);P.x=L[0];P.y=L[1];P.path=null;P.chase=null;CD.jump=1;burst(P.x,P.y,'#cde',10);sfx('bolt');netAct('jump')}
+/* Invisibility Potion: two minutes unseen by monsters and other players; attacking ends it. Dungeon creatures are not fooled. */
+const hidden=(p,e)=>p.invT>0&&!(e&&e.dun);
+function drinkInvis(){if(P.dead||(CD.ipot||0)>0)return;if(!count('ipotion'))return toast('No invisibility potions (15g at any shop)','#f66');if(isCrim(P))return toast('🔴 Criminals cannot hide','#f66');if(P.invT>110)return toast('You are already invisible','#bfe8ff');
+ take('ipotion');P.invT=ITEMS.ipotion.invis;P.ivn=((P.ivn|0)+1)%1e6;P.chase=null;CD.ipot=1.5;burst(P.x,P.y-.4,'#bfe8ff',22);sfx('heal');toast('👻 Invisible for 2 minutes. Attacking breaks it','#bfe8ff');if(dunXAt(P.x,P.y))sys('👻 The creatures of this dungeon can still sense you.','#fc6')}
+function breakInvis(why){if(!P||!(P.invT>0))return;P.invT=0;burst(P.x,P.y-.4,'#bfe8ff',14);toast('👻 '+why,'#ffd36b')}
+function invisTick(dt){if(!(P.invT>0))return;const o=P.invT;P.invT-=dt;if(P.dead||isCrim(P))return breakInvis('You are visible again');if(o>15&&P.invT<=15)toast('👻 Invisibility ends in 15 seconds','#ffd36b');if(P.invT<=0){P.invT=1e-9;breakInvis('You are visible again')}}
 function drinkHp(){if(CD.hpot>0||P.dead)return;if(!count('hpotion'))return toast('No health potions','#f66');if(P.hp>=maxHp())return toast('Health is full');const h=healAmt(ITEMS.hpotion);take('hpotion');P.hp=Math.min(maxHp(),P.hp+h);fl(P.x,P.y-.8,'+'+h,'#ff7a7a');burst(P.x,P.y-.4,'#ff6a6a',12);gainXp('vitality',h*.15);sfx('heal');CD.hpot=1.5}
 function drinkMp(){if(CD.mpot>0||P.dead)return;if(!count('potion'))return toast('No mana potions','#f66');if(P.mp>=maxMp())return toast('Mana is full');const m=manaAmt(ITEMS.potion);take('potion');P.mp=Math.min(maxMp(),P.mp+m);fl(P.x,P.y-.8,'+'+m+' MP','#6af');burst(P.x,P.y-.4,'#6ab0ff',12);sfx('heal');CD.mpot=1.5}
 const FIRE_R=2,FIRE_MAX=600;
@@ -376,8 +382,8 @@ function updEnemies(dt){if(NET.sim)return netMobs(dt);for(const e of E){if(e.dea
    if(Math.random()<dt*10)parts.push({x:e.x+rnd(-.3,.3),y:e.y-.4,vx:rnd(-.3,.3),vy:-1.2,life:.5,c:col,sz:2})}
   if(e.slow){e.slow.left-=dt;if(Math.random()<dt*6)parts.push({x:e.x+rnd(-.3,.3),y:e.y,vx:0,vy:-.5,life:.4,c:DOTC.slow,sz:2});if(e.slow.left<=0)e.slow=null}
   const s=ESPEC[e.t];if(s.pass){updPassive(e,s,dt);continue}if(e.dragon)dragonAI(e,s,dt);e.cd-=dt;e.flash-=dt;e.sw=(e.sw||0)-dt;const d=Math.hypot(P.x-e.x,P.y-e.y),hd=Math.hypot(e.hx-e.x,e.hy-e.y);
-  if(!P.dead&&e.st===0&&d<s.ag&&!safeAt(P.x,P.y)&&!inFireZone(P.x,P.y))e.st=1;
-  if(e.st===1&&(P.dead||d>s.ag*(e.t==='wyrm'||e.t==='wizard'?2.2:1.5)||hd>(e.t==='wyrm'?60:e.t==='wizard'?24:13)||safeAt(P.x,P.y)||inFireZone(P.x,P.y)))e.st=2;
+  if(!P.dead&&e.st===0&&!hidden(P,e)&&d<s.ag&&!safeAt(P.x,P.y)&&!inFireZone(P.x,P.y))e.st=1;
+  if(e.st===1&&(P.dead||hidden(P,e)||d>s.ag*(e.t==='wyrm'||e.t==='wizard'?2.2:1.5)||hd>(e.t==='wyrm'?60:e.t==='wizard'?24:13)||safeAt(P.x,P.y)||inFireZone(P.x,P.y)))e.st=2;
   if(e.t==='wyrm'&&e.st===2){e.st=0;e.hx=e.x;e.hy=e.y}
   let tx=null,ty=null,sp=s.spd*(e.slow?e.slow.m:1)*(FASTM.has(e.t)||e.el||e.t==='wyrm'||e.t==='rooster'?1:.65);
   if(e.st===1){tx=P.x;ty=P.y;if(d<1.05){if(e.cd<=0){e.cd=e.t==='wyrm'?1.6:1.2;e.sw=.25;if(Math.random()<.88-clamp(lv('agility')*.003,0,.25)){const dd=s.dmg*(e.dm||1)*rnd(.8,1.2);playerHit(dd);if(s.ab&&s.ab.includes('drain'))e.hp=Math.min(e.mhp,e.hp+dd*.5)}else{fl(P.x,P.y-.8,'Dodge!','#9cf');gainXp('agility',3);sfx('miss')}}tx=null}

@@ -453,6 +453,10 @@ function drawSpells(dt,t){let n=0;
  /* the game's own burst particles (hits, deaths, impacts) as small cubes */
  for(const p of parts){const z=(p.sz||2)*.045;sp3(p.x,.4+(p.h||0),p.y,0,0,0,.02,p.c,z,0)}
  stepP3(dt)}
+/* invisible heroes: the whole model in one pale see-through material, put back afterwards */
+let ghostM=null;
+function ghostly(h,on){if(!!h.ghost===on)return;h.ghost=on;if(!ghostM)ghostM=new TH.MeshLambertMaterial({color:0xbfe4ff,emissive:0x3a78b0,transparent:true,opacity:.3,depthWrite:false,side:TH.DoubleSide});
+ h.space.traverse(m=>{if(m.isMesh){if(on){m.userData.gm=m.material;m.userData.gv=m.visible;m.userData.gs=m.castShadow;m.castShadow=false;if(m.material.isMeshBasicMaterial)m.visible=false;else m.material=ghostM}else if(m.userData.gm){m.material=m.userData.gm;m.visible=m.userData.gv;m.castShadow=m.userData.gs;m.userData.gm=null}}else if(m.isSprite&&m!==h.orb)m.visible=!on})}
 /* ------------ frame ------------ */
 G.yaw=0;G.turn=d=>{G.yaw=(G.yaw+d)%6.2832};
 let fxInit=false,PJ=[],RG=[],PS=null;const colC=new Map();
@@ -506,7 +510,7 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  if(P&&!P.inside&&!iAmHen){const lk=heroLook(qLv===0),key=JSON.stringify(lk);
   if(!ME||ME.key!==key){const old=ME;ME=makeHero(scene,lk);if(old){adopt(ME,old);disposeHero(old)}}
   ME.space.visible=true;if(ME.trail)ME.trail.m.visible=true;stepGameHero(ME,{x:P.x,y:P.y,dir:P.dir,dead:P.dead,n:HEV.n,ev:HEV,work:HEV.work()},now);
-  if(ME.wm)weaponFx({wm:ME.wm},t)}
+  ghostly(ME,P.invT>0);if(ME.wm&&!(P.invT>0))weaponFx({wm:ME.wm},t)}
  else if(ME){ME.space.visible=false;if(ME.trail)ME.trail.m.visible=false}
  /* everyone else: painted heroes, nearest ones in full detail */
  if(!CROWD)CROWD=makeCrowd(scene);GT.value+=Math.min(.1,Math.max(0,(now-gtLast)/1000));gtLast=now;
@@ -514,7 +518,7 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-(G.lt||now))/10
  for(const gd of guards)seen(gd,gd.x,gd.y,gd.gob?'gg'+(gd.hx|0):'g'+(gd.hx*7+gd.hy|0),()=>guardLook(gd));
  for(const b of bots)seen(b,b.x,b.y,'b'+b.name,()=>botLook(b),{aim:b.target?[b.target.x,b.target.y]:null});
  for(const o of NET.others.values())if(!o.ch||o.bd)seen(o,o.x,o.y,'o'+JSON.stringify(o.lk||0),()=>netLk(o),{dead:o.bd?1:0,sw:Math.max(0,o.swing||0),cast:o.actK==='bolt'||o.actK==='mend',cc:o.actC,aim:o.actK==='bolt'?o.aim:null,jn:o.jn|0,work:o.ac==='mine'||o.ac==='chop'?{kind:o.ac}:null});
- CROWD.update(who,now,qLv,wm=>weaponFx({wm},t));
+ CROWD.update(who,now,qLv,wm=>weaponFx({wm},t));for(const w of who){const r=CROWD.get(w.o);if(r&&r.h)ghostly(r.h,!!w.o.iv)}
  /* mobs: nearest N as full 3D, the rest as billboards or far markers */
  const nr=[];for(const e of E){if(e.dead)continue;const dx=e.x-cam.x,dy=e.y-cam.y,d2=dx*dx+dy*dy;if(d2>sg2)continue;e._d=d2;nr.push(e)}nr.sort((a,b)=>a._d-b._d);mkN=0;let nB=0;
  /* monsters: the nearest as painted models, any not built yet as billboards or far markers */

@@ -3,7 +3,8 @@
 ## Goal
 The style is chosen: **hand-painted MMO**, as in `client3d/lab/painted.js` (page: `dist/model-lab-painted.html`). Bring all in-game 3D graphics to that level. No more style labs unless the owner asks.
 
-## State (v0.6.62)
+## State (v0.6.63)
+- Invisibility: `P.invT` on the client (`drinkInvis`, `breakInvis`, `hidden` in `c.js`), `iv`/`ivn` in the `pos` message, `me.iv` on the server (max 125 s per potion). New items must also be added to `server/src/items.json` or saves lose them.
 - `client3d/town.js`: buildings (`KINDS`), city furniture (`DEC`), signs, portals. Still parts merge per texture with vertex colours; moving parts use `userData.keep` and `userData.tick`.
 - `townDecor` in `client/b.js` places solid furniture (client and server must match, no random numbers). `roadSigns` and `ptPillars` are in `client/x.js`.
 - Monster magic: `mobKind` in `c.js` picks the kind, `MFX` in `d.js` its look; sent as `mk` in `ev proj`.

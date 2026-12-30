@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.63
+- Invisibility Potion (15g, any shop; new characters start with 2): 2 minutes unseen by monsters and other players. Attacking, casting or becoming a criminal ends it. Party members see a ghost. Dungeon creatures are not fooled. Quick button, bag and buff timer.
+- Shop: the town scroll no longer shows "MAG +undefined".
+
 ## v0.6.62
 - Buildings each have their own look in 3D: glowing mage towers, porch inn with warm windows, market shop, burning forge, columned Elder Hall and bank, trade house, witch's hut, thatched village cottages, town houses.
 - The city is paved and has a fountain, statues, market stalls, gates and walls. Villages have wells and hay.

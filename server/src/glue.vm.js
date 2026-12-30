@@ -82,7 +82,7 @@ SRV.step = function (dt) {
   portalTick(dt);hazTick(dt);
   for (const e of E) if (e.dead && e.dead < 1e8 && clock > e.dead && e.t !== 'wyrm' && e.t !== 'rooster' && !pls.some(p => Math.hypot(e.hx - p.x, e.hy - p.y) < 6)) { e.dead = 0; e.hp = e.mhp; e.x = e.hx; e.y = e.hy; e.st = 0 }
   const live = pls.filter(p => !p.dead && !p.inside), groups = new Map();
-  for (const e of E) { if (e.dead) continue; let b = null, bd = 45; for (const p of live) { const d = Math.max(Math.abs(p.x - e.x), Math.abs(p.y - e.y)); if (d < bd) { bd = d; b = p } } if (b) { if (!groups.has(b)) groups.set(b, []); groups.get(b).push(e) } }
+  for (const e of E) { if (e.dead) continue; let b = null, bd = 45; for (const p of live) { const d = Math.max(Math.abs(p.x - e.x), Math.abs(p.y - e.y)) + (hidden(p, e) ? 18 : 0); /* somebody visible nearby is the better target */ if (d < bd) { bd = d; b = p } } if (b) { if (!groups.has(b)) groups.set(b, []); groups.get(b).push(e) } }
   const master = E;
   for (const e of E) { e.px = e.x; e.py = e.y; e.sv = e.sv || [0, 0]; e.sv[0] *= .5; e.sv[1] *= .5 }
   for (const [p, list] of groups) { P = p; CUR = p; const n0 = list.length; E = list; updEnemies(dt); E = master; for (let i = n0; i < list.length; i++) master.push(list[i]) }

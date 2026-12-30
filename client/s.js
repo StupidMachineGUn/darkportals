@@ -29,9 +29,9 @@ function buffFx(cx,cy,m,t){if(!m)return;const y=cy-6;g.save();
  if(m&8){g.fillStyle='#7dff9b';g.font='bold 8px sans-serif';g.textAlign='center';for(let i=0;i<3;i++){const o=((t*.9+i*.33)%1);g.globalAlpha=1-o;g.fillText('+',cx-7+i*7,y+2-o*16)}}
  g.restore()}
 let buffT=0;function buffUi(dt){buffT-=dt;if(buffT>0)return;buffT=.25;const el=document.getElementById('buffs');if(!el||!P)return;const L=[];
- if(P.shield)L.push([P.shield.a?'🔰':'🛡️',Math.ceil(P.shield.t)]);if(P.hasteT>0)L.push(['💨',Math.ceil(P.hasteT)]);if(P.hot&&P.hot.left>0)L.push(['🌿',Math.ceil(P.hot.left)]);if(P.shroomT>0)L.push(['🍄',Math.ceil(P.shroomT)]);if(P.rested>Date.now())L.push(['😴',Math.ceil((P.rested-Date.now())/60000)+'m']);
+ if(P.shield)L.push([P.shield.a?'🔰':'🛡️',Math.ceil(P.shield.t)]);if(P.invT>0)L.push(['👻',Math.ceil(P.invT)]);if(P.hasteT>0)L.push(['💨',Math.ceil(P.hasteT)]);if(P.hot&&P.hot.left>0)L.push(['🌿',Math.ceil(P.hot.left)]);if(P.shroomT>0)L.push(['🍄',Math.ceil(P.shroomT)]);if(P.rested>Date.now())L.push(['😴',Math.ceil((P.rested-Date.now())/60000)+'m']);
  const h=L.map(b=>`<div class="bf">${b[0]}<b>${b[1]}</b></div>`).join('');if(el._h!==h){el._h=h;el.innerHTML=h}}
-function suppTick(dt){if(!P)return;buffUi(dt);if(P.shield){P.shield.t-=dt;if(P.shield.t<=0||P.shield.v<=0)P.shield=null}if(P.hasteT>0)P.hasteT-=dt}
+function suppTick(dt){if(!P)return;invisTick(dt);buffUi(dt);if(P.shield){P.shield.t-=dt;if(P.shield.t<=0||P.shield.v<=0)P.shield=null}if(P.hasteT>0)P.hasteT-=dt}
 function lvOk(req){return lv('magic')>=req}
 function needHtml(need){return Object.entries(need).map(([k,v])=>`<span style="color:${count(k)>=v?'#9fe3a0':'#ff8a8a'}">${ITEMS[k].e}${count(k)}/${v}</span>`).join(' ')}
 function spellRow(kind,key,e,n,req,d,cost,need,known){const ok=!known&&lvOk(req)&&P.gold>=cost&&Object.entries(need).every(([k,v])=>count(k)>=v);
