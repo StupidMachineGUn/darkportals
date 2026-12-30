@@ -133,7 +133,35 @@ const RACE={human:{hipY:.86,torY:.04,headY:.76,shX:.38,shY:.62,uaL:.3,laL:.28,hi
  elf:{hipY:.94,torY:.04,headY:.76,shX:.32,shY:.62,uaL:.31,laL:.3,hipX:.12,thL:.45,shL:.43,tw:.52,hs:.205},
  dwarf:{hipY:.5,torY:.03,headY:.7,shX:.4,shY:.58,uaL:.25,laL:.23,hipX:.14,thL:.23,shL:.22,tw:.7,hs:.22}};
 const hsN=o=>o.hs;
-export function hero(cfg){const R0=RACE[cfg.race],B=rigBase(R0),o=R0,F=cfg.race==='humanF';
+/* a skeleton: nothing but bones, on the same joints as everybody else */
+function skeleton(B,cfg,o){const bn=pm(cfg.skinC,'cloth'),dk=basic(0x0c0808),hs=o.hs,tw=o.tw,s8=KIT.lite?6:9,kn=(p,r,x,y,z,a=1,b=1,c=1)=>{add(p,new TH.SphereGeometry(r,s8,s8-2),bn,x,y,z).scale.set(a,b,c)},A=new TH.Vector3(),D=new TH.Vector3(),UP=new TH.Vector3(0,1,0);
+ const bone=(p,a,b,r,r2=r)=>{A.set(...a);D.set(...b).sub(A);const L=D.length(),m=add(p,new TH.CylinderGeometry(r2,r,L,KIT.lite?5:7),bn,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.quaternion.setFromUnitVectors(UP,D.normalize());return m};
+ /* skull */
+ const H=B.head;kn(H,hs,0,hs*1.22,-hs*.08,.98,.98,1.12);kn(H,hs*.62,0,hs*.78,hs*.34,1.05,.72,.8);for(const x of [-1,1]){add(H,new TH.SphereGeometry(hs*.29,10,8),dk,x*hs*.38,hs*1.08,hs*.74).scale.set(1,1.08,.62);kn(H,hs*.16,x*hs*.72,hs*.82,hs*.48,1.3,.6,1.2);kn(H,hs*.2,x*hs*.36,hs*1.42,hs*.8,1.5,.4,.6);
+  add(H,new TH.SphereGeometry(hs*.1,8,6),basic(cfg.eyeC||0xff5020),x*hs*.38,hs*1.08,hs*.9);if(!KIT.lite){const g=glowSprite(cfg.eyeC||0xff5020,hs*1.0);g.position.set(x*hs*.38,hs*1.08,hs*1.0);H.add(g)}}
+ add(H,new TH.ConeGeometry(hs*.13,hs*.26,3),dk,0,hs*.8,hs*.85);add(H,RB(hs*.8,hs*.16,hs*.3,.01),dk,0,hs*.5,hs*.62);const jaw=J(H,0,hs*.5,0);for(const x of [-1,1])bone(jaw,[x*hs*.62,hs*.18,hs*.02],[x*hs*.42,-hs*.22,hs*.55],hs*.1);add(jaw,RB(hs*.95,hs*.24,hs*.28,.02),bn,0,-hs*.24,hs*.62);
+ for(let i=-3;i<=3;i++){add(H,new TH.BoxGeometry(hs*.1,hs*.17,hs*.08),bn,i*hs*.125,hs*.56,hs*(.83-Math.abs(i)*.035));add(jaw,new TH.BoxGeometry(hs*.1,hs*.14,hs*.08),bn,i*hs*.125,-hs*.08,hs*(.76-Math.abs(i)*.035))}
+ /* spine, ribs, collar and shoulder blades */
+ const T=B.tor;for(let i=0;i<9;i++){const y=.02+i*.083,z=-.07-.045*Math.sin(i/8*3.1);kn(T,.043,0,y,z,1.15,.72,1);if(!KIT.lite)add(T,new TH.ConeGeometry(.02,.08,4),bn,0,y,z-.055).rotation.x=-2}
+ for(let i=0;i<5;i++){const y=.29+i*.078,r=tw*[.3,.345,.36,.335,.26][i];for(const x of [-1,1]){const g=new TH.TorusGeometry(r,.019,5,KIT.lite?8:14,2.65);const q=add(T,g,bn,0,y,.015);q.rotation.set(Math.PI/2+.2,0,x>0?-1.4:Math.PI+1.4-2.65);q.scale.set(1,.68,1)}}
+ bone(T,[0,.33,tw*.255],[0,.62,tw*.2],.034,.04);for(const x of [-1,1]){bone(T,[x*.03,.64,tw*.17],[x*o.shX,o.shY+.015,0],.024);const b=add(T,new TH.ConeGeometry(.1,.24,3),bn,x*tw*.24,.5,-tw*.26);b.scale.z=.25;b.rotation.set(Math.PI-.1,0,0)}
+ /* pelvis */
+ const P=B.hips;kn(P,.07,0,.0,-.05,1,1.1,.8);for(const x of [-1,1]){const w=add(P,new TH.TorusGeometry(.085,.032,6,s8+2),bn,x*.095,.03,-.005);w.rotation.set(.35,x*.75,0);w.scale.set(1,1.15,1);bone(P,[x*.06,-.05,.05],[0,-.075,.07],.024)}
+ /* limbs: shafts with knobbly ends, two bones below elbow and knee */
+ for(const s of ['r','l']){const sx=s==='r'?-1:1,U=B[s+'U'],L=B[s+'L'],h=B[s+'H'],Th=B[s+'T'],Kn=B[s+'K'],Ft=B[s+'F'];B[s+'P']=J(T,sx*o.shX,o.shY,0);
+  kn(U,.062,0,0,0);bone(U,[0,-.02,0],[0,-o.uaL+.02,0],.03,.026);for(const q of [-1,1])kn(L,.036,q*.024,0,0);bone(L,[-.02,-.01,0],[-.024,-o.laL+.01,0],.019);bone(L,[.022,-.01,0],[.024,-o.laL+.01,0],.016);kn(L,.036,0,-o.laL,0,1.2,.7,.8);
+  add(h,RB(.085,.07,.045,.015),bn,0,-.045,0);for(let q=0;q<4;q++){bone(h,[-sx*.03,-.07,(q-1.5)*.03],[-sx*.055,-.115,(q-1.5)*.033],.011);bone(h,[-sx*.055,-.115,(q-1.5)*.033],[-sx*.015,-.14,(q-1.5)*.03],.01)}bone(h,[-sx*.02,-.03,.03],[-sx*.06,-.07,.06],.012);
+  kn(Th,.062,0,0,0);bone(Th,[0,0,0],[0,-o.thL+.02,0],.036,.03);for(const q of [-1,1])kn(Kn,.046,q*.03,.01,0);kn(Kn,.036,0,.01,.05);bone(Kn,[0,-.01,.01],[0,-o.shL+.01,0],.028,.024);bone(Kn,[sx*.045,-.03,-.01],[sx*.035,-o.shL+.01,-.005],.013);kn(Kn,.04,0,-o.shL,0);
+  kn(Ft,.042,0,-.06,-.05,1,.9,1.2);for(let q=0;q<4;q++){bone(Ft,[(q-1.5)*.016,-.045,0],[(q-1.5)*.03,-.085,.13],.014);kn(Ft,.017,(q-1.5)*.032,-.09,.17,1,.8,1.8)}}
+ /* what is left of its gear */
+ const rag=pm(cfg.chest[0],'cloth',{side:TH.DoubleSide});add(P,lathe([[.17,-.03],[.185,.0],[.18,.05],[.165,.06]],12),pm('dleather','leather'),0,.03,0).scale.z=.75;for(let i=0;i<7;i++){const a=i*.9;add(P,new TH.ConeGeometry(.055,.26+(i%3)*.07,3),rag,Math.sin(a)*.165,-.13,Math.cos(a)*.12).rotation.x=Math.PI}
+ if(cfg.plate){const im=pm(['#6a5a50','#241a16','#b0988a','rust'],'metal');for(const x of [-1,1]){const U=B[(x<0?'r':'l')+'P'],q=add(U,pauldronG(.18),im,x*.03,.04,0);q.scale.set(1.15,.8,1.05);q.rotation.z=x*.25;spikes(U,im,3,.17,.19,x*.04,.07,0,x);add(B[(x<0?'r':'l')+'L'],sb(.13,.2,.13,1.1,.95),im,0,-.15,0);add(B[(x<0?'r':'l')+'K'],sb(.14,.24,.14,1.05,.86),im,0,-.2,.01)}
+  add(H,new TH.SphereGeometry(hs*1.2,16,10,0,6.284,0,1.35),im,0,hs*1.24,-hs*.06);add(H,new TH.TorusGeometry(hs*1.17,hs*.1,6,18),im,0,hs*1.46,-hs*.06).rotation.x=Math.PI/2;for(const x of [-1,1]){add(H,new TH.ConeGeometry(hs*.24,hs*1.2,7),bn,x*hs*1.25,hs*2.0,-hs*.05).rotation.z=-x*.5}}
+ if(cfg.weapon==='bow'){const q=J(T,.08,.42,-.2);q.rotation.z=-.45;add(q,new TH.CylinderGeometry(.065,.055,.42,8),pm('dleather','leather'));for(let i=0;i<4;i++){add(q,new TH.CylinderGeometry(.008,.008,.3,4),pm('wood','wood'),(i-1.5)*.025,.28,(i%2)*.03);add(q,new TH.BoxGeometry(.004,.08,.04),pm('red','cloth'),(i-1.5)*.025,.4,(i%2)*.03)}}
+ if(cfg.horns)for(const x of [-1,1])add(H,new TH.ConeGeometry(hs*.26,hs*1.3,7),dk,x*hs*.8,hs*2.2,0).rotation.z=-x*.6;
+ if(cfg.cape)B.capeC=[cfg.cape,'gold',tw,o];
+ B.fc={m:{},t:[]};weapon(B,cfg.weapon,cfg.wopt||{});B.moves=cfg.moves||'melee';B.cfg=cfg;B.shield=false;B.angry=true;return B}
+export function hero(cfg){const R0=RACE[cfg.race],B=rigBase(R0),o=R0,F=cfg.race==='humanF';if(cfg.bones)return skeleton(B,cfg,o);
  const skin=skinM(cfg.skinC||SK[cfg.skin||'human']),ch=pm(...(cfg.chest||['white','cloth'])),tr=pm(cfg.trim||'gold','metal'),pa=pm(...(cfg.pants||['dleather','leather'])),bo=pm(...(cfg.boots||['dleather','leather']));
  const tw=o.tw,armM=cfg.arms?pm(...cfg.arms):ch;
  /* torso: V-shaped chest, belly, belt */

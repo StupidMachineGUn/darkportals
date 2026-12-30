@@ -91,7 +91,7 @@ SRV.step = function (dt) {
   // enemy projectiles
   for (let i = proj.length - 1; i >= 0; i--) {
     const q = proj[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
-    if (!q.sent) { q.sent = 1; SRV.evs.push({ t: 'ev', k: 'proj', x: q.x, y: q.y, vx: q.vx, vy: q.vy, life: q.life }) }
+    if (!q.sent) { q.sent = 1; SRV.evs.push({ t: 'ev', k: 'proj', x: q.x, y: q.y, vx: q.vx, vy: q.vy, life: q.life, mk: q.mk || 0 }) }
     let rm = q.life <= 0 || !inb(Math.floor(q.x), Math.floor(q.y)) || (solid[idx(Math.floor(q.x), Math.floor(q.y))] && isWater(Math.floor(q.x), Math.floor(q.y)) === false && !objAt.has(idx(Math.floor(q.x), Math.floor(q.y))));
     if (!rm) for (const p of live) if (Math.hypot(p.x - q.x, p.y - .3 - q.y) < .6) { SRV.hits.push({ to: p.id, d: Math.max(1, Math.round(q.dmg)), fx: q.fx }); rm = true; break }
     if (rm) proj.splice(i, 1);

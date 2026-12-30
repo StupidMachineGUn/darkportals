@@ -3,7 +3,11 @@
 ## Goal
 The style is chosen: **hand-painted MMO**, as in `client3d/lab/painted.js` (page: `dist/model-lab-painted.html`). Bring all in-game 3D graphics to that level. No more style labs unless the owner asks.
 
-## State (v0.6.61)
+## State (v0.6.62)
+- `client3d/town.js`: buildings (`KINDS`), city furniture (`DEC`), signs, portals. Still parts merge per texture with vertex colours; moving parts use `userData.keep` and `userData.tick`.
+- `townDecor` in `client/b.js` places solid furniture (client and server must match, no random numbers). `roadSigns` and `ptPillars` are in `client/x.js`.
+- Monster magic: `mobKind` in `c.js` picks the kind, `MFX` in `d.js` its look; sent as `mk` in `ev proj`.
+- Elites: `hellish` in `painted_mobs.js`, effects in `elites.js`, curse in `updEnemies` (`fx:'hen'`). Skeleton body: `skeleton()` in `painted_kit.js`.
 - Other players' actions arrive as `act` messages and are drawn by `netActed` / `netSpellLands` in `client/n.js`.
 - `spellTarget`, `spellActor`, `spellHitActor` in `client/c.js` pick and hit people with spells; the server checks range and town rules in the `pvp` handler (`ok` = red victim or fighting back).
 - Loading screen: `client3d/loadslime.js` (own small renderer, disposed afterwards), driven by `ldTick` in `g3.js`. Test page: `client3d/lab/loader.js` -> `dist/loading-test.html`.

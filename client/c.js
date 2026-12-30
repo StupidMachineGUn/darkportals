@@ -195,12 +195,19 @@ ESPEC.wizard={hp:9000,dmg:70,spd:2.4,ag:13,xp:25000,tiles:[],n:0,gold:[3000,5000
  X('dragon',6000,150,2.0,14,60000,600,1200,[],0,[['scale',1,4],['gem',.8]]);
 })();
 /* player status effects from mob magic: slow, poison */
-function playerFx(fx){if(!P||P.dead)return;if(fx==='slow'){P.slowT=4;fl(P.x,P.y-1.2,'❄ Slowed','#8cf')}else if(fx==='curse'){P.slowT=5;P.curseT=5;fl(P.x,P.y-1.2,'☠ Cursed','#c9f')}else if(fx==='psn'){P.psnT=5;fl(P.x,P.y-1.2,'☣ Poisoned','#8d4')}}
+/* which magic a monster throws; the looks are in MFX (d.js) */
+function mobKind(t,fx){if(fx==='slow')return 'ice';if(fx==='psn')return 'poi';if(fx==='curse')return 'dark';if(fx==='hen')return 'hen';
+ if(/archer|bandit|goblin$|lizard/.test(t))return 'arrow';if(/fire|imp|lava|demon|phoenix|hound|wyrm$|dragon/.test(t))return 'fire';if(/ice|frost|snow|yeti|polar/.test(t))return 'ice';
+ if(/spider|toxic|venus|scorp|mushroom|slime|thorn|goblin|snake/.test(t))return 'poi';if(/shadow|wraith|lich|ghost|cult|ghoul|skel|zomb|mummy|assassin/.test(t))return 'dark';
+ if(/ogre|troll|golem|bear|giant|boar/.test(t))return 'rock';if(/crystal|harpy|wisp|spirit|wolf|storm|bat/.test(t))return 'bolt';return /orc/.test(t)?'fire':'arc'}
+let henT=0;
+function playerFx(fx){if(!P||P.dead)return;if(fx==='hen'){/* elite curse: a few seconds as a chicken, then safe from it for a while */if(P.chicken||clock<henT)return;henT=clock+22;P.chicken=1;P.chickT=4;P.chase=null;sfx('bawk');burst(P.x,P.y-.4,'#fff',24);toast('🐔 BAWK! Cursed for 4 seconds','#ffe27a');return}
+ if(fx==='slow'){P.slowT=4;fl(P.x,P.y-1.2,'❄ Slowed','#8cf')}else if(fx==='curse'){P.slowT=5;P.curseT=5;fl(P.x,P.y-1.2,'☠ Cursed','#c9f')}else if(fx==='psn'){P.psnT=5;fl(P.x,P.y-1.2,'☣ Poisoned','#8d4')}}
 function mobDie(e){const s=ESPEC[e.t];if(s&&s.ab&&s.ab.includes('split')&&!e.child){for(let i=0;i<2;i++){const m=mkEnemy(e.t,e.x+(i?.6:-.6),e.y);m.mhp=m.hp=Math.round(e.mhp*.35);m.child=1;m.temp=1;m.st=1;m.sc=.7;m.xm=.3;if(!solid[idx(Math.floor(m.x),Math.floor(m.y))])E.push(m)}}}
-function mobAb(e,s,d,dt){const ab=s.ab,sh=(a,k,sp,dm,fx)=>{proj.push({x:e.x,y:e.y-.5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:Math.round(s.dmg*dm),life:2.4,own:'e',fx,big:dm>1.2?1:0});sfx('bolt')};
+function mobAb(e,s,d,dt){const ab=s.ab,sh=(a,k,sp,dm,fx)=>{proj.push({mk:k||mobKind(e.t,fx),x:e.x,y:e.y-.5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:Math.round(s.dmg*dm),life:2.4,own:'e',fx,big:dm>1.2?1:0});sfx('bolt')};
  const a0=Math.atan2(P.y-e.y,P.x-e.x);e.ab1=(e.ab1||0)-dt*(e.el?1.5:1);
  if(e.ab1<=0&&d<10&&d>1.6){
-  if(ab.includes('fire')){e.ab1=3.4;sh(a0,0,4.2,1.5);return}
+  if(ab.includes('fire')){e.ab1=3.4;sh(a0,'fire',4.2,1.5);return}
   if(ab.includes('frost')){e.ab1=2.8;sh(a0,0,5,.9,'slow');return}
   if(ab.includes('spit')){e.ab1=3;sh(a0,0,4.6,.8,'psn');return}
   if(ab.includes('bolt')){e.ab1=2.2;sh(a0,0,5.5,.9);return}
@@ -375,13 +382,15 @@ function updEnemies(dt){if(NET.sim)return netMobs(dt);for(const e of E){if(e.dea
   let tx=null,ty=null,sp=s.spd*(e.slow?e.slow.m:1)*(FASTM.has(e.t)||e.el||e.t==='wyrm'||e.t==='rooster'?1:.65);
   if(e.st===1){tx=P.x;ty=P.y;if(d<1.05){if(e.cd<=0){e.cd=e.t==='wyrm'?1.6:1.2;e.sw=.25;if(Math.random()<.88-clamp(lv('agility')*.003,0,.25)){const dd=s.dmg*(e.dm||1)*rnd(.8,1.2);playerHit(dd);if(s.ab&&s.ab.includes('drain'))e.hp=Math.min(e.mhp,e.hp+dd*.5)}else{fl(P.x,P.y-.8,'Dodge!','#9cf');gainXp('agility',3);sfx('miss')}}tx=null}
    if(s.ab)mobAb(e,s,d,dt);
-   if(e.el==='shaman'){e.fire-=dt;if(e.fire<=0&&d<8&&d>1.5){e.fire=2.4;const a=Math.atan2(P.y-e.y,P.x-e.x);proj.push({x:e.x,y:e.y-.5,vx:Math.cos(a)*5,vy:Math.sin(a)*5,dmg:Math.round(s.dmg*.9),life:2,own:'e'});sfx('bolt');for(const o of E){if(!o.dead&&o!==e&&o.t===e.t&&Math.hypot(o.x-e.x,o.y-e.y)<6&&o.hp<o.mhp)o.hp=Math.min(o.mhp,o.hp+o.mhp*.08)}}}
+   /* every elite knows the Chicken Curse: slow and easy to see coming */
+   if(e.el){e.hnT=(e.hnT==null?rnd(4,9):e.hnT)-dt;if(e.hnT<=0&&d<8&&d>1.2){e.hnT=rnd(14,20);const a=Math.atan2(P.y-e.y,P.x-e.x);proj.push({x:e.x,y:e.y-.5,vx:Math.cos(a)*4.4,vy:Math.sin(a)*4.4,dmg:Math.max(1,Math.round(s.dmg*.2)),life:2.6,own:'e',fx:'hen',mk:'hen'});sfx('bawk')}}
+   if(e.el==='shaman'){e.fire-=dt;if(e.fire<=0&&d<8&&d>1.5){e.fire=2.4;const a=Math.atan2(P.y-e.y,P.x-e.x);proj.push({x:e.x,y:e.y-.5,vx:Math.cos(a)*5,vy:Math.sin(a)*5,dmg:Math.round(s.dmg*.9),life:2,own:'e',mk:mobKind(e.t)==='arrow'?'arc':mobKind(e.t)});sfx('bolt');for(const o of E){if(!o.dead&&o!==e&&o.t===e.t&&Math.hypot(o.x-e.x,o.y-e.y)<6&&o.hp<o.mhp)o.hp=Math.min(o.mhp,o.hp+o.mhp*.08)}}}
    if(e.t==='wizard'){e.fire-=dt;e.nova=(e.nova||6)-dt;
-    if(e.fire<=0&&d<14&&d>1.5){e.fire=1.8;const a0=Math.atan2(P.y-e.y,P.x-e.x);for(const o of [-.35,0,.35])proj.push({x:e.x,y:e.y-.5,vx:Math.cos(a0+o)*6,vy:Math.sin(a0+o)*6,dmg:Math.round(s.dmg*.7),life:2.5,own:'e'});sfx('bolt')}
+    if(e.fire<=0&&d<14&&d>1.5){e.fire=1.8;const a0=Math.atan2(P.y-e.y,P.x-e.x);for(const o of [-.35,0,.35])proj.push({mk:o<0?'ice':o>0?'bolt':'fire',x:e.x,y:e.y-.5,vx:Math.cos(a0+o)*6,vy:Math.sin(a0+o)*6,dmg:Math.round(s.dmg*.7),life:2.5,own:'e'});sfx('bolt')}
     if(e.nova<=0){e.nova=9;e.novaT=.9;fxs.push({k:'ring',x:e.x,y:e.y,r:4.2,life:.9,max:.9,c:'#b46aff'});fl(e.x,e.y-1.5,'⚠ NOVA','#c9f')}
     if(e.novaT>0){e.novaT-=dt;if(e.novaT<=0&&d<4.4)playerHit(s.dmg*1.3)}
     for(const [k,f] of [['p1',.66],['p2',.33]])if(!e[k]&&e.hp<e.mhp*f){e[k]=1;sys('💀 "Rise, my servants!"','#c9f');for(let i=0;i<4;i++){const a=i*1.57,m=dunMob('wraith',e.x+Math.cos(a)*3,e.y+Math.sin(a)*3,4);m.temp=1;m.st=1;if(!solid[idx(Math.floor(m.x),Math.floor(m.y))])E.push(m)}}}
-   if(e.t==='wyrm'){e.fire-=dt;if(e.fire<=0&&d<9&&d>2){e.fire=3;const a=Math.atan2(P.y-e.y,P.x-e.x);proj.push({x:e.x,y:e.y-.5,vx:Math.cos(a)*5,vy:Math.sin(a)*5,dmg:10,life:2,own:'e'});sfx('bolt')}}}
+   if(e.t==='wyrm'){e.fire-=dt;if(e.fire<=0&&d<9&&d>2){e.fire=3;const a=Math.atan2(P.y-e.y,P.x-e.x);proj.push({x:e.x,y:e.y-.5,vx:Math.cos(a)*5,vy:Math.sin(a)*5,dmg:10,life:2,own:'e',mk:'fire'});sfx('bolt')}}}
   else if(e.st===2){tx=e.hx;ty=e.hy;sp*=1.3;e.hp=Math.min(e.mhp,e.hp+dt*e.mhp*.05);if(hd<.4)e.st=0}
   else if(Math.random()<dt*.4){e.wx=e.hx+rnd(-2.5,2.5);e.wy=e.hy+rnd(-2.5,2.5)}
   if(e.st===0&&e.wx!=null){tx=e.wx;ty=e.wy;sp*=.5;if(Math.hypot(tx-e.x,ty-e.y)<.2)e.wx=null}
@@ -407,9 +416,9 @@ function spawnBoss(){let x,y,t=0;do{x=ri(5,MW-5);y=ri(5,MH-5);t++}while(t<9000&&
 function updProj(dt){for(let i=proj.length-1;i>=0;i--){const p=proj[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;let rm=p.life<=0||!inb(Math.floor(p.x),Math.floor(p.y))||(solid[idx(Math.floor(p.x),Math.floor(p.y))]&&isWater(Math.floor(p.x),Math.floor(p.y))===false&&!objAt.has(idx(Math.floor(p.x),Math.floor(p.y))));if(p.own!=='p'&&inFireZone(p.x,p.y)){rm=true;if(Math.random()<.5)burst(p.x,p.y,'#fc8',4)}
   if(p.own==='p'){let hit=null;for(const e of E){if(!e.dead&&Math.hypot(e.x-p.x,e.y-.3-p.y)<.7){hit=e;break}}const who=hit||SPELLS[p.sp].chk?null:spellActor(p);if(hit){spellHit(p,hit);rm=true}else if(who){spellHitActor(p,who);rm=true}else if(SPELLS[p.sp].chk){if(NET.on&&NET.others)for(const o of NET.others.values()){if(!o.dead&&Math.hypot(o.x-p.x,o.y-.3-p.y)<.8){cursePlayer(o);burst(p.x,p.y,'#ffe27a',16);rm=true;break}}}else if(rm&&SPELLS[p.sp].aoe)spellAoe(p,new Set())}
   else if(p.own==='o'){const h=E.find(e=>!e.dead&&Math.hypot(e.x-p.x,e.y-.3-p.y)<.7)||[P,...netRem()].find(a=>a.id!==p.by&&!(a.dead>0)&&(isCrim(a)||SPELLS[p.sp].chk)&&Math.hypot(a.x-p.x,a.y-.3-p.y)<.7);if(h){netSpellLands(p,h);rm=true}else if(rm&&SPELLS[p.sp].aoe)netSpellLands(p,null)}
-  else if(NET.sim){}
-  else if(!P.dead&&Math.hypot(P.x-p.x,P.y-.3-p.y)<.6){playerHit(p.dmg);if(p.fx)playerFx(p.fx);burst(p.x,p.y,p.fx==='slow'?'#8cf':p.fx==='psn'?'#8d4':p.fx==='curse'?'#c9f':'#f93',10);rm=true}
-  if(rm)proj.splice(i,1);else if(Math.random()<.5)parts.push({x:p.x,y:p.y,vx:0,vy:0,life:.25,c:p.sp!=null?spCol(SPELLS[p.sp]):'#f93',sz:2})}}
+  else if(NET.sim){/* looks only: the server deals the damage */if([P,...netRem()].some(a=>!(a.dead>0)&&Math.hypot(a.x-p.x,a.y-.3-p.y)<.6)){spImpact(p.mk||'arc',p.x,p.y,.7);rm=true}}
+  else if(!P.dead&&Math.hypot(P.x-p.x,P.y-.3-p.y)<.6){playerHit(p.dmg);if(p.fx)playerFx(p.fx);spImpact(p.mk||'arc',p.x,p.y,.7);burst(p.x,p.y,p.fx==='slow'?'#8cf':p.fx==='psn'?'#8d4':p.fx==='curse'?'#c9f':'#f93',10);rm=true}
+  if(rm)proj.splice(i,1);else if(Math.random()<.5)parts.push({x:p.x,y:p.y,vx:0,vy:0,life:.25,c:p.sp!=null?spCol(SPELLS[p.sp]):'rgb('+projFx(p)[0]+')',sz:2})}}
 /* ---------- main update ---------- */
 let goal=null,chaseT=0;
 function setPath(tx,ty,adj){const p=bfs(Math.floor(P.x),Math.floor(P.y),tx,ty,40000,adj);return p}

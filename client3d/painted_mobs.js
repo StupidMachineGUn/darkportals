@@ -174,7 +174,12 @@ function humanCfg(o){const sk=shades(o.skin,.6,.4),c=HEX(o.cloth),lizard=o.lizar
  if(o.zombie)k.arms=[sk,'skin'];if(o.robe)k.robe=[c,'cloth'];if(o.hood){k.helm='hood';k.helmC=HEX(o.cloth);if(o.mask)k.mask=HEX('#1c1c22')}
  if(o.plate)Object.assign(k,{plate:o.plate,tassets:o.plate,pauld:{c:o.plate,r:.23,layers:1},gaunt:o.plate,greaves:o.plate});if(o.pauld&&!k.pauld)k.pauld={c:o.pauld,k:o.pauld==='leather'?'leather':'metal',r:.21,spikes:o.pauld==='leather'?undefined:o.pauld,spikes2:3};
  if(o.helm){k.helm=o.helm;k.helmC='iron'}if(o.cape)k.cape=o.cape;if(o.beard)k.beard=HEX(o.beard);if(o.hat){k.hat='wizard';k.hatC=HEX(o.cloth)}
- for(const x of ['ears','horns','skull','wraps','tail','crown','claws','torn'])if(o[x])k[x]=1;if(o.wings)k.wings=HEX(o.wings);if(lizard)k.lizard=1;return k}
+ for(const x of ['ears','horns','skull','wraps','tail','crown','claws','torn'])if(o[x])k[x]=1;if(o.wings)k.wings=HEX(o.wings);if(lizard)k.lizard=1;if(o.skull&&!o.robe){k.bones=1;k.eyeC=new TH.Color(o.glow||'#ff5a20').getHex()}return k}
+/* elites are scorched, red-eyed, horned and spiked versions of their kind */
+const char_=(c,to,k)=>{const a=parseInt(c.slice(1),16),b=parseInt(to.slice(1),16),q=n=>Math.round((a>>n&255)*(1-k)+(b>>n&255)*k);return '#'+(1<<24|q(16)<<16|q(8)<<8|q(0)).toString(16).slice(1)},HELL={shaman:['#06280e','#50ff70'],boss:['#4a0e02','#ff6a10'],elite:['#4c0206','#ff2020'],lord:['#220648','#e060ff']};
+function hellish([fam,o],el){const [dk,ey]=HELL[el]||HELL.boss,q={...o},eye=new TH.Color(ey).getHex();
+ if(fam==='h'){if(o.skull)q.skin=char_(o.skin,'#5a2018',.45);else q.skin=char_(o.skin,dk,.8);q.cloth=char_(o.cloth,'#140608',.7);q.glow=ey;q.horns=1;if(!o.hood&&!o.hat&&!o.helm)q.bald=1;if(!o.robe){q.pauld='black';if(!o.weapon)q.claws=1}if(el!=='elite'&&!o.wings)q.cape=el==='shaman'?'green':'black';q.elite=1}
+ else{for(const k of ['c1','c2'])if(o[k])q[k]=char_(o[k],dk,.84);q.eye=eye;if(o.leaf)q.leaf=char_(o.leaf,dk,.6)}return [fam,q]}
 /* where the health bar goes */
 const TALL={q:1.15,b:1,bat:1.7,g:2.1,gh:2,wi:1.5,sp:1,in:.8,bd:1,vt:1.3,mu:1.4,h:2.05};
 export function mobHeight(e){const [f,o]=MOB[e.t];return (TALL[f]+(o.k==='deer'||o.k==='camel'||o.k==='drake'?.7:0)+(o.fly?.9:0))*(o.s||1)*(e.sc||1)}
@@ -196,8 +201,8 @@ export function makeMobs(scene){const ACT=new Map(),POOL=new Map(),flashM=new TH
   for(const [e,a] of ACT)if(e.dead&&(e.hp<=0||e.killed))die(a,e,o);deaths.step(o.dt);
   for(const e of list){if(drawn>=o.max)break;/* the Chicken Curse turns any monster into a chicken */
    const hexed=e.chk>0||e.cx,t=hexed?'chicken':e.t,def=MOB[t];if(!def)continue;
-   const full=o.q>0&&(!!e.mb||e.t==='wyrm'||e.t==='dragon'||e.t==='wizard'||drawn<o.near),key=t+'|'+(hexed?1:e.sc||1)+'|'+(full?1:0);let a=ACT.get(e);
-   if(!a||a.key!==key){let b=null;const p=POOL.get(key);if(p&&p.length){b=p.pop();pooled--;revive(b,e)}else if(budget>0){budget--;b=build(hexed?{sc:1}:e,def,full);b.key=key}
+   const full=o.q>0&&(!!e.mb||e.t==='wyrm'||e.t==='dragon'||e.t==='wizard'||drawn<o.near),hell=!hexed&&(e.el||e.mb&&'boss')||'',key=t+'|'+(hexed?1:e.sc||1)+'|'+(full?1:0)+hell;let a=ACT.get(e);
+   if(!a||a.key!==key){let b=null;const p=POOL.get(key);if(p&&p.length){b=p.pop();pooled--;revive(b,e)}else if(budget>0){budget--;b=build(hexed?{sc:1}:e,hell?hellish(def,hell):def,full);b.key=key}
     if(b){if(a){stash(a)}b.px=e.x;b.py=e.y;b.yaw=a?a.yaw:null;ACT.set(e,a=b)}}
    if(!a)continue;drawn++;done.add(e);a.seen=frame;
    const near=e._d<196,sw=e.sw>0?e.sw:0,strike=sw?Math.sin(Math.PI*Math.min(1,1-sw/.25)):0,inReach=e.st===1&&Math.hypot(o.px-e.x,o.py-e.y)<1.3,wu=(inReach&&e.cd>0&&e.cd<.35)?1-e.cd/.35:0;

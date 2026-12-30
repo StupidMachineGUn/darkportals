@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.62
+- Buildings each have their own look in 3D: glowing mage towers, porch inn with warm windows, market shop, burning forge, columned Elder Hall and bank, trade house, witch's hut, thatched village cottages, town houses.
+- The city is paved and has a fountain, statues, market stalls, gates and walls. Villages have wells and hay.
+- Dark Portals are now drawn in 3D: huge horned gates with a swirling vortex, lightning and a pillar of light in four colours. Sealed ones go dark. Signposts lead to them from every town and village.
+- Skeletons are real skeletons.
+- Monster magic has nine looks (fire, ice, poison, lightning, dark, arcane, rock, arrow, chicken), online too.
+- Elites are charred and horned, with hellfire, rune rings and circling shards, and cast a slow Chicken Curse (4 seconds, then 18 seconds safe).
+
 ## v0.6.61
 - Online: other players' jumps and healing are now visible, and every spell shows its own colour, shape, direction, impact, area ring and lightning chain.
 - PvP: tapping a red or orange player attacks them; criminals in reach go before animals; spells aim at and hit players (60% damage). Red players can be fought inside towns, and may fight back.

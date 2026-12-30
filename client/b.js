@@ -157,7 +157,22 @@ function genWorld(){
   else if(t===TL.GRASS&&r>.985)add(x,y,'rock',{ore:'copper'});
   else if((t===TL.GRASS||t===TL.FOREST)&&r>.968&&r<=.985)add(x,y,'bush');
  }
-}
+ townDecor()}
+/* fountain, statues, gates, stalls, wells: things that stand in the way but do nothing else */
+const DECOR=[];
+function townDecor(){
+ /* the city is paved, not grass */
+ for(let y=CY-18;y<=CY+19;y++)for(let x=CX-18;x<=CX+19;x++){const k=idx(x,y),d=Math.hypot(x-CX-.5,y-CY-.5);if(d<17.5+hash(x,y,3)&&[TL.GRASS,TL.FOREST,TL.STONE,TL.SAND].includes(map[k])&&!(d>12&&hash(x>>1,y>>1,5)<.16))map[k]=TL.PLAZA}
+const keep=new Set();for(const q of buildings)for(let i=-1;i<=1;i++)for(let j=0;j<=1;j++)keep.add(idx(q.dx+i,q.dy+j));for(const q of guards)keep.add(idx(Math.floor(q.hx),Math.floor(q.hy)));
+ const ok=(x,y)=>inb(x,y)&&!solid[idx(x,y)]&&!objAt.has(idx(x,y))&&!keep.has(idx(x,y)),block=(x,y)=>{solid[idx(x,y)]=1;reach[idx(x,y)]=0};
+ const put=(k,x,y,w=1,h=1,o)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(!ok(x+i,y+j))return false;for(let j=0;j<h;j++)for(let i=0;i<w;i++)block(x+i,y+j);DECOR.push({k,x,y,w,h,...o});return true};
+ {let f=true;for(let j=0;j<4;j++)for(let i=0;i<4;i++)if(!ok(CX-1+i,CY+7+j))f=false;if(f){for(let j=0;j<4;j++)for(let i=0;i<4;i++)if(!((i===0||i===3)&&(j===0||j===3)))block(CX-1+i,CY+7+j);DECOR.push({k:'fountain',x:CX-1,y:CY+7,w:4,h:4})}}
+ [['knight',-1,-8],['mage',2,-8],['king',-8,-1],['archer',-8,2],['archer',9,-1],['knight',9,2]].forEach(([who,dx,dy])=>put('statue',CX+dx,CY+dy,1,1,{who}));
+ for(const [dx,dy] of [[-8,8],[6,8],[9,-4]])put('stall',CX+dx,CY+dy,2,1,{c:(dx+20)%3});
+ /* four gates where the roads leave the city, with a stretch of wall on each side */
+ for(const [gx,gy,v] of [[CX,CY-19,0],[CX,CY+20,0],[CX-19,CY,1],[CX+20,CY,1]]){const at=k=>v?[gx,gy+k]:[gx+k,gy];if(!ok(...at(-2))||!ok(...at(3)))continue;put('post',...at(-2));put('post',...at(3));DECOR.push({k:'gate',x:gx,y:gy,v,w:2,h:2});
+  for(const [k0,s] of [[-3,-1],[4,1]])for(let i=0;i<5;i++)if(!put('wall',...at(k0+s*i),1,1,{v}))break}
+ for(const v of VIL){put('well',v.x-3,v.y,1,1);put('hay',v.x+4,v.y+1,1,1)||put('hay',v.x+5,v.y);put('cart',v.x+3,v.y-1,2,1)}}
 const walkable=(x,y)=>inb(x,y)&&!solid[idx(x,y)];
 function bfs(sx,sy,tx,ty,max=1400,adj=false){
  const key=(x,y)=>y*MW+x,prev=new Map([[key(sx,sy),-1]]),q=[[sx,sy]];

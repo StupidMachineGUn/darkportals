@@ -206,7 +206,19 @@ const PT={open:true,reopen:0},PTS=[];let ptClean=0;
 function spawnPortals(){const X0=DUN.x0-8,X1=DUN.x0+DUN.w+8,Y0=DUN.y0-8,Y1=DUN.y0+DUN.h+8;let tr=0;
  while(PTS.length<12&&tr++<40000){const x=ri(8,MW-9),y=ri(8,MH-9),k=idx(x,y);if(!reach[k]||solid[k]||objAt.has(k)||(x>X0&&x<X1&&y>Y0&&y<Y1))continue;
   if(Math.hypot(x-CX,y-CY)<TOWN_R+38||VIL.some(v=>Math.hypot(x-v.x,y-v.y)<VIL_R+30)||PTS.some(p=>Math.hypot(x-p.x,y-p.y)<34))continue;
-  if(!reach[idx(x,y+1)]||solid[idx(x,y+1)])continue;solid[k]=1;PTS.push({id:PTS.length,x,y,t:rnd(2,8)})}}
+  if(!reach[idx(x,y+1)]||solid[idx(x,y+1)])continue;solid[k]=1;PTS.push({id:PTS.length,x,y,t:rnd(2,8)});ptPillars(PTS[PTS.length-1],1)}}
+/* the two horns of a portal stand beside it */
+function ptPillars(p,on){if(!on){solid[idx(p.x,p.y)]=0;for(const k of p.s||[])solid[k]=0;p.s=[];return}solid[idx(p.x,p.y)]=1;p.s=[];for(const [i,j] of [[2,-1],[-1,2]]){const k=idx(p.x+i,p.y+j);if(inb(p.x+i,p.y+j)&&!solid[k]&&!objAt.has(k)){solid[k]=1;p.s.push(k)}}}
+/* signposts from every town and village towards the portals, worked out from where the portals are */
+let SIGNS=[],signK=null;
+function roadSigns(){const key=PTS.map(p=>p.x+','+p.y).join();if(key===signK)return SIGNS;signK=key;SIGNS=[];const used=new Set(),near=(a,q)=>Math.hypot(a.x-q.x,a.y-q.y);
+ const put=(x,y,ps)=>{x=Math.round(x);y=Math.round(y);for(let r=0;r<=5;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const X=x+i,Y=y+j,k=idx(X,Y);if(!inb(X,Y)||!reach[k]||solid[k]||objAt.has(k)||used.has(k))continue;used.add(k);SIGNS.push({x:X,y:Y,to:ps});return}};
+ const S=[{x:CX+.5,y:CY+.5,r:TOWN_R},...VIL.map(v=>({x:v.x,y:v.y,r:VIL_R}))],best=(q,m)=>[...PTS].sort((a,b)=>near(a,q)-near(b,q)).slice(0,m);if(!PTS.length)return SIGNS;
+ for(const [i,j] of [[4,-16],[-3,17],[-16,-2],[17,4]]){const q={x:CX+i,y:CY+j};put(q.x,q.y,best(q,3))}
+ for(const v of VIL)put(v.x-5,v.y+2,best(v,2));
+ for(const p of PTS){const s=[...S].sort((a,b)=>near(a,p)-near(b,p))[0],D=near(s,p),ux=(p.x-s.x)/D,uy=(p.y-s.y)/D;for(let d=s.r+3;d<D-7;d+=14)put(s.x+ux*d-uy*1.5,s.y+uy*d+ux*1.5,[p])}
+ return SIGNS}
+const ARW='→↘↓↙←↖↑↗',arrowTo=(dx,dy)=>ARW[(Math.round(Math.atan2(dy,dx)/.7854)+8)%8];
 function portalTick(dt){if(NET.sim)return;if(!PT.open){if(clock>=PT.reopen)reopenPortals();return}
  for(const p of PTS){p.t-=dt;if(p.t>0)continue;p.t=rnd(14,22);if(Math.hypot(P.x-p.x,P.y-p.y)>70)continue;
   let live=0;for(const e of E)if(e.pt===p.id&&!e.dead)live++;if(live>=3)continue;
@@ -306,7 +318,7 @@ function hzHit(p,d,fx,x,y){if(typeof SRV!=='undefined'&&SRV.hits){SRV.hits.push(
 const hzPh=h=>{const t=Date.now()/1000+h.o,ci=Math.floor(t/h.cy),ph=t%h.cy;return{ci,st:ph<h.warn?1:ph<h.warn+h.act?2:0,ph}};
 function hazTick(dt){zoneTick();if(!HAZ.length)return;const A=hazActors();if(!A.length)return;
  for(const h of HAZ){let near=null;for(const p of A)if(Math.abs(p.x-h.x)<16&&Math.abs(p.y-h.y)<16){near=1;break}if(!near)continue;
-  if(h.k==='dart'){h.t-=dt;if(h.t<=0){h.t=2.4;if(!NET.sim){const v=[[0,1],[0,-1],[1,0],[-1,0]][h.dir];proj.push({x:h.x,y:h.y,vx:v[0]*6,vy:v[1]*6,dmg:Math.round(h.dm*.7),life:3.4,own:'e'})}}continue}
+  if(h.k==='dart'){h.t-=dt;if(h.t<=0){h.t=2.4;if(!NET.sim){const v=[[0,1],[0,-1],[1,0],[-1,0]][h.dir];proj.push({x:h.x,y:h.y,vx:v[0]*6,vy:v[1]*6,dmg:Math.round(h.dm*.7),life:3.4,own:'e',mk:'arrow'})}}continue}
   for(const p of A){const d=Math.hypot(p.x-h.x,p.y-h.y);if(d>h.r+.3)continue;
    if(h.k==='spike'||h.k==='fire'){const s=hzPh(h);if(s.st===2&&h.seen.get(p.id||'p')!==s.ci){h.seen.set(p.id||'p',s.ci);hzHit(p,h.dm,h.k==='fire'?'psn':null)}}
    else if(h.k==='gas'){const k=(p.id||'p')+'g',n=Date.now();if(n-(h.seen.get(k)||0)>1000){h.seen.set(k,n);hzHit(p,1,'psn')}}
