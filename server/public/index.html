@@ -131,7 +131,7 @@ body.art .bf{border:2px solid #2c1a0c;border-radius:4px;background:#e3cc98cc}
 <div id="story"><canvas id="stc" width="192" height="108"></canvas><div id="stt"></div><div id="stb"><div class="btn" id="stSkip">Skip</div><div class="btn" id="stNext">Next ▶</div></div></div>
 <div id="toast"></div>
 <div id="title"><canvas id="wcv"></canvas>
-<div id="wtop"><h1 id="ttl">🌀 DARK PORTALS</h1><div id="walpha">ALPHA v0.6.63</div><div style="opacity:.8;max-width:320px;margin-top:8px;font-size:14px">A tiny MMO that grows with you</div></div>
+<div id="wtop"><h1 id="ttl">🌀 DARK PORTALS</h1><div id="walpha">ALPHA v0.6.64</div><div style="opacity:.8;max-width:320px;margin-top:8px;font-size:14px">A tiny MMO that grows with you</div></div>
 <div id="wst">Checking server…</div>
 <div id="wbot">
 <div id="wmain" class="wv"><div class="btn" id="wbOn">Play online</div><div class="btn" id="wbOff" style="background:#1b1536">Play offline (single player)</div></div>
@@ -1569,7 +1569,7 @@ function xAct(a,v){
  if(a==='bwd'){const s=P.bank.items[v];if(!s)return true;if(ITEMS[s.id].slot||!P.inv.find(i=>i.id===s.id)){if(P.inv.length>=24)return toast('Bag full','#f66'),true;P.inv.push(s)}else P.inv.find(i=>i.id===s.id).n+=s.n;P.bank.items.splice(v,1);sfx('pick');return true}
  if(a==='tab'){thTab=v;return true}
  if(a==='abid'){const l=P.auc.find(x=>x.it.u==v);if(!l||l.bidder==='you')return true;const nb=nextBid(l);if(P.gold<nb)return toast('Not enough gold','#f66'),true;P.gold-=nb;if(l.bidder&&l.bidder!=='you'){}l.cur=nb;l.bidder='you';l.hold=nb;l.max=Math.max(l.max,Math.round(nb*1.05));sfx('pick');toast('Bid placed: '+nb+'g');return true}
- if(a==='abuy'){const i=P.auc.findIndex(x=>x.it.u==v),l=P.auc[i];if(!l||P.gold<l.buy)return true;if(l.bidder==='you')P.gold+=l.hold;P.gold-=l.buy;const w=giveItem(l.it);P.auc.splice(i,1);sys(`🛒 Bought ${nameOf(l.it)} for ${l.buy}g (in your ${w==='bag'?'backpack':'bank vault'})`,'#9fe3ff');sfx('pick');return true}
+ if(a==='abuy'){const i=P.auc.findIndex(x=>x.it.u==v),l=P.auc[i];if(!l||P.gold<l.buy)return true;if(l.bidder==='you')P.gold+=l.hold;P.gold-=l.buy;const w=giveItem(l.it);P.auc.splice(i,1);sys(`🛒 Bought ${nameOf(l.it)} for ${l.buy}g (in your ${w==='bag'?'backpack':'bank vault'})`,'#9fe3ff');toast(`🛒 ${nameOf(l.it)} is in your ${w==='bag'?'backpack':'bank vault (backpack full)'}`,'#9fe3ff');sfx('pick');save();return true}
  if(a==='alist'){const s=P.inv[+v];if(!s||isEq(s)||P.sales.length>=5)return true;askPrice(s,(cur,buy)=>{const i=P.inv.indexOf(s);if(i<0||isEq(s)||P.sales.length>=5)return toast('That item cannot be listed now','#f66');P.inv.splice(i,1);s.u=s.u||uid();const val=Math.max(1,valOf(s)*s.n);P.sales.push({it:s,cur,buy,bidder:null,exp:Date.now()+600000,max:Math.round(val*rnd(.7,1.8))});sfx('pick');toast('Listed for 10 minutes')});return true}
  if(a==='acan'){const i=P.sales.findIndex(x=>x.it.u==v);if(i<0||P.sales[i].bidder)return true;giveItem(P.sales[i].it);P.sales.splice(i,1);return true}
  if(a==='tr0'){const b=bots.find(x=>x.name===v);if(b)trStart(b);return true}
@@ -1896,7 +1896,7 @@ function openCreator(first){if(document.getElementById('cc'))return;const a=ccAp
   else if(k==='sx')a.sx=+v;else if(k==='bd')a.bd=+v;else if(k==='nh')a.nh=+v;else if(k==='hs')a.hs=+v;else a[k]=v;draw()});}
 setInterval(()=>{try{if(typeof P==='undefined'||!P||P.app||document.getElementById('cc')||document.getElementById('tut')||document.getElementById('ld3')||storyOn||!G3.on||!G3.cc)return;openCreator(true)}catch(e){}},1200);
 /* ---------- online layer (accounts, cloud save, other players, chat) ---------- */
-const NET={gnd:new Map(),gpend:new Map(),on:false,tok:null,user:null,save:null,ws:null,others:new Map(),online:1,ver:'0.6.63',board:[],lastSave:0,reg:false,tpT:0};
+const NET={gnd:new Map(),gpend:new Map(),on:false,tok:null,user:null,save:null,ws:null,others:new Map(),online:1,ver:'0.6.64',board:[],lastSave:0,reg:false,tpT:0};
 function authUi(){$('#pw').style.display='block';$('#regt').style.display='block';$('#nm').placeholder='Username';$('#nm').maxLength=16;$('#nm').value=localStorage.getItem('emberfall.user')||'';$('#go').textContent='Log in';}
 function authMsg(t){$('#authmsg').textContent=t||''}
 async function netAuth(){const username=$('#nm').value.trim(),password=$('#pw').value;if(!username||!password){authMsg('Enter username and password');return false}
@@ -10492,7 +10492,12 @@ let lowSk=0;
 function loop(t){requestAnimationFrame(loop);if(lowOn()&&(lowSk^=1))return;const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(sid===null){input.x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);input.y=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)}
  input.run=runBtn||!!keys.ShiftLeft;try{if(!paused)update(dt)}catch(x){reportErr('update',x)}try{render();drawMini()}catch(x){reportErr('render',x);if(ERR.n%30===1)healCanvas()}HB=(HB||0)+dt;if(HB>6){HB=0;if(canvasBlank())healCanvas()}hudT+=dt;if(hudT>.1){hudT=0;updateHud()}skT+=dt;if(skT>1){skT=0;if(panelKind==='skills'&&!pnDown&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){const st=pn.scrollTop;renderPanel();pn.scrollTop=st}}saveT+=dt;if(saveT>8){saveT=0;save()}}
-function migrate(p){if((p.wv|0)<2){p.wv=2;p.x=CX+.5;p.y=CY+1.5;p.spawn=null;p.lastV=null;p.path=null}for(const s of p.inv)if(ITEMS[s.id]&&ITEMS[s.id].slot&&!s.u)s.u=uid();p.eq.h=p.eq.h||null;p.eq.b=p.eq.b||null;for(const k of['w','a']){if(typeof p.eq[k]==='string'){const s=p.inv.find(i=>i.id===p.eq[k]);p.eq[k]=s?s.u:null}}UID=Math.max(UID,...p.inv.map(i=>i.u||0))}
+function migrate(p){if((p.wv|0)<2){p.wv=2;p.x=CX+.5;p.y=CY+1.5;p.spawn=null;p.lastV=null;p.path=null}for(const s of p.inv)if(ITEMS[s.id]&&ITEMS[s.id].slot&&!s.u)s.u=uid();p.eq.h=p.eq.h||null;p.eq.b=p.eq.b||null;for(const k of['w','a']){if(typeof p.eq[k]==='string'){const s=p.inv.find(i=>i.id===p.eq[k]);p.eq[k]=s?s.u:null}}
+ /* item ids must be unique everywhere, not only in the bag: a saved listing or vault item sharing an id with your gear
+    got the wrong thing bought, or hid it as "equipped" (v0.6.64). Saves that already have doubles are repaired offline;
+    online the server tracks ids itself. */
+ const all=[...p.inv,...((p.bank&&p.bank.items)||[]),...(p.sales||[]).map(l=>l.it),...(p.auc||[]).map(l=>l.it)].filter(Boolean);for(const i of all)UID=Math.max(UID,+i.u||0);
+ if(!NET.on){const seen=new Set();for(const i of all){if(!i.u)continue;if(seen.has(i.u))i.u=uid();seen.add(i.u)}}}
 function start(){const name=((NET.on?$('#nm'):$('#nm2')).value.trim()||'Hero').slice(0,12);genWorld();carveDungeon();buildTiles();buildSprites();spawnEnemies();spawnVillageMobs();makeElites();spawnBots();spawnChickens();spawnSheep();spawnDungeon();spawnPortals();for(let i=0;i<18;i++)spawnShroom();buildMini();
  const s=load();P=Object.assign(newPlayer(name),s&&s.name===name?s:{});migrate(P);if(P.devBak&&typeof P.devBak==='object')P.xp=P.devBak;delete P.dev;delete P.devBak;delete P.devT;delete P.god;delete P.thT;bookFix();bookInit();P.flag=P.wanted?'red':null;P.fT=P.wanted?Infinity:0;P.vic=P.wanted||0;P.path=null;P.chase=null;P.dead=0;P.hurt=0;P.cd=0;P.swing=0;P.hp=Math.min(P.hp,maxHp());if(!walkable(Math.floor(P.x),Math.floor(P.y))){P.x=CX+.5;P.y=CY+3.5;P.inside=null}if(P.inside!=null&&!(P.rent&&P.rent.id===P.inside&&rentLeft()>0)){leaveHouse()}else if(P.inside!=null){P.hp=maxHp();P.mp=maxMp();P.st=maxSt()}cam.x=P.x;cam.y=P.y;resize();$('#title').style.display='none';
  {const returning=s&&s.name===name;houses.forEach(h=>{if(!NET.on&&Math.random()<.35)h.occ={n:pick(BN),exp:Date.now()+ri(3,55)*60000}});if(!returning)showStory()}

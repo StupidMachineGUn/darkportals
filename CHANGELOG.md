@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.64
+- Single player: after reloading a save, Trade House listings could share an item id with your own gear, so "Buy" gave a different item or the bought one was hidden as "equipped". Ids are now unique across bag, bank and listings, and old saves are repaired on load.
+- Buying shows where the item went and saves at once.
+
 ## v0.6.63
 - Invisibility Potion (15g, any shop; new characters start with 2): 2 minutes unseen by monsters and other players. Attacking, casting or becoming a criminal ends it. Party members see a ghost. Dungeon creatures are not fooled. Quick button, bag and buff timer.
 - Shop: the town scroll no longer shows "MAG +undefined".
